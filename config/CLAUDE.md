@@ -37,7 +37,7 @@
 - Antes de borrar o mover un repo local: 1) todo empujado (ramas y cambios sin commit en `respaldo/<fecha>/…`), 2) ninguna sesión ni proceso con la carpeta como directorio de trabajo, 3) cada sesión activa ya movida a la nube o reemplazada por una sesión cloud con su resumen. Solo entonces se borra. Las sesiones locales inactivas se apagan (su proceso `claude`; reviven al escribirles), no se archivan.
 - Ramas: se trabaja en `claude/<tema>`, nunca directo en `main`; todo trabajo se sube a GitHub antes de terminar y, tras fusionar el PR, la rama local se borra.
 ## GPU compartida y LLM propio (desde 29-nov-2026)
-- Hay una GPU NVIDIA RTX 4090 (24 GB VRAM, 16 núcleos, 32 GB RAM) en Hostinger: `ssh -p 31619 ubuntu@117.55.199.81`, con la llave del Mac (no hay clave que pedir). Guía: `~/Developer/ingenio-devops/gpu/LEEME.md`.
+- Hay una GPU NVIDIA RTX 4090 (24 GB VRAM, 16 núcleos, 32 GB RAM) en Hostinger: `ssh -p 30562 ubuntu@117.55.199.87`, con la llave del Mac (no hay clave que pedir). Guía: `~/Developer/ingenio-devops/gpu/LEEME.md`.
 - Todo trabajo pesado (entrenar o correr modelos, transcribir, embeddings, OCR, corridas largas, lotes) va ahí con el comando `gpu`: `gpu estado`, `gpu subir <proyecto> <rutas>`, `gpu correr <proyecto> "<comando>"`, `gpu ver <proyecto>`, `gpu traer <proyecto> <ruta> <destino>`. Antes de lanzar, `gpu estado`: es una sola tarjeta para todos.
 - LLM propio: Nemotron 3.5 Bolt en Ollama (`gpu llm "texto"`; desde código, `gpu tunel` y API compatible OpenAI en `http://127.0.0.1:11434/v1`). Úsalo para clasificar, extraer y resumir en volumen; lo crítico se verifica.
 - La GPU no guarda nada y cobra por hora: traiga los resultados al terminar y no deje procesos colgados.
