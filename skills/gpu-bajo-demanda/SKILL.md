@@ -65,7 +65,7 @@ Borrar la instancia (lo que de verdad deja de cobrar) es decisión del usuario: 
 
 ## Lo aprendido (29-nov-2026)
 
-- **Ollama no detectó la tarjeta en una máquina ya cargada.** En la instancia vacía funcionó a la primera; en otra, con barridos de procesador (tekton, trading) y un proceso de PyTorch usando la tarjeta desde su propio namespace, la detección se colgó a los 30 s cada vez, con `OLLAMA_LLM_LIBRARY` y `CUDA_VISIBLE_DEVICES` fijados también. Prepare el LLM primero.
+- **Ollama no detectó la tarjeta en una máquina ya cargada.** En la instancia vacía funcionó a la primera; en otra, con barridos de procesador (tekton, trading) y un proceso de PyTorch usando la tarjeta desde su propio namespace, la detección se colgó a los 30 s cada vez, con `OLLAMA_LLM_LIBRARY` y `CUDA_VISIBLE_DEVICES` fijados también. Causa más probable, medida después con PyTorch en esa misma instancia: la **primera inicialización de CUDA tardó ~90 s** (luego, operaciones en fracciones de segundo), más que la espera de 30 s de Ollama. `preparar_llm.sh` reintenta tres veces; si aun así falla, calentar CUDA antes o alargar esa espera. Prepare el LLM primero, con la máquina vacía.
 - **`nvidia-smi` puede marcar 0 MiB** aunque la tarjeta esté ocupada por un proceso en otro namespace de montaje; la memoria real libre la da CUDA (`cuMemGetInfo`).
 - **Las imágenes de Hostinger comparten la huella SSH** entre instancias: por eso `asegurar.sh` la regenera.
 - **La primera consulta tras un reinicio tarda ~76 s** (carga del modelo); con `KEEP_ALIVE=-1` no se repite.
