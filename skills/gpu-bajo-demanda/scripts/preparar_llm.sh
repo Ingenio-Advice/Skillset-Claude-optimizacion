@@ -21,19 +21,28 @@ CPUWeight=1000
 CONF
 sudo systemctl daemon-reload
 sudo systemctl enable ollama >/dev/null 2>&1
-DESDE=$(date '+%Y-%m-%d %H:%M:%S')
-sudo systemctl restart ollama
-# La detección de la tarjeta tarda hasta ~60 s; se espera su línea en el registro
-for i in $(seq 1 18); do
-  L=$(sudo journalctl -u ollama --no-pager --since "$DESDE" | grep 'msg="inference compute"' | tail -1 || true)
-  [ -n "$L" ] && break; sleep 5
+# Ollama se rinde a los 30 s buscando la tarjeta. En algunas instancias la PRIMERA
+# inicialización de CUDA tarda ~90 s (medido con torch en GPU-IngenioIA-2), así que
+# se reintenta: los intentos siguientes encuentran CUDA ya caliente.
+for intento in 1 2 3; do
+  DESDE=$(date '+%Y-%m-%d %H:%M:%S')
+  sudo systemctl restart ollama
+  L=""
+  for i in $(seq 1 18); do
+    L=$(sudo journalctl -u ollama --no-pager --since "$DESDE" | grep 'msg="inference compute"' | tail -1 || true)
+    [ -n "$L" ] && break; sleep 5
+  done
+  echo "intento $intento: $(echo "$L" | grep -oE 'library=[a-z0-9_]+' || echo 'sin respuesta')"
+  if [ -n "$L" ] && ! echo "$L" | grep -q 'library=cpu'; then break; fi
+  L=""
 done
-echo "$L" | grep -oE 'library=[a-z0-9_]+ .*name=[^ ]+' || true
-if [ -z "$L" ] || echo "$L" | grep -q 'library=cpu'; then
+if [ -z "$L" ]; then
   sudo systemctl disable --now ollama >/dev/null 2>&1
-  echo "FALLA: Ollama no detectó la tarjeta (cayó a procesador). Lo dejé APAGADO."
-  echo "Causa vista el 29-nov-2026: la detección se cuelga si la máquina ya está cargada"
-  echo "de otros trabajos. Prepare el LLM con la máquina vacía, antes de lanzar barridos."
+  echo "FALLA: Ollama no detectó la tarjeta en 3 intentos (cae a procesador). Lo dejé APAGADO."
+  echo "Pistas (29-nov-2026): la primera inicialización de CUDA puede tardar ~90 s, más que la"
+  echo "espera de 30 s de Ollama; calentar CUDA antes (p. ej. un torch.randn(1, device='cuda'))"
+  echo "y reintentar, o buscar en la versión instalada cómo alargar esa espera. Preparar el LLM"
+  echo "con la máquina vacía, antes de lanzar otros trabajos."
   exit 2
 fi
 ollama pull "$MODELO" 2>&1 | tail -1
