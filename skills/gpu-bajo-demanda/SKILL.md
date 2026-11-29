@@ -26,8 +26,10 @@ Si no, diga al usuario que lo barato es Haiku 5.5 por API (o por lotes) y no lev
 
 ## 2. Apuntar y asegurar (Claude)
 
+`apuntar.sh` modifica `~/.ssh/config`: córralo solo con la orden expresa del usuario. Toca únicamente el bloque `Host gpu-ingenio`, deja un respaldo, restaura si el archivo queda ilegible y al final prueba que los demás servidores (VPS) sigan entrando.
+
 ```bash
-bash scripts/apuntar.sh <ip> <puerto>    # alias gpu-ingenio + prueba de la llave
+bash scripts/apuntar.sh <ip> <puerto>    # alias gpu-ingenio + prueba de la llave y de los VPS
 bash scripts/asegurar.sh                 # sin contraseña, sin root, huella propia
 ```
 
