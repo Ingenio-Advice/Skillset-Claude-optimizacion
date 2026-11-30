@@ -21,7 +21,7 @@ PACKAGE = Path(__file__).resolve().parent
 START = "<!-- skills-optimizacion:inicio -->"
 END = "<!-- skills-optimizacion:fin -->"
 SKILLS = ("optimizar-desarrollo", "delegar", "iniciar-proyecto-eficiente")
-SHARED_TITLES = ("## Esperas, pruebas y sesiones", "## Orden: dónde vive cada cosa")
+SHARED_TITLES = ("## Esperas, pruebas y sesiones", "## Orden: dónde vive cada cosa", "## GPU compartida")
 HOOKS = (("SessionStart", "session-start.sh", "startup"),
          ("UserPromptSubmit", "prompt-delegar.sh", None),
          ("Stop", "stop-cerrar.sh", None))
