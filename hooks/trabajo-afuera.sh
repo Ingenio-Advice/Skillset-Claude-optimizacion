@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-# Gancho PreToolUse (Bash): bloquea el trabajo pesado en el Mac (8 GB) y apunta al VPS o a GitHub.
+# Gancho PreToolUse (Bash): bloquea el trabajo pesado en un Mac de menos de 16 GB y apunta al VPS o a GitHub.
 # Lee el JSON del gancho por stdin. Sin coincidencia: no imprime nada y sale 0 (deja pasar).
 
 # Fuera de macOS (p. ej. sesiones en la nube, Linux) el trabajo pesado sí puede
 # correr ahí: el gancho no actúa.
 [ "$(uname -s)" = "Darwin" ] || exit 0
+
+# Desde 5-dic-2026 el Mac es un M5 Pro de 24 GB: con 16 GB o más el trabajo pesado
+# corre local y el gancho no actúa. En un Mac chico sigue protegiendo.
+mem="$(sysctl -n hw.memsize 2>/dev/null || echo 0)"
+[ "$mem" -ge 17179869184 ] && exit 0
 
 entrada="$(cat)"
 comando="$(printf '%s' "$entrada" | jq -r '.tool_input.command // ""' 2>/dev/null)"
@@ -57,23 +62,23 @@ bloquear() {
 cierre='Para forzarlo en local (solo en emergencia) antepón TUNOM_LOCAL=1.'
 
 if coincide "(${pm}([[:space:]]+(run|exec))?[[:space:]]+test(:[A-Za-z0-9_-]+)?|${runner}vitest)"; then
-  bloquear "Las pruebas no corren en el Mac (8 GB, se cuelga y se recalienta). ${via} ${cierre}"
+  bloquear "Las pruebas no corren en el Mac (poca memoria, se cuelga y se recalienta). ${via} ${cierre}"
 fi
 
 if coincide "(${pm}([[:space:]]+run)?[[:space:]]+build(:[A-Za-z0-9_-]+)?|${runner}esbuild)"; then
-  bloquear "El build no corre en el Mac (8 GB, se cuelga y se recalienta). ${via} ${cierre}"
+  bloquear "El build no corre en el Mac (poca memoria, se cuelga y se recalienta). ${via} ${cierre}"
 fi
 
 if coincide "(${pm}([[:space:]]+run)?[[:space:]]+dev|${runner}wrangler[[:space:]]+dev|${pm}([[:space:]]+run)?[[:space:]]+vps:local)"; then
-  bloquear "Los servidores de desarrollo no se levantan en el Mac (8 GB) salvo que el usuario lo pida. ${via} ${cierre}"
+  bloquear "Los servidores de desarrollo no se levantan en el Mac (poca memoria) salvo que el usuario lo pida. ${via} ${cierre}"
 fi
 
 if coincide "${pm}[[:space:]]+(install|i|ci|add)"; then
-  bloquear "Instalar dependencias no se hace en el Mac (8 GB). ${via} ${cierre}"
+  bloquear "Instalar dependencias no se hace en el Mac (poca memoria). ${via} ${cierre}"
 fi
 
 if coincide "docker[[:space:]]+((buildx|compose)[[:space:]]+)?build"; then
-  bloquear "docker build no corre en el Mac (8 GB). ${via} ${cierre}"
+  bloquear "docker build no corre en el Mac (poca memoria). ${via} ${cierre}"
 fi
 
 exit 0
