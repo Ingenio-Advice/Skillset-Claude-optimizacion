@@ -37,9 +37,9 @@
 - Secretos (`.env`, claves, tokens): en el gestor de contraseñas o en el VPS; nunca en git ni en un chat. Si una clave aparece en un log o transcripción, avisa de inmediato para rotarla.
 - Antes de borrar o mover un repo local: 1) todo empujado (ramas y cambios sin commit en `respaldo/<fecha>/…`), 2) ninguna sesión ni proceso con la carpeta como directorio de trabajo, 3) cada sesión activa ya movida a la nube o reemplazada por una sesión cloud con su resumen. Solo entonces se borra. Las sesiones locales inactivas se apagan (su proceso `claude`; reviven al escribirles), no se archivan.
 - Ramas: se trabaja en `claude/<tema>`, nunca directo en `main`; todo trabajo se sube a GitHub antes de terminar y, tras fusionar el PR, la rama local se borra.
-## GPU compartida y LLM propio (desde 29-nov-2026)
-- Hay una GPU NVIDIA RTX 4090 (24 GB VRAM, 16 núcleos, 32 GB RAM) en Hostinger: `ssh gpu-ingenio` (alias de `~/.ssh/config`), con la llave del Mac (no hay clave que pedir). Guía: `~/Developer/ingenio-devops/gpu/LEEME.md`.
-- Todo trabajo pesado (entrenar o correr modelos, transcribir, embeddings, OCR, corridas largas, lotes) va ahí con el comando `gpu`: `gpu estado`, `gpu subir <proyecto> <rutas>`, `gpu correr <proyecto> "<comando>"`, `gpu ver <proyecto>`, `gpu traer <proyecto> <ruta> <destino>`. Antes de lanzar, `gpu estado`: es una sola tarjeta para todos.
-- LLM propio: Nemotron 3.5 Bolt está instalado pero APAGADO (sale más caro que Haiku por API). Solo se prende bajo demanda con la skill `gpu-bajo-demanda`; para clasificar o resumir en volumen, use Haiku.
-- La GPU no guarda nada y cobra por hora: traiga los resultados al terminar y no deje procesos colgados.
+## GPU: la del Mac (desde 5-dic-2026)
+- La GPU es la del Mac (MacBook Pro M5 Pro, GPU de 16 núcleos, 24 GB de memoria unificada), decisión del usuario del 5-dic-2026: «si necesitamos una GPU, usamos la que tenemos aquí». Se usa con Metal: PyTorch con `device="mps"` o MLX.
+- Modelos, OCR, transcripción y embeddings corren en el Mac. Las corridas largas solo de CPU, la suite completa y lo que toque producción siguen yendo al VPS con `remoto`.
+- La GPU alquilada de Hostinger (RTX 4090, `ssh gpu-ingenio`, comando `gpu`) se destruyó el 5-dic-2026: ese alias y ese comando ya no sirven. Su respaldo está en el VPS original, en `72.60.26.24:/root/respaldo-gpu-20261205/` (tekton-fase6, erwin-red y trading-parcial). Alquilar otra GPU es una decisión de dinero del usuario.
+- El LLM propio (Nemotron 3.5 Bolt) vivía en esa instancia y se perdió con ella. Para clasificar o resumir en volumen, use Haiku por API.
 <!-- skills-optimizacion:fin -->
