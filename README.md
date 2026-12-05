@@ -38,7 +38,7 @@ Nota: el hook `trabajo-afuera` solo actúa en macOS; en la nube no hace nada.
 ## Qué instala
 
 - `~/.claude/agents/`: los 4 agentes con su modelo fijo.
-- `~/.claude/skills/`: `delegar`, `cerrar`, `dieta-contexto`.
+- `~/.claude/skills/`: `delegar`, `cerrar`, `dieta-contexto`, `gpu-bajo-demanda`.
 - `~/.local/bin/remoto` (solo en la nube, no en Mac): `nube/remoto` corre el comando en el VPS de pruebas por GitHub Actions y trae resultados (`remoto --ayuda`).
 - `~/.claude/CLAUDE.md`: bloque de reglas de consumo (entre marcadores; se reemplaza al reinstalar y no toca tus otras reglas).
 - `~/.claude/settings.json`: `model: opusplan`, `CLAUDE_CODE_SUBAGENT_MODEL: sonnet` y los hooks. Deja un respaldo `.bak`.
@@ -72,6 +72,7 @@ Detalle en `codex/GUIA.md`; para solo Codex: `python3 codex/install.py`.
 2. Cuando esté claro qué hacer: **`/delegar`**. Se arma una especificación corta y la ejecutan los agentes.
 3. Para subir: **`/cerrar`**. Verifica, revisa, hace commit, push y PR.
 4. Al entrar a un repositorio por primera vez: **`/dieta-contexto`**. Detecta lo que infla cada sesión.
+5. Para cómputo pesado o el LLM propio: **`/gpu-bajo-demanda`**. Decide primero si conviene frente a la API, y luego crea, asegura, prepara y apaga la GPU alquilada.
 
 Hábitos que ahorran tanto como el kit:
 - `/clear` al cambiar de tema. Una conversación larga relee todo su historial en cada mensaje.
