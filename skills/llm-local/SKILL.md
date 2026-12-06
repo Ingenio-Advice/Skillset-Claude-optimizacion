@@ -14,6 +14,14 @@ Sirve igual para Claude Code y para Codex: todo se hace con los scripts de `scri
 - **Medido:** carga en 4 s, escribe ~40–55 tokens/s y lee ~2.000 tokens/s. Contexto por defecto: 4.096 tokens.
 - **Memoria:** cargado ocupa ~7 GB de los 24 GB del Mac y se suelta solo a los 5 minutos sin uso. No lo deje fijo en memoria.
 
+## Chat con búsqueda web (para Juan, sin gastar Claude)
+
+- **Ventana:** Open WebUI en `http://127.0.0.1:3000` (servicio `~/Library/LaunchAgents/com.ingenio.open-webui.plist`, instalado con `uv tool`, datos en `~/.open-webui`, sin cuenta). Juan pregunta ahí directamente; para buscar en la web activa el botón de búsqueda del chat.
+- **Buscador:** SearXNG propio en **ingenio-backtest** (contenedor `searxng`, solo `127.0.0.1:8888`, config en `~/searxng/settings.yml`). El Mac llega por el túnel `~/Library/LaunchAgents/com.ingenio.tunel-searxng.plist` (`ssh -L 8888`). No borre ese contenedor ni lo abra a internet.
+- **Búsqueda forzada:** `function_calling: legacy` en los parámetros por defecto de Open WebUI. En modo nativo Nemotron no llama la herramienta de búsqueda y contesta que no tiene datos.
+- La búsqueda web de la app Ollama es de pago (error 402); no se usa.
+- Desde un script, el mismo buscador: `curl "http://127.0.0.1:8888/search?q=<consulta>&format=json"`.
+
 ## Cuándo sí y cuándo no
 
 Úselo cuando se cumpla al menos una:
