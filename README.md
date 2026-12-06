@@ -38,7 +38,7 @@ Nota: el hook `trabajo-afuera` solo actúa en macOS; en la nube no hace nada.
 ## Qué instala
 
 - `~/.claude/agents/`: los 4 agentes con su modelo fijo.
-- `~/.claude/skills/`: `delegar`, `cerrar`, `dieta-contexto`, `gpu-bajo-demanda`.
+- `~/.claude/skills/`: `delegar`, `cerrar`, `dieta-contexto`, `llm-local`.
 - `~/.local/bin/remoto` (solo en la nube, no en Mac): `nube/remoto` corre el comando en el VPS de pruebas por GitHub Actions y trae resultados (`remoto --ayuda`).
 - `~/.claude/CLAUDE.md`: bloque de reglas de consumo (entre marcadores; se reemplaza al reinstalar y no toca tus otras reglas).
 - `~/.claude/settings.json`: `model: opusplan`, `CLAUDE_CODE_SUBAGENT_MODEL: sonnet` y los hooks. Deja un respaldo `.bak`.
@@ -59,7 +59,7 @@ El instalador los agrega sin borrar tus hooks propios (requiere `python3`; sin �
 
 `install.sh` también configura Codex si detecta `~/.codex` (o `$CODEX_HOME`) o el comando `codex`; `--sin-codex` lo omite. Requiere Python 3.11+ (si no hay, avisa y sigue). Destinos configurables con `CODEX_HOME` (por omisión `~/.codex`) y `AGENTS_HOME` (`~/.agents`). Instala:
 
-- `$AGENTS_HOME/skills/`: `optimizar-desarrollo`, `delegar`, `iniciar-proyecto-eficiente` (enlaces al repo).
+- `$AGENTS_HOME/skills/`: `optimizar-desarrollo`, `delegar`, `iniciar-proyecto-eficiente`, `llm-local` (enlaces al repo).
 - `$CODEX_HOME/agents/`: los 4 perfiles `.toml` (enlaces al repo) y `[agents]` en `config.toml`.
 - `$CODEX_HOME/AGENTS.md`: bloque entre marcadores con la política de Codex más las secciones compartidas de `config/CLAUDE.md` (una sola fuente).
 - `$CODEX_HOME/hooks.json`: los hooks de `hooks/` (respaldo `.bak`; conserva los tuyos).
@@ -72,7 +72,7 @@ Detalle en `codex/GUIA.md`; para solo Codex: `python3 codex/install.py`.
 2. Cuando esté claro qué hacer: **`/delegar`**. Se arma una especificación corta y la ejecutan los agentes.
 3. Para subir: **`/cerrar`**. Verifica, revisa, hace commit, push y PR.
 4. Al entrar a un repositorio por primera vez: **`/dieta-contexto`**. Detecta lo que infla cada sesión.
-5. Para cómputo pesado o el LLM propio: **`/gpu-bajo-demanda`**. Decide primero si conviene frente a la API, y luego crea, asegura, prepara y apaga la GPU alquilada.
+5. Para usar el LLM propio del Mac (Ollama + Nemotron, sin tokens de API): **`/llm-local`**. Dice cuándo conviene frente a Haiku y trae `llm.sh` para llamarlo; Codex la recibe por el mismo instalador.
 
 Hábitos que ahorran tanto como el kit:
 - `/clear` al cambiar de tema. Una conversación larga relee todo su historial en cada mensaje.
