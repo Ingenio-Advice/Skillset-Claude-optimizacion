@@ -9,7 +9,7 @@ Sirve igual para Claude Code y para Codex: todo se hace con los scripts de `scri
 
 ## Qué hay (instalado el 6-dic-2026)
 
-- **Ollama** por Homebrew, como servicio (`brew services`), arranca al iniciar sesión. Escucha **solo** en `http://127.0.0.1:11434`; nadie de afuera entra. API propia en `/api/chat` y compatible con OpenAI en `/v1`.
+- **Ollama**: el servidor lo levanta la **app Ollama** (`/Applications/Ollama.app`, cask `ollama-app`, desde el 6-dic-2026), que además trae ventana de chat con búsqueda web para que Juan lo use sin gastar Claude. El comando `ollama` viene de la fórmula de Homebrew; su servicio `brew services` quedó **apagado** a propósito: no lo arranque, chocaría con la app en el mismo puerto. Escucha **solo** en `http://127.0.0.1:11434`; nadie de afuera entra. API propia en `/api/chat` y compatible con OpenAI en `/v1`.
 - **Modelo:** `nemotron-3.5-bolt:e4b` (7,2 GB), 100 % en la GPU con el motor MLX de Apple.
 - **Medido:** carga en 4 s, escribe ~40–55 tokens/s y lee ~2.000 tokens/s. Contexto por defecto: 4.096 tokens.
 - **Memoria:** cargado ocupa ~7 GB de los 24 GB del Mac y se suelta solo a los 5 minutos sin uso. No lo deje fijo en memoria.
@@ -49,7 +49,7 @@ Reglas:
 
 ## Lo que decide el usuario
 
-- **Instalar o descargar modelos:** si `estado.sh` dice que falta Ollama o el modelo, explique y espere el sí (`brew install ollama && brew services start ollama`, `ollama pull nemotron-3.5-bolt:e4b`). Otro modelo ocupa disco y memoria: dígale el tamaño antes.
+- **Instalar o descargar modelos:** si `estado.sh` dice que falta Ollama o el modelo, explique y espere el sí (`brew install --cask ollama-app`, `ollama pull nemotron-3.5-bolt:e4b`). Otro modelo ocupa disco y memoria: dígale el tamaño antes.
 - **Cambiar la configuración del servicio** (dejar el modelo fijo, abrirlo a la red, más contexto por defecto).
-- **Apagarlo:** `brew services stop ollama`.
+- **Apagarlo:** cerrar la app Ollama desde la barra de menú.
 - **Alquilar una GPU de afuera:** es una compra. La RTX 4090 de Hostinger (destruida el 5-dic-2026) enseñó: cobra por hora aunque esté ociosa (pasó días con la tarjeta quieta y solo los núcleos ocupados), muere sin aviso si se acaban los créditos, comparte la huella SSH entre instancias (regenerarla) y su primera inicialización de CUDA tardó ~90 s, más que la espera de Ollama. `~/.ssh/config` solo se toca con orden expresa, respaldo y prueba de los VPS.

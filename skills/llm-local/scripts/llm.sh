@@ -43,6 +43,6 @@ except urllib.error.HTTPError as e:
     pista = f"\nFalta el modelo: ollama pull {modelo}" if "not found" in detalle else ""
     sys.exit(f"Error del LLM local ({e.code}): {detalle}{pista}")
 except urllib.error.URLError:
-    sys.exit(f"El LLM local no responde en {url}. Arránquelo con: brew services start ollama")
+    sys.exit(f"El LLM local no responde en {url}. Abra la app Ollama (open -a Ollama)")
 print(r["message"]["content"].strip())
 PY
