@@ -20,8 +20,8 @@ except ImportError:
 PACKAGE = Path(__file__).resolve().parent
 START = "<!-- skills-optimizacion:inicio -->"
 END = "<!-- skills-optimizacion:fin -->"
-SKILLS = ("optimizar-desarrollo", "delegar", "iniciar-proyecto-eficiente")
-SHARED_TITLES = ("## Esperas, pruebas y sesiones", "## Orden: dónde vive cada cosa", "## GPU compartida")
+SKILLS = ("optimizar-desarrollo", "delegar", "iniciar-proyecto-eficiente", "llm-local")
+SHARED_TITLES = ("## Esperas, pruebas y sesiones", "## Orden: dónde vive cada cosa", "## GPU")
 HOOKS = (("SessionStart", "session-start.sh", "startup"),
          ("UserPromptSubmit", "prompt-delegar.sh", None),
          ("Stop", "stop-cerrar.sh", None))
@@ -56,7 +56,7 @@ def policy(project: bool, skills_prefix: str = "~/.agents/skills", shared: str =
 
 Para trabajo de software, aplica el skill `optimizar-desarrollo` {where} y usa `delegar` cuando la especificación esté cerrada. En proyectos nuevos, usa `iniciar-proyecto-eficiente`. Las decisiones, arquitectura y conversación permanecen con el modelo principal elegido por el usuario.
 
-Si el catálogo no muestra los skills, lee directamente `{prefix}/optimizar-desarrollo/SKILL.md`, `{prefix}/delegar/SKILL.md` y `{prefix}/iniciar-proyecto-eficiente/SKILL.md` según corresponda.
+Si el catálogo no muestra los skills, lee directamente `{prefix}/optimizar-desarrollo/SKILL.md`, `{prefix}/delegar/SKILL.md` y `{prefix}/iniciar-proyecto-eficiente/SKILL.md` según corresponda. Para procesar en el Mac texto confidencial o lotes sin gastar tokens de API, usa `llm-local` (`{prefix}/llm-local/SKILL.md`).
 
 Por defecto usa un único `implementador` (Sol, medio) que explora lo necesario, implementa y verifica; reutilízalo para seguimientos. Luna sirve sólo para un lote mecánico o búsqueda acotada que compense la transferencia. `revisor` (Sol, alto) interviene sólo ante riesgo significativo —seguridad, autenticación, pagos, migraciones, concurrencia o diff amplio— o requisito del usuario o repositorio. Evita supervisión y lecturas repetidas. Un subagente activo por defecto; hasta tres sólo para tareas independientes con beneficio claro, máximo cuatro agentes contando al principal. Un escritor por alcance. Si falta el modelo, comunica y usa sustituto comparable si procede; no cambies silenciosamente al principal o Astra. Un reintento focal y luego escala con evidencia.
 

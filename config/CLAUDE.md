@@ -41,5 +41,5 @@
 - La GPU es la del Mac (MacBook Pro M5 Pro, GPU de 16 núcleos, 24 GB de memoria unificada), decisión del usuario del 5-dic-2026: «si necesitamos una GPU, usamos la que tenemos aquí». Se usa con Metal: PyTorch con `device="mps"` o MLX.
 - Modelos, OCR, transcripción y embeddings corren en el Mac. Las corridas largas solo de CPU, la suite completa y lo que toque producción siguen yendo al VPS con `remoto`.
 - La GPU alquilada de Hostinger (RTX 4090, `ssh gpu-ingenio`, comando `gpu`) se destruyó el 5-dic-2026: ese alias y ese comando ya no sirven. Su respaldo está en el VPS original, en `72.60.26.24:/root/respaldo-gpu-20261205/` (tekton-fase6, erwin-red y trading-parcial). Alquilar otra GPU es una decisión de dinero del usuario.
-- El LLM propio (Nemotron 3.5 Bolt) vivía en esa instancia y se perdió con ella. Para clasificar o resumir en volumen, use Haiku por API.
+- LLM propio en el Mac (desde 6-dic-2026): Ollama con Nemotron 3.5 Bolt e4b en `http://127.0.0.1:11434`, solo para procesos del Mac con datos que no deben salir, pre-filtros de lotes locales o pruebas sin gastar tokens. Cómo y cuándo: skill `llm-local`. Producción (VPS) y lo que exige calidad siguen con Haiku 5.5 por API.
 <!-- skills-optimizacion:fin -->
