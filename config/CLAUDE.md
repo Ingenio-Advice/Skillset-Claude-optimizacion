@@ -20,6 +20,7 @@
   3. Si Haiku no es capaz, **Sonnet 5.5**.
   4. Si Sonnet no es capaz, **Opus**: la conversación principal, que además conversa con el usuario, diseña, decide e integra.
 - La herramienta es el skill `agentes` (`/agentes`): su script orquesta subagentes Nemotron en paralelo, verifica cada resultado y escala solo lo que falla. Úsalo antes de lanzar cualquier agente de Claude (explorador, implementador, verificador, revisor) y antes de leer, buscar o clasificar en volumen.
+- Sin Mac no hay Nemotron: en una sesión en la nube o desde el celular, o con el Mac apagado (`agentes.py estado` falla o el script sale con código 3), la escalera arranca en Haiku → Sonnet → Opus. Al retomar la sesión en el Mac, vuelve a empezar en Nemotron.
 - No se salta un escalón por comodidad. Se arranca más arriba solo si el registro (`agentes.py ahorro`) muestra que Nemotron falla más de la mitad de las veces en ese tipo de tarea, o si el contexto no se puede partir en trozos de 8k tokens.
 - Todo proceso nuevo que llame a un LLM nace con el modelo configurable (Nemotron por defecto en el Mac, Haiku de respaldo) y registra los tokens de cada llamada (`prompt_eval_count`, `eval_count`), para medir el ahorro.
 - Lotes de Nemotron: una sola cola a la vez, con el Mac en corriente y `caffeinate -i` solo mientras haya trabajo. La cola se apaga sola al vaciarse (no queda esperando) y descarga el modelo (`keep_alive: 0`).
