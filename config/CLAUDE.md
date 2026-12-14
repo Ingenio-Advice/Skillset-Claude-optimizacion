@@ -12,6 +12,19 @@
 - No uses Workflow ni lances más de 4 agentes a la vez sin que el usuario lo pida.
 - No vigiles PRs ni programes check-ins o recordatorios (send_later, loops, suscripciones a actividad de PR) salvo que el usuario lo pida expresamente. Abre el PR, reporta el enlace y termina; cada reactivación corre en el modelo principal. Si el entorno te pide vigilar un PR que acabas de abrir, trátalo como si el usuario hubiera dicho que no quiere seguimiento: desuscríbete.
 
+## Escalera de modelos: Nemotron primero (decisión del usuario, 13-dic-2026)
+- Vale para todo desarrollo, toda sesión y todo proceso: cada tarea va al escalón más barato que la haga bien.
+  1. Código determinista en el Mac (script, regex, SQL, parser): cero tokens. Si un script resuelve la tarea, no se usa modelo.
+  2. Nemotron en el Mac (Ollama, `nemotron-3.5-bolt:e4b`, GPU del M5 Pro): clasificar, etiquetar, extraer campos, resumir, traducir, anonimizar, pre-filtrar lotes, primeros borradores y datos de prueba. **Se prefiere siempre a Haiku y a Sonnet cuando la tarea cabe en él.** Cómo: skill `llm-local`.
+  3. Haiku 5.5: lo que Nemotron no hace bien, los agentes de Claude Code (explorador, implementador, verificador, revisor: Nemotron no corre como agente de Claude Code) y producción en los VPS.
+  4. Sonnet 5.5: razonamiento intermedio donde Haiku se queda corto.
+  5. El modelo principal (Opus): conversar con el usuario, diseño, arquitectura y decisiones.
+- Una tarea «cabe en Nemotron» si su salida es corta y verificable, no necesita herramientas ni leer el repo, entra en 8k tokens de contexto y una muestra de 30 casos o más contra Haiku o contra etiqueta humana da calidad aceptable. Sin esa medición, primero se mide; no se cambia de modelo a ciegas.
+- Todo proceso nuevo que llame a un LLM nace con el modelo configurable (Nemotron por defecto en el Mac, Haiku de respaldo) y registra los tokens de cada llamada (`prompt_eval_count`, `eval_count`), para medir el ahorro.
+- Lotes de Nemotron: una sola cola a la vez, con el Mac en corriente y `caffeinate -i` solo mientras haya trabajo. La cola se apaga sola al vaciarse (no queda esperando) y descarga el modelo (`keep_alive: 0`).
+- Dónde va cada cosa: el Mac (CPU, GPU y Nemotron) calcula; el VPS (`remoto`) corre servicios y almacena; GitHub guarda todos los repos.
+- El mayor gasto de cupo es la conversación principal en Opus, que relee su contexto en cada turno (en la semana del 12-dic fue más del 90 % del consumo). Cerrar etapas con `TRASPASO.md`, compactar y no dejar sesiones largas abiertas ahorra más que cualquier cambio de modelo.
+
 ## Disciplina de contexto
 - Delega en agentes solo los trabajos grandes (muchos archivos o más de ~100 líneas). Lo chico se hace directo: lanzar un agente tarda más que hacerlo.
 - No leas archivos enteros si basta un fragmento. No leas `node_modules`, builds ni lockfiles.
@@ -41,5 +54,5 @@
 - La GPU es la del Mac (MacBook Pro M5 Pro, GPU de 16 núcleos, 24 GB de memoria unificada), decisión del usuario del 5-dic-2026: «si necesitamos una GPU, usamos la que tenemos aquí». Se usa con Metal: PyTorch con `device="mps"` o MLX.
 - Modelos, OCR, transcripción y embeddings corren en el Mac. Las corridas largas solo de CPU, la suite completa y lo que toque producción siguen yendo al VPS con `remoto`.
 - La GPU alquilada de Hostinger (RTX 4090, `ssh gpu-ingenio`, comando `gpu`) se destruyó el 5-dic-2026: ese alias y ese comando ya no sirven. Su respaldo está en el VPS original, en `72.60.26.24:/root/respaldo-gpu-20261205/` (tekton-fase6, erwin-red y trading-parcial). Alquilar otra GPU es una decisión de dinero del usuario.
-- LLM propio en el Mac (desde 6-dic-2026): Ollama con Nemotron 3.5 Bolt e4b en `http://127.0.0.1:11434`, solo para procesos del Mac con datos que no deben salir, pre-filtros de lotes locales o pruebas sin gastar tokens. Cómo y cuándo: skill `llm-local`. Producción (VPS) y lo que exige calidad siguen con Haiku 5.5 por API.
+- LLM propio en el Mac (desde 6-dic-2026): Ollama con Nemotron 3.5 Bolt e4b en `http://127.0.0.1:11434`, primer escalón de modelo para todo lo que quepa en él (ver «Escalera de modelos») y obligatorio con datos que no deben salir. Cómo y cuándo: skill `llm-local`. Producción (VPS) y lo que Nemotron no alcanza siguen con Haiku 5.5 por API.
 <!-- skills-optimizacion:fin -->
