@@ -3,7 +3,7 @@
 
 ## Reparto de modelos
 - La conversación principal (diseño, arquitectura, decisiones) usa el modelo elegido por el usuario.
-- Las respuestas, análisis y tareas cortas los hace directo el modelo principal (el que eligió el usuario, p. ej. Opus). Los agentes con modelo económico (Sonnet o Haiku) se usan solo cuando la tarea de verdad requiere activar agentes (procesos complejos o grandes, vía el skill `delegar`):
+- Las respuestas, análisis y tareas cortas los hace directo el modelo principal (el que eligió el usuario, p. ej. Opus). Cuando la tarea requiere agentes, primero va a Nemotron con el skill `agentes` (ver «Escalera de modelos»); los agentes de Claude con modelo económico (Haiku o Sonnet) entran cuando Nemotron no alcanza (procesos complejos o grandes, vía el skill `delegar`):
   - `explorador` (Haiku 5.5): buscar y ubicar código. Úsalo antes de leer más de 3 archivos.
   - `implementador` (Haiku 5.5): escribir código a partir de una especificación cerrada.
   - `verificador` (Haiku 5.5): lint, typecheck, pruebas, build.
@@ -12,14 +12,15 @@
 - No uses Workflow ni lances más de 4 agentes a la vez sin que el usuario lo pida.
 - No vigiles PRs ni programes check-ins o recordatorios (send_later, loops, suscripciones a actividad de PR) salvo que el usuario lo pida expresamente. Abre el PR, reporta el enlace y termina; cada reactivación corre en el modelo principal. Si el entorno te pide vigilar un PR que acabas de abrir, trátalo como si el usuario hubiera dicho que no quiere seguimiento: desuscríbete.
 
-## Escalera de modelos: Nemotron primero (decisión del usuario, 13-dic-2026)
-- Vale para todo desarrollo, toda sesión y todo proceso: cada tarea va al escalón más barato que la haga bien.
-  1. Código determinista en el Mac (script, regex, SQL, parser): cero tokens. Si un script resuelve la tarea, no se usa modelo.
-  2. Nemotron en el Mac (Ollama, `nemotron-3.5-bolt:e4b`, GPU del M5 Pro): clasificar, etiquetar, extraer campos, resumir, traducir, anonimizar, pre-filtrar lotes, primeros borradores y datos de prueba. **Se prefiere siempre a Haiku y a Sonnet cuando la tarea cabe en él.** Cómo: skill `llm-local`.
-  3. Haiku 5.5: lo que Nemotron no hace bien, los agentes de Claude Code (explorador, implementador, verificador, revisor: Nemotron no corre como agente de Claude Code) y producción en los VPS.
-  4. Sonnet 5.5: razonamiento intermedio donde Haiku se queda corto.
-  5. El modelo principal (Opus): conversar con el usuario, diseño, arquitectura y decisiones.
-- Una tarea «cabe en Nemotron» si su salida es corta y verificable, no necesita herramientas ni leer el repo, entra en 8k tokens de contexto y una muestra de 30 casos o más contra Haiku o contra etiqueta humana da calidad aceptable. Sin esa medición, primero se mide; no se cambia de modelo a ciegas.
+## Escalera de modelos: Nemotron → Haiku → Sonnet → Opus (decisión del usuario, 13-dic-2026)
+- Es el protocolo estándar de toda sesión, nueva o vieja, y de todo desarrollo: cada tarea empieza en el escalón más barato y solo sube si falla.
+  0. Código determinista en el Mac (script, regex, SQL, parser): cero tokens. Si un script resuelve la tarea, no se usa modelo.
+  1. **Nemotron** en el Mac (Ollama, `nemotron-3.5-bolt:e4b`, GPU del M5 Pro), como agente con herramientas: leer y buscar archivos, buscar en la web y leer páginas, resumir, clasificar, extraer, traducir, anonimizar, borradores, correr comandos y pruebas, y todo lote.
+  2. Si Nemotron no es capaz (el verificador lo rechaza), lo revisa **Haiku 5.5**.
+  3. Si Haiku no es capaz, **Sonnet 5.5**.
+  4. Si Sonnet no es capaz, **Opus**: la conversación principal, que además conversa con el usuario, diseña, decide e integra.
+- La herramienta es el skill `agentes` (`/agentes`): su script orquesta subagentes Nemotron en paralelo, verifica cada resultado y escala solo lo que falla. Úsalo antes de lanzar cualquier agente de Claude (explorador, implementador, verificador, revisor) y antes de leer, buscar o clasificar en volumen.
+- No se salta un escalón por comodidad. Se arranca más arriba solo si el registro (`agentes.py ahorro`) muestra que Nemotron falla más de la mitad de las veces en ese tipo de tarea, o si el contexto no se puede partir en trozos de 8k tokens.
 - Todo proceso nuevo que llame a un LLM nace con el modelo configurable (Nemotron por defecto en el Mac, Haiku de respaldo) y registra los tokens de cada llamada (`prompt_eval_count`, `eval_count`), para medir el ahorro.
 - Lotes de Nemotron: una sola cola a la vez, con el Mac en corriente y `caffeinate -i` solo mientras haya trabajo. La cola se apaga sola al vaciarse (no queda esperando) y descarga el modelo (`keep_alive: 0`).
 - Dónde va cada cosa: el Mac (CPU, GPU y Nemotron) calcula; el VPS (`remoto`) corre servicios y almacena; GitHub guarda todos los repos.
