@@ -389,8 +389,26 @@ def escalar_claude(nivel, tarea, previa, motivo, tarea_id):
         f"SUBTAREA:\n{tarea}\n\nRESPUESTA ANTERIOR (no aceptada):\n{previa or '(ninguna)'}\n\n"
         f"MOTIVO DEL RECHAZO:\n{motivo or '(sin motivo)'}"
     )
+    # Claude Code liviano: sin MCP, sin skills, sin reglas de usuario y con instrucciones cortas.
+    # Baja la entrada de ~157.000 a ~9.000 tokens por llamada (medido el 13-dic-2026).
+    herramientas = ["Read", "Grep", "Glob", "WebSearch", "WebFetch"]
+    if CFG["escribir"]:
+        herramientas += ["Edit", "Write"]
+    if CFG["ejecutar"]:
+        herramientas += ["Bash"]
+    lista = ",".join(herramientas)
+    sin_mcp = os.path.join(CACHE, "sin_mcp.json")
+    os.makedirs(CACHE, exist_ok=True)
+    if not os.path.exists(sin_mcp):
+        with open(sin_mcp, "w") as f:
+            f.write('{"mcpServers": {}}')
     cmd = ["claude", "-p", prompt, "--model", modelo, "--output-format", "json",
-           "--allowedTools", "Read,Grep,Glob,WebSearch,WebFetch", "--max-turns", "15"]
+           "--tools", lista, "--allowedTools", lista, "--max-turns", "15",
+           "--strict-mcp-config", "--mcp-config", sin_mcp, "--disable-slash-commands",
+           "--setting-sources", "project", "--no-session-persistence",
+           "--system-prompt", ("Resuelves subtareas en español con las herramientas disponibles, "
+                               f"sobre la carpeta {CFG['dir']}. Responde solo con el resultado y su "
+                               "evidencia (líneas citadas, salida de comandos o URL).")]
     t0 = time.time()
     try:
         r = subprocess.run(cmd, cwd=CFG["dir"], capture_output=True, text=True, timeout=900)
@@ -429,7 +447,10 @@ def resolver(sub_id, tarea, esquemas, funciones):
         nueva = escalar_claude(nivel, tarea, previa, motivo, sub_id)
         if nueva is None:
             continue
-        ok, motivo = verificar(tarea, nueva, sub_id)
+        ok, motivo = verificar(tarea, nueva, sub_id, (
+            f"(Respuesta de {nivel}, que leyó los archivos y la web con sus propias herramientas; "
+            "sus citas cuentan como evidencia. Rechaza solo si no cubre lo que pide la subtarea, "
+            "si se contradice o si reconoce que no encontró lo pedido.)"))
         previa = nueva
         if ok:
             return {"id": sub_id, "tarea": tarea, "nivel_que_resolvió": nivel,
