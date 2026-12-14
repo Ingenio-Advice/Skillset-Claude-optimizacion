@@ -1,0 +1,652 @@
+#!/usr/bin/env python3
+"""Orquestador de agentes: Nemotron local (Ollama) primero; escala a Haiku y luego a Sonnet
+solo cuando la verificación falla. Nunca llama a Opus.
+
+Solo biblioteca estándar de Python 3.
+"""
+import argparse
+import concurrent.futures
+import contextlib
+import datetime
+import fcntl
+import html.parser
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.parse
+import urllib.request
+
+OLLAMA_URL = "http://127.0.0.1:11434"
+SEARX_URL = "http://127.0.0.1:8888"
+MODELO = os.environ.get("AGENTES_MODELO", "nemotron-3.5-bolt:e4b")
+CACHE = os.path.expanduser("~/Library/Caches/agentes")
+REGISTRO = os.path.join(CACHE, "registro.jsonl")
+MODELOS_CLAUDE = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5"}
+NIVELES = ["nemotron", "haiku", "sonnet"]
+MAX_SUBTAREAS = 6
+LIMITE_TEXTO = 12000
+LIMITE_SALIDA_CMD = 8000
+PROHIBIDOS = ["rm -rf", "sudo", "ssh", "git push", "curl|sh", "mkfs", "shutdown", ">/dev/"]
+
+CFG = {
+    "dir": os.getcwd(),
+    "paralelo": int(os.environ.get("OLLAMA_NUM_PARALLEL", "2") or 2),
+    "max_pasos": 12,
+    "hasta": "sonnet",
+    "escribir": False,
+    "ejecutar": False,
+}
+
+_lock_log = threading.Lock()
+_lock_registro = threading.Lock()
+_lock_uso = threading.Lock()
+USO_CORRIDA = {}
+
+
+def log(msg):
+    with _lock_log:
+        print(msg, file=sys.stderr, flush=True)
+
+
+def recortar(texto, limite):
+    if len(texto) <= limite:
+        return texto
+    return texto[:limite] + "\n[... recortado ...]"
+
+
+# ---------------------------------------------------------------- registro y candado
+
+def registrar(modelo, nivel, prompt_n, eval_n, segundos, tarea_id, costo=None):
+    os.makedirs(CACHE, exist_ok=True)
+    fila = {
+        "fecha": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "modelo": modelo,
+        "nivel": nivel,
+        "prompt_eval_count": int(prompt_n or 0),
+        "eval_count": int(eval_n or 0),
+        "segundos": round(segundos, 2),
+        "tarea_id": str(tarea_id),
+    }
+    if costo is not None:
+        fila["costo_usd"] = costo
+    with _lock_registro:
+        with open(REGISTRO, "a", encoding="utf-8") as f:
+            f.write(json.dumps(fila, ensure_ascii=False) + "\n")
+    with _lock_uso:
+        u = USO_CORRIDA.setdefault(modelo, {"prompt": 0, "eval": 0, "llamadas": 0})
+        u["prompt"] += fila["prompt_eval_count"]
+        u["eval"] += fila["eval_count"]
+        u["llamadas"] += 1
+
+
+@contextlib.contextmanager
+def ranura():
+    """Reserva una de las ranuras (flock) compartidas por todos los procesos."""
+    os.makedirs(CACHE, exist_ok=True)
+    n = max(1, CFG["paralelo"])
+    while True:
+        for i in range(n):
+            f = open(os.path.join(CACHE, f"ranura{i}.lock"), "w")
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                f.close()
+                f = None
+        if f is not None:
+            break
+        time.sleep(0.2)  # espera activa corta: todas las ranuras están ocupadas
+    try:
+        yield
+    finally:
+        fcntl.flock(f, fcntl.LOCK_UN)
+        f.close()
+
+
+# ---------------------------------------------------------------- Nemotron (Ollama)
+
+def _post_json(url, cuerpo, timeout):
+    req = urllib.request.Request(
+        url, data=json.dumps(cuerpo).encode("utf-8"),
+        headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def chat(mensajes, herramientas=None, json_fmt=False, tarea_id=""):
+    cuerpo = {
+        "model": MODELO,
+        "messages": mensajes,
+        "stream": False,
+        "think": False,
+        "options": {"temperature": 0, "num_ctx": 8192},
+    }
+    if herramientas:
+        cuerpo["tools"] = herramientas
+    if json_fmt:
+        cuerpo["format"] = "json"
+    t0 = time.time()
+    with ranura():
+        data = _post_json(OLLAMA_URL + "/api/chat", cuerpo, timeout=600)
+    registrar(MODELO, "nemotron", data.get("prompt_eval_count"),
+              data.get("eval_count"), time.time() - t0, tarea_id)
+    return data.get("message", {}) or {}
+
+
+def chat_json(mensajes, tarea_id=""):
+    """Devuelve el JSON parseado o None si el modelo no devolvió JSON válido."""
+    msg = chat(mensajes, json_fmt=True, tarea_id=tarea_id)
+    try:
+        return json.loads(msg.get("content", "") or "")
+    except (json.JSONDecodeError, TypeError):
+        return None
+
+
+# ---------------------------------------------------------------- herramientas del subagente
+
+class _Texto(html.parser.HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.partes = []
+        self._omitir = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style", "noscript"):
+            self._omitir += 1
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style", "noscript") and self._omitir:
+            self._omitir -= 1
+
+    def handle_data(self, data):
+        if not self._omitir:
+            self.partes.append(data)
+
+
+def _ruta(ruta):
+    p = os.path.expanduser(str(ruta))
+    return p if os.path.isabs(p) else os.path.join(CFG["dir"], p)
+
+
+def t_listar(ruta):
+    p = _ruta(ruta)
+    if not os.path.isdir(p):
+        return f"ERROR: no es un directorio: {ruta}"
+    entradas = sorted(os.listdir(p))
+    lineas = [e + ("/" if os.path.isdir(os.path.join(p, e)) else "") for e in entradas[:300]]
+    if len(entradas) > 300:
+        lineas.append(f"[... {len(entradas) - 300} más ...]")
+    return "\n".join(lineas) or "(vacío)"
+
+
+def t_leer_archivo(ruta, desde=1, lineas=200):
+    p = _ruta(ruta)
+    if not os.path.isfile(p):
+        return f"ERROR: no es un archivo: {ruta}"
+    desde = max(1, int(desde))
+    lineas = max(1, int(lineas))
+    with open(p, encoding="utf-8", errors="replace") as f:
+        todas = f.readlines()
+    trozo = todas[desde - 1: desde - 1 + lineas]
+    texto = "".join(f"{desde + i}: {l}" for i, l in enumerate(trozo))
+    if desde - 1 + lineas < len(todas):
+        texto += f"[... quedan {len(todas) - (desde - 1 + lineas)} líneas; usa desde={desde + lineas} ...]\n"
+    return recortar(texto, LIMITE_TEXTO) or "(archivo vacío en ese rango)"
+
+
+def t_buscar_texto(patron, ruta="."):
+    destino = _ruta(ruta)
+    cmd = ["rg", "-n", "--max-count", "50", "--", str(patron), destino]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    except FileNotFoundError:
+        r = subprocess.run(["grep", "-rn", "--", str(patron), destino],
+                           capture_output=True, text=True, timeout=60)
+    if r.returncode == 1:
+        return "(sin coincidencias)"
+    return recortar(r.stdout + r.stderr, LIMITE_TEXTO)
+
+
+def _get_json(url, timeout=30):
+    with urllib.request.urlopen(url, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def t_buscar_web(consulta):
+    url = SEARX_URL + "/search?" + urllib.parse.urlencode({"q": str(consulta), "format": "json"})
+    datos = _get_json(url)
+    res = datos.get("results", [])[:5]
+    if not res:
+        return "(sin resultados)"
+    bloques = [f"{r.get('title', '')}\n{r.get('url', '')}\n{r.get('content', '')}" for r in res]
+    return recortar("\n\n".join(bloques), LIMITE_TEXTO)
+
+
+def t_leer_web(url):
+    req = urllib.request.Request(str(url), headers={"User-Agent": "agentes-local/1.0"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        charset = r.headers.get_content_charset() or "utf-8"
+        crudo = r.read(3_000_000).decode(charset, errors="replace")
+    parser = _Texto()
+    parser.feed(crudo)
+    texto = "\n".join(l.strip() for l in "".join(parser.partes).splitlines() if l.strip())
+    return recortar(texto, LIMITE_TEXTO)
+
+
+def t_escribir_archivo(ruta, contenido):
+    if not CFG["escribir"]:
+        return "ERROR: escritura deshabilitada (falta --escribir)"
+    base = os.path.realpath(CFG["dir"])
+    destino = os.path.realpath(_ruta(ruta))
+    if not (destino == base or destino.startswith(base + os.sep)):
+        return f"ERROR: ruta fuera de --dir: {ruta}"
+    os.makedirs(os.path.dirname(destino), exist_ok=True)
+    with open(destino, "w", encoding="utf-8") as f:
+        f.write(str(contenido))
+    return f"OK: escrito {len(str(contenido))} caracteres en {ruta}"
+
+
+def t_ejecutar(comando):
+    if not CFG["ejecutar"]:
+        return "ERROR: ejecución deshabilitada (falta --ejecutar)"
+    norm = str(comando).lower()
+    sin_espacios = re.sub(r"\s", "", norm)
+    for p in PROHIBIDOS + ["curl|bash"]:
+        if p in norm or p.replace(" ", "") in sin_espacios:
+            return f"ERROR: comando rechazado por seguridad ({p})"
+    try:
+        r = subprocess.run(str(comando), shell=True, cwd=CFG["dir"], capture_output=True,
+                           text=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        return "ERROR: tiempo agotado (120 s)"
+    salida = (r.stdout or "") + (r.stderr or "")
+    return recortar(f"[código de salida {r.returncode}]\n{salida}", LIMITE_SALIDA_CMD)
+
+
+def herramientas_disponibles():
+    """Devuelve (esquemas para Ollama, funciones) según las banderas activas."""
+    def prop(tipo, desc):
+        return {"type": tipo, "description": desc}
+
+    catalogo = {
+        "listar": (t_listar, "Lista los archivos y carpetas de una ruta.",
+                   {"ruta": prop("string", "Ruta de la carpeta")}, ["ruta"]),
+        "leer_archivo": (t_leer_archivo, "Lee líneas de un archivo de texto.",
+                         {"ruta": prop("string", "Ruta del archivo"),
+                          "desde": prop("integer", "Línea inicial (1 = primera)"),
+                          "lineas": prop("integer", "Cuántas líneas leer")}, ["ruta"]),
+        "buscar_texto": (t_buscar_texto, "Busca un texto o patrón en archivos (ripgrep).",
+                         {"patron": prop("string", "Texto o expresión a buscar"),
+                          "ruta": prop("string", "Carpeta o archivo donde buscar")}, ["patron"]),
+        "buscar_web": (t_buscar_web, "Busca en la web; devuelve 5 resultados.",
+                       {"consulta": prop("string", "Términos de búsqueda")}, ["consulta"]),
+        "leer_web": (t_leer_web, "Descarga una página web y devuelve su texto.",
+                     {"url": prop("string", "Dirección completa http(s)://")}, ["url"]),
+    }
+    if CFG["escribir"]:
+        catalogo["escribir_archivo"] = (
+            t_escribir_archivo, "Escribe un archivo dentro de la carpeta de trabajo.",
+            {"ruta": prop("string", "Ruta dentro de la carpeta de trabajo"),
+             "contenido": prop("string", "Contenido completo del archivo")},
+            ["ruta", "contenido"])
+    if CFG["ejecutar"]:
+        catalogo["ejecutar"] = (
+            t_ejecutar, "Ejecuta un comando de shell en la carpeta de trabajo (120 s máx.).",
+            {"comando": prop("string", "Comando de shell")}, ["comando"])
+    esquemas, funciones = [], {}
+    for nombre, (fn, desc, props, req) in catalogo.items():
+        esquemas.append({"type": "function", "function": {
+            "name": nombre, "description": desc,
+            "parameters": {"type": "object", "properties": props, "required": req}}})
+        funciones[nombre] = fn
+    return esquemas, funciones
+
+
+def ejecutar_herramienta(nombre, args, funciones):
+    if nombre not in funciones:
+        return f"ERROR: herramienta desconocida: {nombre}"
+    if isinstance(args, str):
+        try:
+            args = json.loads(args)
+        except json.JSONDecodeError:
+            args = {}
+    if not isinstance(args, dict):
+        args = {}
+    try:
+        salida = funciones[nombre](**args)
+    except TypeError as e:
+        salida = f"ERROR: argumentos inválidos: {e}"
+    except Exception as e:  # la herramienta falla; el modelo lo ve y puede reaccionar
+        salida = f"ERROR: {type(e).__name__}: {e}"
+    return recortar(str(salida), LIMITE_TEXTO)
+
+
+# ---------------------------------------------------------------- subagente, verificador, escalado
+
+def sistema_subagente(esquemas):
+    nombres = ", ".join(e["function"]["name"] for e in esquemas)
+    return (
+        f"Eres un subagente que resuelve una subtarea en español. Hoy es "
+        f"{time.strftime('%Y-%m-%d')} (hora de Colombia): los datos con esta fecha son de hoy. "
+        f"Carpeta de trabajo: {CFG['dir']} (las rutas relativas parten de ahí). "
+        f"Herramientas: {nombres}. Úsalas para obtener datos reales de archivos o de la web. "
+        "Si la subtarea pide cambiar archivos o correr comandos, HAZLO con escribir_archivo y "
+        "ejecutar (lee antes el archivo, escribe el contenido completo, y vuelve a correr la "
+        "prueba hasta que pase); no respondas que se requiere hacerlo. No inventes: si no "
+        "encuentras algo, dilo. Cuando termines, contesta con el resultado y la evidencia "
+        "(salida de comandos, líneas leídas, URL) sin llamar más herramientas."
+    )
+
+
+def subagente(tarea, tarea_id, funciones, esquemas):
+    mensajes = [{"role": "system", "content": sistema_subagente(esquemas)},
+                {"role": "user", "content": tarea}]
+    evidencia = []
+    for _ in range(CFG["max_pasos"]):
+        msg = chat(mensajes, herramientas=esquemas, tarea_id=tarea_id)
+        mensajes.append(msg)
+        llamadas = msg.get("tool_calls") or []
+        if not llamadas:
+            return (msg.get("content") or "").strip(), recortar("\n\n".join(evidencia), 7000)
+        for c in llamadas:
+            fn = c.get("function", {})
+            nombre = fn.get("name", "")
+            resultado = ejecutar_herramienta(nombre, fn.get("arguments", {}), funciones)
+            mensajes.append({"role": "tool", "content": resultado, "tool_name": nombre})
+            evidencia.append(f"[{nombre} {json.dumps(fn.get('arguments', {}), ensure_ascii=False)[:200]}]\n{recortar(resultado, 1500)}")
+    return "NO_TERMINÓ", recortar("\n\n".join(evidencia), 7000)
+
+
+def verificar(tarea, respuesta, tarea_id, evidencia=""):
+    """Nemotron juzga si la respuesta cumple la subtarea. Devuelve (ok, motivo)."""
+    mensajes = [
+        {"role": "system", "content": (
+            f"Hoy es {time.strftime('%Y-%m-%d')}. Eres un verificador estricto. Decides si la RESPUESTA cumple la SUBTAREA "
+            "sin inventar datos. La EVIDENCIA es lo que el agente leyó con sus herramientas: "
+            "si la respuesta se apoya en ella, no la rechaces por falta de acceso. Rechaza si "
+            "falta algo que la subtarea pide, si contradice la evidencia o si afirma datos que no "
+            "están en ella. Responde solo JSON: {\"ok\": true|false, \"motivo\": \"...\"}.")},
+        {"role": "user", "content": f"SUBTAREA:\n{tarea}\n\nEVIDENCIA:\n{evidencia or '(ninguna)'}\n\nRESPUESTA:\n{respuesta}"},
+    ]
+    datos = chat_json(mensajes, tarea_id=f"verif-{tarea_id}")
+    if not isinstance(datos, dict):
+        return False, "verificador devolvió JSON inválido"
+    ok = datos.get("ok") is True or str(datos.get("ok")).lower() == "true"
+    return ok, str(datos.get("motivo", ""))
+
+
+def escalar_claude(nivel, tarea, previa, motivo, tarea_id):
+    """Llama a Claude Code en modo no interactivo. Devuelve el texto o None si falla."""
+    modelo = MODELOS_CLAUDE[nivel]
+    prompt = (
+        "Resuelve esta subtarea en español. Puedes usar las herramientas disponibles sobre "
+        "la carpeta de trabajo. Responde solo con la respuesta final.\n\n"
+        f"SUBTAREA:\n{tarea}\n\nRESPUESTA ANTERIOR (no aceptada):\n{previa or '(ninguna)'}\n\n"
+        f"MOTIVO DEL RECHAZO:\n{motivo or '(sin motivo)'}"
+    )
+    cmd = ["claude", "-p", prompt, "--model", modelo, "--output-format", "json",
+           "--allowedTools", "Read,Grep,Glob,WebSearch,WebFetch", "--max-turns", "15"]
+    t0 = time.time()
+    try:
+        r = subprocess.run(cmd, cwd=CFG["dir"], capture_output=True, text=True, timeout=900)
+    except (subprocess.TimeoutExpired, OSError) as e:
+        log(f"  [{nivel}] fallo al invocar Claude: {type(e).__name__}")
+        return None
+    try:
+        datos = json.loads(r.stdout)
+    except json.JSONDecodeError:
+        log(f"  [{nivel}] salida no JSON (código {r.returncode})")
+        return None
+    if r.returncode != 0 or datos.get("is_error"):
+        log(f"  [{nivel}] Claude devolvió error: {str(datos.get('result') or datos.get('terminal_reason'))[:160]}")
+        return None
+    uso = datos.get("usage") or {}
+    entrada = (uso.get("input_tokens", 0) + uso.get("cache_creation_input_tokens", 0)
+               + uso.get("cache_read_input_tokens", 0))
+    registrar(modelo, nivel, entrada, uso.get("output_tokens", 0), time.time() - t0,
+              tarea_id, costo=datos.get("total_cost_usd"))
+    return (datos.get("result") or "").strip()
+
+
+def resolver(sub_id, tarea, esquemas, funciones):
+    """Nemotron primero; escala por niveles solo si la verificación falla."""
+    niveles = [n for n in NIVELES if NIVELES.index(n) <= NIVELES.index(CFG["hasta"])]
+    previa, motivo, nivel_ok, respuesta_final = "", "", None, ""
+    respuesta, evidencia = subagente(tarea, sub_id, funciones, esquemas)
+    log(f"[{sub_id}] nemotron respondió; verificando")
+    ok, motivo = verificar(tarea, respuesta, sub_id, evidencia)
+    if ok:
+        return {"id": sub_id, "tarea": tarea, "nivel_que_resolvió": "nemotron",
+                "ok": True, "respuesta": respuesta}
+    previa = respuesta
+    for nivel in niveles[1:]:
+        log(f"[{sub_id}] verificación falló ({motivo[:80]}); escala a {nivel}")
+        nueva = escalar_claude(nivel, tarea, previa, motivo, sub_id)
+        if nueva is None:
+            continue
+        ok, motivo = verificar(tarea, nueva, sub_id)
+        previa = nueva
+        if ok:
+            return {"id": sub_id, "tarea": tarea, "nivel_que_resolvió": nivel,
+                    "ok": True, "respuesta": nueva}
+    log(f"[{sub_id}] sin verificación; marcada PARA_OPUS")
+    return {"id": sub_id, "tarea": tarea, "nivel_que_resolvió": "PARA_OPUS",
+            "ok": False, "respuesta": previa, "motivo": motivo}
+
+
+# ---------------------------------------------------------------- comandos
+
+def planificar(texto):
+    mensajes = [
+        {"role": "system", "content": (
+            "Descompones tareas en subtareas concretas y verificables. Responde solo JSON con la "
+            "forma {\"subtareas\":[{\"id\":1,\"tarea\":\"...\"}]}. Máximo 6 subtareas. Si la tarea "
+            "es simple, usa una sola subtarea con el texto completo.")},
+        {"role": "user", "content": texto},
+    ]
+    datos = chat_json(mensajes, tarea_id="plan")
+    subs = []
+    if isinstance(datos, dict) and isinstance(datos.get("subtareas"), list):
+        for i, s in enumerate(datos["subtareas"][:MAX_SUBTAREAS], start=1):
+            if isinstance(s, dict) and str(s.get("tarea", "")).strip():
+                subs.append({"id": i, "tarea": str(s["tarea"]).strip()})
+    return subs or [{"id": 1, "tarea": texto}]
+
+
+def integrar(texto, resultados):
+    bloques = []
+    for r in resultados:
+        estado = r["respuesta"] if r["ok"] else (
+            f"[NO VERIFICADA, marcada PARA_OPUS: {r.get('motivo', '')}]\n{r['respuesta']}")
+        bloques.append(f"Subtarea {r['id']}: {r['tarea']}\nResultado:\n{estado}")
+    mensajes = [
+        {"role": "system", "content": (
+            "Integra los resultados de subtareas en una única respuesta clara en español. "
+            "No añadas datos que no estén en los resultados. Si alguna subtarea no está "
+            "verificada, indícalo.")},
+        {"role": "user", "content": f"TAREA:\n{texto}\n\n" + "\n\n".join(bloques)},
+    ]
+    return (chat(mensajes, tarea_id="integracion").get("content") or "").strip()
+
+
+def cmd_tarea(args):
+    subs = planificar(args.texto)
+    if len(subs) == 1:
+        subs = [{"id": 1, "tarea": args.texto}]
+    else:
+        subs = [{"id": x["id"], "tarea": f"{x['tarea']}\n\n(Contexto, tarea general: {args.texto})"}
+                for x in subs]
+    log(f"plan: {len(subs)} subtarea(s)")
+    esquemas, funciones = herramientas_disponibles()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=CFG["paralelo"]) as ex:
+        resultados = list(ex.map(lambda s: resolver(s["id"], s["tarea"], esquemas, funciones), subs))
+    final = integrar(args.texto, resultados)
+    if args.json:
+        informe = {
+            "final": final,
+            "subtareas": [{"id": r["id"], "tarea": r["tarea"],
+                           "nivel_que_resolvió": r["nivel_que_resolvió"],
+                           "ok": r["ok"], "respuesta": r["respuesta"]} for r in resultados],
+            "tokens_por_modelo": USO_CORRIDA,
+        }
+        print(json.dumps(informe, ensure_ascii=False, indent=2))
+    else:
+        print(final)
+
+
+def _leer_jsonl(ruta):
+    with open(ruta, encoding="utf-8") as f:
+        for n, linea in enumerate(f, start=1):
+            linea = linea.strip()
+            if linea:
+                yield n, json.loads(linea)
+
+
+def cmd_lote(args):
+    if not args.instruccion:
+        sys.exit("ERROR: lote requiere --instruccion")
+    hechos = set()
+    if os.path.exists(args.salida):
+        with open(args.salida, encoding="utf-8") as f:
+            for linea in f:
+                if linea.strip():
+                    hechos.add(json.dumps(json.loads(linea).get("id"), sort_keys=True))
+    pendientes = []
+    for n, item in _leer_jsonl(args.archivo):
+        iid = item.get("id", n) if isinstance(item, dict) else n
+        if json.dumps(iid, sort_keys=True) in hechos:
+            continue
+        texto = item.get("texto", json.dumps(item, ensure_ascii=False)) if isinstance(item, dict) else json.dumps(item, ensure_ascii=False)
+        pendientes.append((iid, texto))
+    log(f"lote: {len(pendientes)} pendiente(s), {len(hechos)} ya hechos")
+    esquemas, funciones = herramientas_disponibles()
+
+    def procesar(par):
+        iid, texto = par
+        prompt = f"{args.instruccion}\n\nÍtem:\n{texto}"
+        r = resolver(iid, prompt, esquemas, funciones)
+        return {"id": iid, "nivel_que_resolvió": r["nivel_que_resolvió"],
+                "ok": r["ok"], "respuesta": r["respuesta"]}
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.salida)), exist_ok=True)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=CFG["paralelo"]) as ex:
+        futuros = [ex.submit(procesar, p) for p in pendientes]
+        for fut in concurrent.futures.as_completed(futuros):
+            linea = json.dumps(fut.result(), ensure_ascii=False)
+            with _lock_registro:
+                with open(args.salida, "a", encoding="utf-8") as f:
+                    f.write(linea + "\n")
+    log("lote terminado")
+
+
+def cmd_ahorro(args):
+    corte = datetime.datetime.now().astimezone() - datetime.timedelta(days=args.dias)
+    tot = {}
+    if os.path.exists(REGISTRO):
+        with open(REGISTRO, encoding="utf-8") as f:
+            for linea in f:
+                if not linea.strip():
+                    continue
+                fila = json.loads(linea)
+                if datetime.datetime.fromisoformat(fila["fecha"]) < corte:
+                    continue
+                m = tot.setdefault(fila["modelo"], {"llamadas": 0, "prompt": 0, "eval": 0})
+                m["llamadas"] += 1
+                m["prompt"] += fila.get("prompt_eval_count", 0)
+                m["eval"] += fila.get("eval_count", 0)
+    for modelo, m in sorted(tot.items()):
+        print(f"{modelo}: {m['llamadas']} llamadas, entrada {m['prompt']}, salida {m['eval']}")
+    tokens_local = sum(m["prompt"] + m["eval"] for k, m in tot.items() if k == MODELO)
+    gastado_claude = sum(m["prompt"] + m["eval"] for k, m in tot.items() if k != MODELO)
+    print(f"Tokens Nemotron (locales): {tokens_local}")
+    print(f"Tokens Claude gastados: {gastado_claude}")
+    print(f"Tokens de Claude evitados (estimado, = tokens Nemotron): {tokens_local}")
+
+
+def cmd_estado(args):
+    fallos = []
+    try:
+        tags = _get_json(OLLAMA_URL + "/api/tags", timeout=5)
+        nombres = {m.get("name") for m in tags.get("models", [])} | {m.get("model") for m in tags.get("models", [])}
+        print("Ollama: OK")
+        if MODELO in nombres or (MODELO + ":latest") in nombres:
+            print(f"Modelo {MODELO}: OK")
+        else:
+            print(f"Modelo {MODELO}: FALTA")
+            fallos.append("modelo")
+    except Exception as e:
+        print(f"Ollama: FALLA ({type(e).__name__}: {e})")
+        fallos.append("ollama")
+    try:
+        _get_json(SEARX_URL + "/search?" + urllib.parse.urlencode({"q": "test", "format": "json"}), timeout=10)
+        print("SearXNG: OK")
+    except Exception as e:
+        print(f"SearXNG: FALLA ({type(e).__name__}: {e})")
+        fallos.append("searxng")
+    if not shutil.which("rg"):
+        print("ripgrep (rg): no instalado, se usará grep")
+    return 1 if fallos else 0
+
+
+def opciones_comunes(parser, suprimir=False):
+    d = (lambda v: argparse.SUPPRESS) if suprimir else (lambda v: v)
+    parser.add_argument("--dir", default=d(os.getcwd()), help="carpeta de trabajo")
+    parser.add_argument("--paralelo", type=int, default=d(CFG["paralelo"]),
+                        help="llamadas simultáneas a Ollama (OLLAMA_NUM_PARALLEL)")
+    parser.add_argument("--max-pasos", type=int, default=d(12), help="pasos máximos del subagente")
+    parser.add_argument("--hasta", choices=NIVELES, default=d("sonnet"), help="escalada máxima")
+    parser.add_argument("--escribir", action="store_true", default=d(False),
+                        help="habilita escribir_archivo")
+    parser.add_argument("--ejecutar", action="store_true", default=d(False),
+                        help="habilita ejecutar")
+    return parser
+
+
+def construir_parser():
+    p = opciones_comunes(argparse.ArgumentParser(
+        description="Orquestador de agentes (Nemotron -> Haiku -> Sonnet)"))
+    sub = p.add_subparsers(dest="cmd", required=True)
+    # Las mismas opciones también después del subcomando; el valor del subcomando prevalece.
+    comun = opciones_comunes(argparse.ArgumentParser(add_help=False), suprimir=True)
+
+    t = sub.add_parser("tarea", parents=[comun], help="planifica, ejecuta y verifica una tarea")
+    t.add_argument("texto")
+    t.add_argument("--json", action="store_true", help="informe JSON por stdout")
+    t.set_defaults(fn=cmd_tarea)
+
+    lo = sub.add_parser("lote", parents=[comun], help="procesa un JSONL ítem por ítem")
+    lo.add_argument("archivo")
+    lo.add_argument("--instruccion", required=True)
+    lo.add_argument("--salida", required=True)
+    lo.set_defaults(fn=cmd_lote)
+
+    a = sub.add_parser("ahorro", parents=[comun], help="tokens y ahorro estimado")
+    a.add_argument("--dias", type=int, default=7)
+    a.set_defaults(fn=cmd_ahorro)
+
+    e = sub.add_parser("estado", parents=[comun], help="verifica Ollama, modelo y SearXNG")
+    e.set_defaults(fn=cmd_estado)
+    return p
+
+
+def main(argv=None):
+    args = construir_parser().parse_args(argv)
+    CFG.update({
+        "dir": os.path.abspath(args.dir),
+        "paralelo": max(1, args.paralelo),
+        "max_pasos": max(1, args.max_pasos),
+        "hasta": args.hasta,
+        "escribir": args.escribir,
+        "ejecutar": args.ejecutar,
+    })
+    resultado = args.fn(args)
+    return resultado if isinstance(resultado, int) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

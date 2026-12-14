@@ -24,15 +24,14 @@ Sirve igual para Claude Code y para Codex: todo se hace con los scripts de `scri
 
 ## Cuándo sí y cuándo no
 
-Úselo cuando se cumpla al menos una:
+Desde el 13-dic-2026 es el primer escalón de la escalera Nemotron → Haiku → Sonnet → Opus (regla global y skill `agentes`): lo que ahorra en cupo de Claude es grande (un lote como el de Erwin del 12–13 dic habría costado varios cupos semanales). Úselo siempre que la tarea quepa, y en especial cuando:
 - **Datos que no deben salir del Mac:** nóminas y datos personales (TUNOM), expedientes y documentos de clientes. Ej.: quitar nombres, cédulas y direcciones *antes* de mandar el texto a una API.
 - **Pre-filtro de un lote grande** de documentos que ya están en el Mac (corpus de Elector, jurisprudencia, pliegos): el modelo local descarta o etiqueta, y solo lo dudoso pasa a Haiku.
 - **Desarrollo y pruebas** de funciones de IA sin gastar tokens.
 
 No lo use:
 - **En servicios de producción** (bot de Telegram del ERP, cron de Elector, agentcore, nada del VPS): el Mac se duerme, viaja y anda con batería. Producción sigue con Haiku 5.5 por API.
-- **Cuando importa la calidad:** razonamiento, redacción para un cliente o análisis jurídico. Es un modelo de 4.000 millones de parámetros; Haiku 5.5 es bastante más capaz.
-- **Para ahorrar plata en tareas chicas:** Haiku 5.5 cuesta US$0,10 por millón de tokens de entrada y US$0,50 por millón de salida (la mitad por lotes). El valor del local es la privacidad, no el ahorro.
+- **Sin verificación cuando importa la calidad:** razonamiento, redacción para un cliente o análisis jurídico pasan por el verificador del skill `agentes`, que escala a Haiku o Sonnet lo que Nemotron no resuelve.
 
 Antes de confiar en él para un proceso nuevo, mida la calidad contra una muestra (20–50 casos revisados a mano o comparados con Haiku) y diga al usuario el porcentaje de acierto.
 
@@ -51,7 +50,7 @@ Desde código, sin dependencias nuevas: `POST http://127.0.0.1:11434/api/chat` c
 
 Reglas:
 - Mande siempre `"think": false`; si no, el modelo gasta cientos de tokens "pensando".
-- Una consulta a la vez en lotes largos; no lance varios procesos en paralelo contra el modelo.
+- Máximo 2 llamadas a la vez (`OLLAMA_NUM_PARALLEL=2`); para orquestar varias tareas use el skill `agentes`, que respeta ese tope con candados.
 - Lotes de más de unos minutos: con el Mac enchufado, en segundo plano, escribiendo resultados a archivo a medida que avanza.
 - Los contenedores de Docker (Colima) no lo alcanzan tal como está, porque escucha solo en 127.0.0.1. Abrirlo a la red es un cambio de seguridad: pida visto bueno.
 
