@@ -495,7 +495,20 @@ def integrar(texto, resultados):
     return (chat(mensajes, tarea_id="integracion").get("content") or "").strip()
 
 
+def exigir_nemotron():
+    """Sin Ollama (Mac apagado, sesión en la nube o desde el celular) no hay escalón 1:
+    sale con código 3 para que la sesión use directamente Haiku y Sonnet."""
+    try:
+        _get_json(OLLAMA_URL + "/api/tags", timeout=5)
+    except Exception:
+        print("NEMOTRON_NO_DISPONIBLE: Ollama no responde. Usa los agentes de Claude "
+              "(Haiku, luego Sonnet) para esta tarea; vuelve a /agentes cuando el Mac esté arriba.",
+              file=sys.stderr)
+        sys.exit(3)
+
+
 def cmd_tarea(args):
+    exigir_nemotron()
     subs = planificar(args.texto)
     if len(subs) == 1:
         subs = [{"id": 1, "tarea": args.texto}]
@@ -529,6 +542,7 @@ def _leer_jsonl(ruta):
 
 
 def cmd_lote(args):
+    exigir_nemotron()
     if not args.instruccion:
         sys.exit("ERROR: lote requiere --instruccion")
     hechos = set()

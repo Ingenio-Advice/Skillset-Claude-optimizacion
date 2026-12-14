@@ -19,6 +19,12 @@ La herramienta es `~/Developer/skills-optimizacion/skills/agentes/scripts/agente
 4. **Lo marcado `PARA_OPUS`** lo resuelves tú aquí, con el contexto que trae el informe.
 5. **Tú integras y decides.** Diseño, arquitectura, decisiones y la conversación con el usuario siguen en Opus.
 
+## Sin Mac no hay Nemotron (decisión del usuario, 13-dic-2026)
+
+- Si la sesión corre en la nube o desde el celular, o el Mac está apagado, Nemotron no existe: la escalera arranca en **Haiku → Sonnet → Opus** con los agentes de Claude de siempre (explorador, implementador, verificador, revisor). No se espera al Mac ni se pide prenderlo.
+- Cómo saberlo: sin `~/Developer/skills-optimizacion` en la máquina, o si `agentes.py estado` falla, o si `agentes.py` sale con código 3 (`NEMOTRON_NO_DISPONIBLE`).
+- Al retomar la sesión en el Mac, vuelve el escalón Nemotron: corre `agentes.py estado` al primer trabajo con agentes y, si responde, la tarea siguiente ya empieza en Nemotron.
+
 ## Cuándo no pasa por Nemotron
 
 - Contexto de más de ~8.000 tokens que no se pueda partir (un archivo enorme que hay que entender entero).
