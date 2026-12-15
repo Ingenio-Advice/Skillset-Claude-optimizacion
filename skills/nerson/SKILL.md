@@ -7,9 +7,9 @@ description: Nerson, la base jurídica de EyA para todo el derecho colombiano (M
 
 Nerson es el trabajo de EyA para que un modelo pueda redactar derecho colombiano **sin alucinar**: el corpus de normas
 partido artículo por artículo con su vigencia y sus notas oficiales, la jurisprudencia de la Corte Constitucional, la
-Corte Suprema y el Consejo de Estado leída de sus relatorías, el Gestor Normativo en vivo, los laudos arbitrales que
-publican los centros de arbitraje de Bogotá y Medellín (que obligan a las partes y no son jurisprudencia), las
-calculadoras de plazos y valores, y un verificador que coteja cada cita contra la fuente. **La lectura es crítica y
+Corte Suprema, el Consejo de Estado y los Tribunales Superiores leída de sus relatorías, el Gestor Normativo en vivo,
+los laudos arbitrales que publican los centros de arbitraje de Bogotá y Medellín (que obligan a las partes y no son
+jurisprudencia), las calculadoras de plazos y valores, y un verificador que coteja cada cita contra la fuente. **La lectura es crítica y
 exacta: lo que dice la fuente, con su procedencia, y nada más.** Sobre esa base el modelo redacta.
 
 Nerson no cambia nada en las cuentas ni en los sistemas de quien lo usa: consulta fuentes oficiales y las devuelve con
@@ -45,8 +45,11 @@ Google solo hace el inicio de sesión (`openid email`): Nerson no lee Drive, Gma
 4. **Cada afirmación jurídica lleva su procedencia** (título, localizador, URL). Lo que no venga en una evidencia no se
    afirma como norma ni como jurisprudencia. Una evidencia «catálogo» es pista para buscar, nunca fundamento.
 5. **Lo que es inferencia propia va con «Opinión:».** Separar ratio de obiter es interpretación y se rotula.
-6. **Se busca lo contrario con el mismo esfuerzo que lo favorable** y se dice qué se buscó. Las fuentes solo cubren
-   altas cortes: tribunales y juzgados no se pueden buscar, y el escrito lo dice.
+6. **Se busca lo contrario con el mismo esfuerzo que lo favorable** y se dice qué se buscó. Las fuentes cubren las
+   altas cortes, lo que titula cada relatoría de los Tribunales Superiores (cobertura desigual: no encontrar nada de un
+   tribunal no prueba que no haya decidido) y los tribunales y juzgados administrativos (SAMAI). Los juzgados civiles,
+   laborales y de familia no se pueden buscar, y el escrito lo dice. Una decisión de tribunal o juzgado se cita con el
+   rótulo «Decisión de tribunal o juzgado: no es jurisprudencia de unificación».
 7. **Un laudo arbitral no es jurisprudencia.** Se cita siempre con el rótulo «laudo arbitral: obliga a las partes del
    proceso, no es jurisprudencia», leído con `leer_laudo`, y nunca como precedente. Solo se pueden buscar los laudos que
    publican la Cámara de Comercio de Bogotá y la de Medellín; Cali los publica sin índice (se leen por URL), Pereira no
@@ -66,14 +69,14 @@ Google solo hace el inicio de sesión (`openid email`): Nerson no lee Drive, Gma
 | Entrada | Tipo de documento, hechos, fechas, partes, pretensión. Como máximo una pregunta, la que cambia la respuesta; si se puede avanzar, «Supuesto: …» y se sigue | — |
 | Problemas y cobertura | Cada problema jurídico como pregunta, con su rama | `cobertura_rama` |
 | Norma | Buscar, leer cada artículo que se va a citar, fijar vigencia y fecha de referencia. Lo que no esté en el corpus se lee en vivo | `buscar_corpus`, `leer_articulo`, `norma_en_fecha`, `buscar_normas_catalogo`, `buscar_norma_gestor`, `leer_documento_oficial`, `buscar_en_documento_oficial`, `buscar_consultas_publicas`, `buscar_proyectos_ley_camara`, `consultar_proyecto_ley` |
-| Jurisprudencia | Primero el banco verificado; después las relatorías. Leer la providencia (el resuelve antes de decir qué se decidió), a favor y en contra | `buscar_jurisprudencia_verificada`, `buscar_sentencias_constitucionales`, `buscar_relatoria_constitucional`, `leer_sentencia_constitucional`, `buscar_jurisprudencia_suprema`, `leer_providencia_suprema`, `buscar_jurisprudencia_consejo_estado`, `buscar_relatoria_consejo_estado`, `leer_providencia_consejo_estado`, `buscar_jurisprudencia_tribunal_administrativo`, `buscar_providencias_jep`, `buscar_relatoria_disciplina_judicial` |
+| Jurisprudencia | Primero el banco verificado; después las relatorías. Leer la providencia (el resuelve antes de decir qué se decidió), a favor y en contra | `buscar_jurisprudencia_verificada`, `buscar_sentencias_constitucionales`, `buscar_relatoria_constitucional`, `leer_sentencia_constitucional`, `buscar_jurisprudencia_suprema`, `leer_providencia_suprema`, `buscar_jurisprudencia_consejo_estado`, `buscar_relatoria_consejo_estado`, `leer_providencia_consejo_estado`, `buscar_jurisprudencia_tribunal_administrativo`, `buscar_jurisprudencia_tribunal_superior`, `leer_providencia_tribunal_superior`, `buscar_providencias_jep`, `buscar_relatoria_disciplina_judicial` |
 | Laudos arbitrales | En contratos comerciales y civiles (cuentas en participación, obra, suministro, promesa, fiducia, EPC): cómo resolvieron casos parecidos los tribunales arbitrales, a favor y en contra. Se lee el laudo (con `termino` para ir a la parte que importa) y se cita con centro, radicado, fecha leída en el documento, página, URL, huella y el rótulo | `buscar_laudos`, `leer_laudo` |
 | Plazos y valores | Términos, prescripción y caducidad, competencia por cuantía, intereses, liquidaciones, pensión, aportes, costas, IPC, UVT y SMLMV | `terminos_procesales`, `contar_terminos`, `prescripcion_caducidad`, `competencia_cuantia`, `interes_moratorio`, `liquidacion_laboral`, `liquidacion_tributaria`, `pension_vejez_rpm`, `cotizaciones_seguridad_social`, `costas_y_agencias`, `actualizacion_ipc`, `convertir_uvt_smlmv`, `parametros_economicos` |
 | Redacción | El documento que se pidió, con cada fundamento citado (título, localizador, URL) y las comillas literales | — |
 | Cierre | **`verificar_cita` de toda norma y toda providencia citada**, con su artículo, la comilla y la frase que se apoya en ella (lista `citas`, hasta 25 por llamada). Lo `confirmada` queda; lo `con_reparos` se entrega con el reparo; lo `no_confirmada` o `no_se_pudo_verificar` se corrige, se retira o queda con su rótulo: **[fallo no verificado]**, **[sin fuente oficial]** o **[cita no literal]**. Nunca sin marca. Al final, la tabla de resultados | `verificar_cita` |
 
 El documento abre con «Borrador para revisión y firma del abogado» y cierra con la tabla de citas verificadas, la
-cobertura de cada rama y los límites (lo no verificado, sin tribunales ni juzgados).
+cobertura de cada rama y los límites (lo no verificado, qué tribunales se buscaron, sin juzgados).
 
 ## 3. Modo «sustentar una posición»
 
