@@ -44,17 +44,26 @@ del texto final pasaron por `verificar_cita`?). Cumpla cada una aunque nadie lo 
 | 1. Problemas | De uno a cinco problemas, cada uno como pregunta, cada uno asignado a una o más ramas del derecho | `cobertura_rama` | Lista de problemas con su rama y su cobertura A, B o C |
 | 2. Norma aplicable | Leyes, decretos, resoluciones, circulares, conceptos y acuerdos municipales. Fija **rango**, **vigencia** y **fecha de referencia** (hechos, radicación o demanda, según el caso) | `buscar_corpus`, `leer_articulo` (con `incluir_textos_anteriores` si los hechos son anteriores a una reforma), `buscar_normas_catalogo`, `leer_documento_oficial`, `buscar_en_documento_oficial`, `consultar_proyecto_ley` | Tabla: norma, rango, fuerza, vigencia, fecha de referencia, cita |
 | 3. Interpretación | En orden: jerarquía (prima la superior), especialidad (la especial sobre la general), temporalidad (la posterior, con su régimen de transición) y constitucionalidad (¿hay sentencia que la afecte?) | Las mismas y las sentencias de constitucionalidad | Para cada problema, la regla que queda y por qué las otras no |
-| 4. Jurisprudencia a favor **y en contra** | Busca por tema en cada corte, lee el resuelve antes de decir qué se decidió, separa ratio de obiter, arma la línea (quién fundó la regla, quién la consolidó, qué la cambió, si sigue vigente) | `buscar_sentencias_constitucionales`, `leer_sentencia_constitucional`, `buscar_jurisprudencia_suprema`, `leer_providencia_suprema`, `leer_providencia_consejo_estado` (por enlace) | Dos listas, a favor y en contra, con cita literal, sección de cada pasaje y lo que se buscó |
+| 4. Jurisprudencia a favor **y en contra** | Busca por tema en cada corte, lee el resuelve antes de decir qué se decidió, separa ratio de obiter, arma la línea (quién fundó la regla, quién la consolidó, qué la cambió, si sigue vigente) | `buscar_sentencias_constitucionales`, `leer_sentencia_constitucional`, `buscar_jurisprudencia_suprema`, `leer_providencia_suprema`, `leer_providencia_consejo_estado` (por enlace), `buscar_jurisprudencia_tribunal_superior` y `leer_providencia_tribunal_superior` (Tribunales Superiores), `buscar_jurisprudencia_tribunal_administrativo` | Dos listas, a favor y en contra, con cita literal, sección de cada pasaje y lo que se buscó |
 | 4b. Laudos arbitrales (contratos) | En contratos comerciales y civiles (cuentas en participación, obra, suministro, promesa, fiducia, EPC), busca cómo los tribunales arbitrales resolvieron casos parecidos, a favor y en contra. Lee el laudo antes de usarlo y lo rotula: **«laudo arbitral: obliga a las partes del proceso, no es jurisprudencia»** | `buscar_laudos`, `leer_laudo` (con `termino` para ir a la parte que importa) | Laudos con centro, radicado, fecha leída en el documento, URL de la página y huella; nunca como precedente |
 | 5. Tesis y borrador | Tesis principal y, si sirve, subsidiaria; argumentos y pruebas que hacen falta | — | Borrador rotulado «Borrador para revisión y firma del abogado» |
 | 6. Ataque de la contraparte | Escribe la mejor respuesta de la contraparte: excepciones (prescripción, caducidad, falta de legitimación), carga de la prueba, jurisprudencia contraria, norma que cambió. Con las mismas reglas de evidencia | Las mismas | «Cómo respondería la contraparte» y qué le contesta la tesis |
 | 7. Fuerza real | Califica la posición, dice qué la sostiene, qué la rompe y qué dato falta. Si es débil o contraria, propone otra ruta: conciliar, otra pretensión, otra vía, no litigar | — | Calificación, razones y ruta alternativa |
 | 8. Cierre | **Pasa todas las citas por `verificar_cita`**, corrige o rotula lo no confirmado y declara los límites | `verificar_cita` | Tabla de citas verificadas, límites y pasos siguientes |
 
-Solo hay altas cortes en las fuentes (Constitucional, Suprema, Consejo de Estado): **los tribunales superiores y los
-juzgados no publican sus decisiones de forma que se pueda buscar**. Toda búsqueda de contra-jurisprudencia termina
-diciéndolo: «Esta búsqueda no cubre tribunales ni juzgados; el criterio del despacho competente debe consultarlo el
-abogado».
+Tribunales y juzgados (comprobado el 15-dic-2026):
+- **Tribunales Superiores** (salas civil, laboral, familia y demás): se buscan con
+  `buscar_jurisprudencia_tribunal_superior` (por descriptores o texto completo; filtro por tribunal sobre las 200
+  fichas más recientes) y se leen con `leer_providencia_tribunal_superior`. Solo trae lo que tituló cada relatoría y
+  la cobertura es desigual: no encontrar nada de un tribunal no prueba que no haya decidido el tema. No se busca por
+  número de proceso. El PDF empieza con la titulación de la relatoría: cite desde la providencia.
+- **Tribunales y juzgados administrativos**: `buscar_jurisprudencia_tribunal_administrativo` (SAMAI).
+- **Juzgados civiles, laborales y de familia: no publican providencias buscables.**
+
+Toda decisión de tribunal o juzgado se cita con su rótulo: «Decisión de tribunal o juzgado: no es jurisprudencia de
+unificación». Toda búsqueda de contra-jurisprudencia termina diciendo qué cubrió: «Esta búsqueda cubre las altas
+cortes y lo titulado por los Tribunales Superiores en la Consulta de Jurisprudencia de Tribunales; no cubre los
+juzgados; el criterio del despacho competente debe consultarlo el abogado».
 
 ## Fuerza de la posición
 
@@ -119,7 +128,8 @@ para anticipar lo que diría la contraparte si el contrato tiene cláusula compr
 - **Fuerza de la posición:** un laudo nunca la vuelve «sólida»; a lo sumo ilustra. Si un laudo contradice la tesis, va en
   la sección «en contra» como criterio arbitral, no como jurisprudencia contraria.
 - Si el laudo fue anulado (Dat@rbitral trae «Anulado» en el estado) o hay recurso de anulación, dígalo; la anulación la
-  decide el tribunal superior o el Consejo de Estado (contratos estatales), y eso sí es jurisprudencia.
+  decide el tribunal superior (búsquela con `buscar_jurisprudencia_tribunal_superior`; no es jurisprudencia de
+  unificación) o el Consejo de Estado (contratos estatales).
 - `verificar_cita` no verifica laudos: en la tabla final van con su huella y su URL de página, marcados «laudo leído con
   leer_laudo».
 
@@ -155,6 +165,6 @@ siempre, con el borrador ya terminado:
 - [ ] Cada laudo se leyó con `leer_laudo`, lleva su rótulo («obliga a las partes del proceso, no es jurisprudencia») y
   no se presentó como precedente.
 - [ ] Toda cita pasó por `verificar_cita`; ninguna no confirmada quedó sin su rótulo.
-- [ ] La tabla de citas verificadas está al final, con los límites (cobertura, sin tribunales ni juzgados, lo no verificado).
+- [ ] La tabla de citas verificadas está al final, con los límites (cobertura, qué tribunales se buscaron, sin juzgados, lo no verificado).
 - [ ] Los plazos y cálculos sin validar dicen «sin validar por abogado».
 - [ ] El documento abre con «Borrador para revisión y firma del abogado» y no promete ganar.
