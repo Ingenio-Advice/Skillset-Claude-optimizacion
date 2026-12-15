@@ -45,6 +45,7 @@ del texto final pasaron por `verificar_cita`?). Cumpla cada una aunque nadie lo 
 | 2. Norma aplicable | Leyes, decretos, resoluciones, circulares, conceptos y acuerdos municipales. Fija **rango**, **vigencia** y **fecha de referencia** (hechos, radicación o demanda, según el caso) | `buscar_corpus`, `leer_articulo` (con `incluir_textos_anteriores` si los hechos son anteriores a una reforma), `buscar_normas_catalogo`, `leer_documento_oficial`, `buscar_en_documento_oficial`, `consultar_proyecto_ley` | Tabla: norma, rango, fuerza, vigencia, fecha de referencia, cita |
 | 3. Interpretación | En orden: jerarquía (prima la superior), especialidad (la especial sobre la general), temporalidad (la posterior, con su régimen de transición) y constitucionalidad (¿hay sentencia que la afecte?) | Las mismas y las sentencias de constitucionalidad | Para cada problema, la regla que queda y por qué las otras no |
 | 4. Jurisprudencia a favor **y en contra** | Busca por tema en cada corte, lee el resuelve antes de decir qué se decidió, separa ratio de obiter, arma la línea (quién fundó la regla, quién la consolidó, qué la cambió, si sigue vigente) | `buscar_sentencias_constitucionales`, `leer_sentencia_constitucional`, `buscar_jurisprudencia_suprema`, `leer_providencia_suprema`, `leer_providencia_consejo_estado` (por enlace) | Dos listas, a favor y en contra, con cita literal, sección de cada pasaje y lo que se buscó |
+| 4b. Laudos arbitrales (contratos) | En contratos comerciales y civiles (cuentas en participación, obra, suministro, promesa, fiducia, EPC), busca cómo los tribunales arbitrales resolvieron casos parecidos, a favor y en contra. Lee el laudo antes de usarlo y lo rotula: **«laudo arbitral: obliga a las partes del proceso, no es jurisprudencia»** | `buscar_laudos`, `leer_laudo` (con `termino` para ir a la parte que importa) | Laudos con centro, radicado, fecha leída en el documento, URL de la página y huella; nunca como precedente |
 | 5. Tesis y borrador | Tesis principal y, si sirve, subsidiaria; argumentos y pruebas que hacen falta | — | Borrador rotulado «Borrador para revisión y firma del abogado» |
 | 6. Ataque de la contraparte | Escribe la mejor respuesta de la contraparte: excepciones (prescripción, caducidad, falta de legitimación), carga de la prueba, jurisprudencia contraria, norma que cambió. Con las mismas reglas de evidencia | Las mismas | «Cómo respondería la contraparte» y qué le contesta la tesis |
 | 7. Fuerza real | Califica la posición, dice qué la sostiene, qué la rompe y qué dato falta. Si es débil o contraria, propone otra ruta: conciliar, otra pretensión, otra vía, no litigar | — | Calificación, razones y ruta alternativa |
@@ -98,6 +99,30 @@ aunque el texto esté en el corpus. El rango y la fuerza de cada norma (campo `r
 
 El rótulo «Borrador para revisión y firma del abogado» abre el documento.
 
+## Laudos arbitrales
+
+Un laudo obliga solo a las partes del proceso en que se dictó: **no es jurisprudencia ni precedente**. Sirve para mostrar
+cómo razona un tribunal arbitral sobre un contrato (qué pruebas pesaron, cómo liquidó, qué excepciones prosperaron), y
+para anticipar lo que diría la contraparte si el contrato tiene cláusula compromisoria.
+
+- **Qué se puede buscar** (`buscar_laudos`): la Biblioteca Digital de la Cámara de Comercio de Bogotá (unos 2.150 laudos,
+  búsqueda en metadatos y texto completo, con tipo de contrato) y Dat@rbitral de la Cámara de Comercio de Medellín (unos
+  290 laudos, con temas, normas citadas y sector). `exacto=true` busca la frase; `exacto=false`, palabras sueltas.
+- **Qué no:** la Cámara de Comercio de Cali publica sus laudos en PDF por año, sin índice ni temas (`leer_laudo` los lee
+  si se da la URL); la de Pereira no publica laudos; el Ministerio de Justicia (SICAAC) no expone su texto. **No hay
+  repositorio oficial nacional de laudos.** Toda búsqueda de laudos termina diciéndolo: «Esta búsqueda cubre los laudos
+  que publican la CCB y la Cámara de Comercio de Medellín; no cubre los demás centros».
+- **Cómo se cita:** con `leer_laudo` (nunca solo con la ficha de `buscar_laudos`, que es pista): centro, partes,
+  radicado, fecha leída en el documento (la del catálogo puede estar errada), página, URL y huella SHA-256 (en la CCB,
+  además, la suma MD5 del repositorio). Siempre con el rótulo **«laudo arbitral: obliga a las partes del proceso, no es
+  jurisprudencia»**.
+- **Fuerza de la posición:** un laudo nunca la vuelve «sólida»; a lo sumo ilustra. Si un laudo contradice la tesis, va en
+  la sección «en contra» como criterio arbitral, no como jurisprudencia contraria.
+- Si el laudo fue anulado (Dat@rbitral trae «Anulado» en el estado) o hay recurso de anulación, dígalo; la anulación la
+  decide el tribunal superior o el Consejo de Estado (contratos estatales), y eso sí es jurisprudencia.
+- `verificar_cita` no verifica laudos: en la tabla final van con su huella y su URL de página, marcados «laudo leído con
+  leer_laudo».
+
 ## Antes de entregar: `verificar_cita`
 
 Es la regla escrita que compensa lo que se pierde al razonar fuera del agente web (que sí verifica cada cita). Hágalo
@@ -127,6 +152,8 @@ siempre, con el borrador ya terminado:
 - [ ] Hay sección «en contra» (con lo que se buscó) y sección «cómo respondería la contraparte».
 - [ ] Cada norma tiene rango, vigencia y fecha de referencia; ninguna se citó de memoria.
 - [ ] Cada providencia se leyó (resuelve incluido) y cada idea se atribuyó a quien la dice.
+- [ ] Cada laudo se leyó con `leer_laudo`, lleva su rótulo («obliga a las partes del proceso, no es jurisprudencia») y
+  no se presentó como precedente.
 - [ ] Toda cita pasó por `verificar_cita`; ninguna no confirmada quedó sin su rótulo.
 - [ ] La tabla de citas verificadas está al final, con los límites (cobertura, sin tribunales ni juzgados, lo no verificado).
 - [ ] Los plazos y cálculos sin validar dicen «sin validar por abogado».
