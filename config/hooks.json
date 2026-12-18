@@ -8,6 +8,15 @@
      "command": "__KIT__/hooks/session-start.sh"
     }
    ]
+  },
+  {
+   "matcher": "startup|resume",
+   "hooks": [
+    {
+     "type": "command",
+     "command": "__KIT__/hooks/env-local.sh"
+    }
+   ]
   }
  ],
  "PreToolUse": [
