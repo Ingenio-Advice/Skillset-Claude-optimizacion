@@ -1,0 +1,101 @@
+07:10 arranca
+07:10 nemotron-3.5-bolt:e4b
+nemotron-3.5-bolt:e4b clasificacion listo
+nemotron-3.5-bolt:e4b cuentas listo
+nemotron-3.5-bolt:e4b extraccion listo
+nemotron-3.5-bolt:e4b redaccion listo
+07:13 gemma4:12b
+gemma4:12b clasificacion listo
+gemma4:12b cuentas listo
+gemma4:12b extraccion listo
+gemma4:12b redaccion listo
+07:25 mistral-small3.2:24b
+mistral-small3.2:24b clasificacion listo
+mistral-small3.2:24b cuentas listo
+mistral-small3.2:24b extraccion listo
+mistral-small3.2:24b redaccion listo
+07:32 qwen3:14b
+qwen3:14b clasificacion listo
+qwen3:14b cuentas listo
+qwen3:14b extraccion listo
+qwen3:14b redaccion listo
+08:09 deepseek-r1:8b
+deepseek-r1:8b clasificacion listo
+01:08 arranca
+01:08 nemotron-3.5-bolt:e4b
+nemotron-3.5-bolt:e4b clasificacion listo
+nemotron-3.5-bolt:e4b cuentas listo
+nemotron-3.5-bolt:e4b extraccion listo
+nemotron-3.5-bolt:e4b redaccion listo
+01:09 gemma4:12b
+gemma4:12b clasificacion listo
+gemma4:12b cuentas listo
+gemma4:12b extraccion listo
+gemma4:12b redaccion listo
+01:40 mistral-small3.2:24b
+mistral-small3.2:24b clasificacion listo
+mistral-small3.2:24b cuentas listo
+mistral-small3.2:24b extraccion listo
+mistral-small3.2:24b redaccion listo
+01:40 qwen3:14b
+qwen3:14b clasificacion listo
+qwen3:14b cuentas listo
+qwen3:14b extraccion listo
+qwen3:14b redaccion listo
+01:40 deepseek-r1:8b
+deepseek-r1:8b clasificacion listo
+deepseek-r1:8b cuentas listo
+deepseek-r1:8b extraccion listo
+deepseek-r1:8b redaccion listo
+07:40 phi4-reasoning:14b
+phi4-reasoning:14b clasificacion listo
+phi4-reasoning:14b cuentas listo
+phi4-reasoning:14b extraccion listo
+phi4-reasoning:14b redaccion listo
+07:56 gpt-oss:20b
+07:58 en pausa por Nati v4
+08:18 arranca
+08:18 nemotron-3.5-bolt:e4b
+nemotron-3.5-bolt:e4b clasificacion listo
+nemotron-3.5-bolt:e4b cuentas listo
+nemotron-3.5-bolt:e4b extraccion listo
+nemotron-3.5-bolt:e4b redaccion listo
+08:18 gemma4:12b
+gemma4:12b clasificacion listo
+gemma4:12b cuentas listo
+gemma4:12b extraccion listo
+gemma4:12b redaccion listo
+08:18 mistral-small3.2:24b
+mistral-small3.2:24b clasificacion listo
+mistral-small3.2:24b cuentas listo
+mistral-small3.2:24b extraccion listo
+mistral-small3.2:24b redaccion listo
+08:18 qwen3:14b
+qwen3:14b clasificacion listo
+qwen3:14b cuentas listo
+qwen3:14b extraccion listo
+qwen3:14b redaccion listo
+08:18 deepseek-r1:8b
+deepseek-r1:8b clasificacion listo
+deepseek-r1:8b cuentas listo
+deepseek-r1:8b extraccion listo
+deepseek-r1:8b redaccion listo
+08:18 phi4-reasoning:14b
+phi4-reasoning:14b clasificacion listo
+phi4-reasoning:14b cuentas listo
+phi4-reasoning:14b extraccion listo
+phi4-reasoning:14b redaccion listo
+08:18 gpt-oss:20b
+gpt-oss:20b clasificacion listo
+gpt-oss:20b cuentas listo
+gpt-oss:20b extraccion listo
+gpt-oss:20b redaccion listo
+{'modelo': 'deepseek-r1:8b', 'memoria_gb': 5.8, 'clasificacion': '82.5 %', 'clasificacion_n': 120, 'cuentas': '16.7 %', 'cuentas_n': 30, 'extraccion': '34.7 %', 'extraccion_n': 12, 's_por_tarea': 141.2, 'tok_s': 40.4}
+{'modelo': 'gemma4:12b', 'memoria_gb': 7.7, 'clasificacion': '85.8 %', 'clasificacion_n': 120, 'cuentas': '50.0 %', 'cuentas_n': 30, 'extraccion': '99.5 %', 'extraccion_n': 12, 's_por_tarea': 12.7, 'tok_s': 74.9}
+{'modelo': 'gpt-oss:20b', 'memoria_gb': 12.7, 'clasificacion': '85.0 %', 'clasificacion_n': 120, 'cuentas': '73.3 %', 'cuentas_n': 30, 'extraccion': '99.5 %', 'extraccion_n': 12, 's_por_tarea': 2.3, 'tok_s': 62.8}
+{'modelo': 'mistral-small3.2:24b', 'memoria_gb': 15.8, 'clasificacion': '84.2 %', 'clasificacion_n': 120, 'cuentas': '16.7 %', 'cuentas_n': 30, 'extraccion': '100.0 %', 'extraccion_n': 12, 's_por_tarea': 2.2, 'tok_s': 19.1}
+{'modelo': 'nemotron-3.5-bolt:e4b', 'memoria_gb': 7.1, 'clasificacion': '86.7 %', 'clasificacion_n': 120, 'cuentas': '83.3 %', 'cuentas_n': 30, 'extraccion': '98.0 %', 'extraccion_n': 12, 's_por_tarea': 0.8, 'tok_s': 193.8}
+{'modelo': 'phi4-reasoning:14b', 'memoria_gb': 12.4, 'clasificacion': '82.5 %', 'clasificacion_n': 120, 'cuentas': '13.3 %', 'cuentas_n': 30, 'extraccion': '96.4 %', 'extraccion_n': 12, 's_por_tarea': 1.6, 'tok_s': 22.5}
+{'modelo': 'qwen3:14b', 'memoria_gb': 10.3, 'clasificacion': '84.2 %', 'clasificacion_n': 120, 'cuentas': '96.7 %', 'cuentas_n': 30, 'extraccion': '99.5 %', 'extraccion_n': 12, 's_por_tarea': 13.4, 'tok_s': 28.2}
+{"apu_componente": {"deepseek-r1:8b": [1, 5], "gemma4:12b": [4, 5], "gpt-oss:20b": [2, 5], "mistral-small3.2:24b": [3, 5], "nemotron-3.5-bolt:e4b": [3, 5], "phi4-reasoning:14b": [3, 5], "qwen3:14b": [5, 5]}, "apu_total": {"deepseek-r1:8b": [0, 5], "gemma4:12b": [2, 5], "gpt-oss:20b": [0, 5], "mistral-small3.2:24b": [0, 5], "nemotron-3.5-bolt:e4b": [4, 5], "phi4-reasoning:14b": [0, 5], "qwen3:14b": [4, 5]}, "aiu": {"deepseek-r1:8b": [2, 5], "gemma4:12b": [0, 5], "gpt-oss:20b": [5, 5], "mistral-small3.2:24b": [0, 5], "nemotron-3.5-bolt:e4b": [3, 5], "phi4-reasoning:14b": [0, 5], "qwen3:14b": [5, 5]}, "canon": {"deepseek-r1:8b": [2, 5], "gemma4:12b": [5, 5], "gpt-oss:20b": [5, 5], "mistral-small3.2:24b": [2, 5], "nemotron-3.5-bolt:e4b": [5, 5], "phi4-reasoning:14b": [1, 5], "qwen3:14b": [5, 5]}, "ingreso_propio": {"deepseek-r1:8b": [0, 5], "gemma4:12b": [3, 5], "gpt-oss:20b": [5, 5], "mistral-small3.2:24b": [0, 5], "nemotron-3.5-bolt:e4b": [5, 5], "phi4-reasoning:14b": [0, 5], "qwen3:14b": [5, 5]}, "concreto": {"deepseek-r1:8b": [0, 5], "gemma4:12b": [1, 5], "gpt-oss:20b": [5, 5], "mistral-small3.2:24b": [0, 5], "nemotron-3.5-bolt:e4b": [5, 5], "phi4-reasoning:14b": [0, 5], "qwen3:14b": [5, 5]}}
+08:24 fin

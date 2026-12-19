@@ -1,0 +1,1 @@
+{"modelo": "gemma4:12b", "capacidades": ["completion", "vision", "audio", "tools", "thinking"], "memoria_bytes": 7650591000}

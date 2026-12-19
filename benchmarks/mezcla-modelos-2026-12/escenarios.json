@@ -1,0 +1,175 @@
+{
+ "filas": {
+  "EyA \u00b7 herramientas (sin clasificar)": {
+   "S0 Real": 7693.496727979998,
+   "S1 Solo Opus": 10213.817602342842,
+   "S2 Opus + Claude barato": 4596.693689068088,
+   "S2b Escalera Claude": 3845.592470832088,
+   "S3 Escalera local": 3658.545584304088,
+   "S4 Escalera + higiene": 2336.0845369389485,
+   "S5 Reina": 1931.9992169107113
+  },
+  "EyA \u00b7 UltraQuote/costos": {
+   "S0 Real": 3196.2946700200005,
+   "S1 Solo Opus": 5657.15577492197,
+   "S2 Opus + Claude barato": 1773.3458567239538,
+   "S2b Escalera Claude": 1335.2226818599538,
+   "S3 Escalera local": 1292.2417763623537,
+   "S4 Escalera + higiene": 964.3901217985747,
+   "S5 Reina": 864.2132273485311
+  },
+  "ERP EyA": {
+   "S0 Real": 3186.89462337,
+   "S1 Solo Opus": 4882.43448876787,
+   "S2 Opus + Claude barato": 1805.9733850588998,
+   "S2b Escalera Claude": 1640.2883739848999,
+   "S3 Escalera local": 1597.6623672008996,
+   "S4 Escalera + higiene": 948.8231129826448,
+   "S5 Reina": 750.5666741937335
+  },
+  "EyA \u00b7 Erwin/Nerson": {
+   "S0 Real": 1998.6692996500005,
+   "S1 Solo Opus": 2299.407991918296,
+   "S2 Opus + Claude barato": 1229.031097276254,
+   "S2b Escalera Claude": 1083.636860724254,
+   "S3 Escalera local": 1026.895043815454,
+   "S4 Escalera + higiene": 607.3861922821397,
+   "S5 Reina": 479.20293209140476
+  },
+  "Otros / scratch": {
+   "S0 Real": 1929.4939341600002,
+   "S1 Solo Opus": 2189.49651422229,
+   "S2 Opus + Claude barato": 1095.3158294238879,
+   "S2b Escalera Claude": 1041.7304184678878,
+   "S3 Escalera local": 1017.3187295334878,
+   "S4 Escalera + higiene": 571.7977211782384,
+   "S5 Reina": 435.66630195857874
+  },
+  "EyA \u00b7 Tekton/estructuras": {
+   "S0 Real": 1409.7292517200003,
+   "S1 Solo Opus": 1578.5452575741133,
+   "S2 Opus + Claude barato": 878.7860840615263,
+   "S2b Escalera Claude": 772.7500380975263,
+   "S3 Escalera local": 729.0898640943262,
+   "S4 Escalera + higiene": 429.8327906561394,
+   "S5 Reina": 338.39312932780456
+  },
+  "M1": {
+   "S0 Real": 1147.13942794,
+   "S1 Solo Opus": 1152.4137024331699,
+   "S2 Opus + Claude barato": 667.4871756911837,
+   "S2b Escalera Claude": 633.5467071631837,
+   "S3 Escalera local": 614.1684741775837,
+   "S4 Escalera + higiene": 341.73222765055107,
+   "S5 Reina": 258.4878189895133
+  },
+  "TUNOM": {
+   "S0 Real": 902.9049735000002,
+   "S1 Solo Opus": 965.7262194078207,
+   "S2 Opus + Claude barato": 525.2887019278238,
+   "S2b Escalera Claude": 494.6722668478237,
+   "S3 Escalera local": 479.2818742462237,
+   "S4 Escalera + higiene": 269.20475668370307,
+   "S5 Reina": 205.01452631737735
+  },
+  "FULTR": {
+   "S0 Real": 722.6386553499999,
+   "S1 Solo Opus": 736.2493361801749,
+   "S2 Opus + Claude barato": 430.3930411357048,
+   "S2b Escalera Claude": 402.5768387857048,
+   "S3 Escalera local": 387.1940784145048,
+   "S4 Escalera + higiene": 216.67378342718763,
+   "S5 Reina": 164.57035995884073
+  },
+  "Video Emma": {
+   "S0 Real": 709.70366657,
+   "S1 Solo Opus": 1035.049921188404,
+   "S2 Opus + Claude barato": 403.456354508105,
+   "S2b Escalera Claude": 368.712769914105,
+   "S3 Escalera local": 358.935882771705,
+   "S4 Escalera + higiene": 211.29560767130775,
+   "S5 Reina": 166.18330139063082
+  },
+  "OpenFinance": {
+   "S0 Real": 692.92108405,
+   "S1 Solo Opus": 692.92108405,
+   "S2 Opus + Claude barato": 394.21088780687427,
+   "S2b Escalera Claude": 378.8421542068743,
+   "S3 Escalera local": 369.98495082767425,
+   "S4 Escalera + higiene": 205.19489169458086,
+   "S5 Reina": 154.84237362613564
+  },
+  "Bot de trading": {
+   "S0 Real": 537.6202446000001,
+   "S1 Solo Opus": 556.192791403972,
+   "S2 Opus + Claude barato": 317.0108389504413,
+   "S2b Escalera Claude": 297.49745657044133,
+   "S3 Escalera local": 287.03748480724136,
+   "S4 Escalera + higiene": 160.80239913704276,
+   "S5 Reina": 122.23056740448206
+  },
+  "Agencia de marketing": {
+   "S0 Real": 537.21577324,
+   "S1 Solo Opus": 541.6054569113519,
+   "S2 Opus + Claude barato": 351.72779772033493,
+   "S2b Escalera Claude": 313.359021712335,
+   "S3 Escalera local": 291.86666090593496,
+   "S4 Escalera + higiene": 165.38572030078424,
+   "S5 Reina": 126.73876622698818
+  },
+  "Ventanita TV": {
+   "S0 Real": 393.52810087,
+   "S1 Solo Opus": 515.1972864718937,
+   "S2 Opus + Claude barato": 234.76609397046747,
+   "S2b Escalera Claude": 202.34131751646748,
+   "S3 Escalera local": 193.12921542366746,
+   "S4 Escalera + higiene": 119.08963936770711,
+   "S5 Reina": 96.46643557283033
+  },
+  "EyA \u00b7 estudio/web": {
+   "S0 Real": 314.98245851999997,
+   "S1 Solo Opus": 320.46906492216806,
+   "S2 Opus + Claude barato": 203.03659388123373,
+   "S2b Escalera Claude": 181.72970883723372,
+   "S3 Escalera local": 170.11345416843372,
+   "S4 Escalera + higiene": 96.57285771637856,
+   "S5 Reina": 74.10211991158393
+  },
+  "Elector": {
+   "S0 Real": 228.13588830000003,
+   "S1 Solo Opus": 228.13588830000003,
+   "S2 Opus + Claude barato": 139.09195926794624,
+   "S2b Escalera Claude": 128.92780326794625,
+   "S3 Escalera local": 123.07006643594625,
+   "S4 Escalera + higiene": 68.81493206537044,
+   "S5 Reina": 52.23697434102783
+  },
+  "NATIVO / Nati": {
+   "S0 Real": 221.27877476,
+   "S1 Solo Opus": 226.14260880807797,
+   "S2 Opus + Claude barato": 151.14191851550999,
+   "S2b Escalera Claude": 129.79750740350997,
+   "S3 Escalera local": 118.87578570110998,
+   "S4 Escalera + higiene": 69.09738063013049,
+   "S5 Reina": 53.88731241399786
+  },
+  "EyA \u00b7 equipo-agente": {
+   "S0 Real": 158.82510861999995,
+   "S1 Solo Opus": 159.1133891782425,
+   "S2 Opus + Claude barato": 106.1304095524737,
+   "S2b Escalera Claude": 93.8586898484737,
+   "S3 Escalera local": 86.8370378804737,
+   "S4 Escalera + higiene": 49.16996144886053,
+   "S5 Reina": 37.6605769836454
+  }
+ },
+ "total": {
+  "S0 Real": 25981.472663220004,
+  "S1 Solo Opus": 33950.07437900265,
+  "S2 Opus + Claude barato": 15302.887714540711,
+  "S2b Escalera Claude": 13345.083086040708,
+  "S3 Escalera local": 12802.248331071107,
+  "S4 Escalera + higiene": 7831.34863363029,
+  "S5 Reina": 6312.462614967817
+ }
+}

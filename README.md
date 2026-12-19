@@ -4,12 +4,12 @@ Kit transversal para Claude Code. Objetivo: **gastar el modelo caro solo donde p
 
 | Dónde | Modelo | Qué hace |
 |---|---|---|
-| Conversación contigo | Opus al planear, Sonnet al ejecutar (`opusplan`) | Diseño, arquitectura, decisiones |
+| Conversación contigo | El modelo que elijas (`opusplan` = Opus al planear, Sonnet al ejecutar; activo por defecto. Volver a Opus siempre: `./install.sh --sin-opusplan`) | Diseño, arquitectura, decisiones |
 | `explorador` | Haiku 5.5 | Buscar y ubicar código (solo lectura) |
 | `implementador` | Haiku 5.5 | Escribir código según especificación |
 | `verificador` | Haiku 5.5 | Lint, typecheck, pruebas, build |
 | `revisor` | Haiku 5.5 | Revisar el diff antes de push |
-| Cualquier otro agente | Sonnet (por defecto) | — |
+| Cualquier otro agente | Haiku (respaldo; Fable bloqueado sin permiso) | — |
 
 ## Instalación (una vez por computador)
 
@@ -41,17 +41,23 @@ Nota: el hook `trabajo-afuera` solo actúa en macOS; en la nube no hace nada.
 - `~/.claude/skills/`: `agentes`, `delegar`, `cerrar`, `dieta-contexto`, `llm-local`, `nerson` (todo lo que haya en `skills/`).
 - `~/.local/bin/remoto` (solo en la nube, no en Mac): `nube/remoto` corre el comando en el VPS de pruebas por GitHub Actions y trae resultados (`remoto --ayuda`).
 - `~/.claude/CLAUDE.md`: bloque de reglas de consumo (entre marcadores; se reemplaza al reinstalar y no toca tus otras reglas).
-- `~/.claude/settings.json`: `model: opusplan`, `CLAUDE_CODE_SUBAGENT_MODEL: sonnet` y los hooks. Deja un respaldo `.bak`.
+- `~/.claude/settings.json`: `CLAUDE_CODE_SUBAGENT_MODEL: haiku`, `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: 15` (compacta cerca de 150k tokens) y los hooks. `model: opusplan` activo por defecto si no hay modelo fijado; volver a Opus siempre: `./install.sh --sin-opusplan` (ver `docs/MEZCLA-ETAPA1.md`). Deja respaldos `.bak` y `.bak-<fecha>`.
+- `~/Library/LaunchAgents/co.ingenio.medir-semana.plist` (solo macOS): reporte semanal de uso en `~/Documents/Reportes-disco/` (`--sin-medicion` lo omite).
+
+Detalle de la mezcla de modelos (hooks, autocompactación, medición, cómo apagar cada cosa): `docs/MEZCLA-ETAPA1.md`.
 
 ## Disparadores automáticos (hooks)
 
-Solo sugieren; ninguno bloquea ni ejecuta nada por su cuenta.
+Los tres primeros solo sugieren; los de la mezcla de modelos (abajo) sí niegan o avisan, y se apagan con un archivo (`docs/MEZCLA-ETAPA1.md`).
 
 | Hook | Cuándo | Qué hace |
 |---|---|---|
 | `session-start.sh` | Al abrir una sesión | Si el repo no tiene `.claude/dieta-contexto.md`, Claude te sugiere `/dieta-contexto`. |
 | `prompt-delegar.sh` | Cada mensaje tuyo | Si pides implementar/arreglar/construir, recuerda a Claude usar `delegar`. |
 | `stop-cerrar.sh` | Al terminar Claude | Vigilante de cierre: avisa (una vez por estado) de cambios sin commit, commits sin subir y procesos vivos dentro del repo. |
+| `bloquear-fable.py` | Antes de lanzar un agente | Niega `model: fable`, salvo que exista `~/.claude/permitir-fable`. |
+| `bloquear-esperas.py` | Antes de cada Bash | Niega `sleep` de más de 5 s, bucles `until`/`while`/`for` con `sleep` y `watch`: «usa run_in_background y espera el aviso». |
+| `contar-bash.py` | Después de cada herramienta | A las 6 llamadas Bash seguidas en el hilo principal, recuerda delegar en un agente que devuelva un resumen. |
 
 El instalador los agrega sin borrar tus hooks propios (requiere `python3`; sin él, reemplaza la sección de hooks completa).
 

@@ -28,6 +28,44 @@
      "command": "__KIT__/hooks/trabajo-afuera.sh"
     }
    ]
+  },
+  {
+   "matcher": "Agent|Task",
+   "hooks": [
+    {
+     "type": "command",
+     "command": "__KIT__/hooks/bloquear-fable.py"
+    }
+   ]
+  },
+  {
+   "matcher": "Bash",
+   "hooks": [
+    {
+     "type": "command",
+     "command": "__KIT__/hooks/bloquear-esperas.py"
+    }
+   ]
+  }
+ ],
+ "PostToolUse": [
+  {
+   "hooks": [
+    {
+     "type": "command",
+     "command": "__KIT__/hooks/contar-bash.py"
+    }
+   ]
+  }
+ ],
+ "PostToolUseFailure": [
+  {
+   "hooks": [
+    {
+     "type": "command",
+     "command": "__KIT__/hooks/contar-bash.py"
+    }
+   ]
   }
  ]
 }

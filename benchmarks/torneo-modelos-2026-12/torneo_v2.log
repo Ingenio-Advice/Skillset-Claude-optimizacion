@@ -1,0 +1,24 @@
+18-12 20:39 arranca
+20:41 phi4-reasoning:14b (cuentas,redaccion) |  used = | otros: 0 procesos >50% CPU
+phi4-reasoning:14b cuentas listo
+phi4-reasoning:14b redaccion listo
+21:32 mistral-small3.2:24b (cuentas,redaccion) |  used = | otros: 0 procesos >50% CPU
+mistral-small3.2:24b cuentas listo
+mistral-small3.2:24b redaccion listo
+21:47 gemma4:12b (cuentas,redaccion) |  used = | otros: 1 procesos >50% CPU
+gemma4:12b cuentas listo
+gemma4:12b redaccion listo
+22:41 deepseek-r1:8b (cuentas,redaccion,extraccion) |  used = | otros: 0 procesos >50% CPU
+deepseek-r1:8b cuentas listo
+deepseek-r1:8b extraccion listo
+deepseek-r1:8b redaccion listo
+{'modelo': 'qwen3_14b', 'corrida': 'v1', 'cuentas': {'bien': 29, 'formato': 0, 'sin_respuesta': 0, 'error': 0, 'mal': 1}, 'cuentas_seg_mediana': 62.300000000000004, 'extraccion': '99.5 %', 'extraccion_errores': 0}
+{'modelo': 'nemotron-3.5-bolt_e4b', 'corrida': 'v1', 'cuentas': {'bien': 25, 'formato': 1, 'sin_respuesta': 0, 'error': 0, 'mal': 4}, 'cuentas_seg_mediana': 2.7, 'extraccion': '98.0 %', 'extraccion_errores': 0}
+{'modelo': 'gpt-oss_20b', 'corrida': 'v1', 'cuentas': {'bien': 22, 'formato': 4, 'sin_respuesta': 0, 'error': 0, 'mal': 4}, 'cuentas_seg_mediana': 4.6, 'extraccion': '99.5 %', 'extraccion_errores': 0}
+{'modelo': 'deepseek-r1_8b', 'corrida': 'v2', 'cuentas': {'bien': 14, 'formato': 3, 'sin_respuesta': 10, 'error': 0, 'mal': 3}, 'cuentas_seg_mediana': 178.55, 'extraccion': '70.4 %', 'extraccion_errores': 0}
+{'modelo': 'gemma4_12b', 'corrida': 'v2', 'cuentas': {'bien': 23, 'formato': 0, 'sin_respuesta': 7, 'error': 0, 'mal': 0}, 'cuentas_seg_mediana': 127.85, 'extraccion': '99.5 %', 'extraccion_errores': 0}
+{'modelo': 'mistral-small3.2_24b', 'corrida': 'v2', 'cuentas': {'bien': 23, 'formato': 0, 'sin_respuesta': 0, 'error': 0, 'mal': 7}, 'cuentas_seg_mediana': 27.55, 'extraccion': '100.0 %', 'extraccion_errores': 0}
+{'modelo': 'phi4-reasoning_14b', 'corrida': 'v2', 'cuentas': {'bien': 23, 'formato': 3, 'sin_respuesta': 0, 'error': 0, 'mal': 4}, 'cuentas_seg_mediana': 70.55, 'extraccion': '96.4 %', 'extraccion_errores': 0}
+{"apu_componente": {"qwen3_14b": [5, 5], "nemotron-3.5-bolt_e4b": [3, 5], "gpt-oss_20b": [2, 5], "deepseek-r1_8b": [1, 5], "gemma4_12b": [5, 5], "mistral-small3.2_24b": [5, 5], "phi4-reasoning_14b": [2, 5]}, "apu_total": {"qwen3_14b": [4, 5], "nemotron-3.5-bolt_e4b": [4, 5], "gpt-oss_20b": [0, 5], "deepseek-r1_8b": [2, 5], "gemma4_12b": [4, 5], "mistral-small3.2_24b": [2, 5], "phi4-reasoning_14b": [1, 5]}, "aiu": {"qwen3_14b": [5, 5], "nemotron-3.5-bolt_e4b": [3, 5], "gpt-oss_20b": [5, 5], "deepseek-r1_8b": [2, 5], "gemma4_12b": [2, 5], "mistral-small3.2_24b": [5, 5], "phi4-reasoning_14b": [5, 5]}, "canon": {"qwen3_14b": [5, 5], "nemotron-3.5-bolt_e4b": [5, 5], "gpt-oss_20b": [5, 5], "deepseek-r1_8b": [5, 5], "gemma4_12b": [5, 5], "mistral-small3.2_24b": [5, 5], "phi4-reasoning_14b": [5, 5]}, "ingreso_propio": {"qwen3_14b": [5, 5], "nemotron-3.5-bolt_e4b": [5, 5], "gpt-oss_20b": [5, 5], "deepseek-r1_8b": [2, 5], "gemma4_12b": [5, 5], "mistral-small3.2_24b": [5, 5], "phi4-reasoning_14b": [5, 5]}, "concreto": {"qwen3_14b": [5, 5], "nemotron-3.5-bolt_e4b": [5, 5], "gpt-oss_20b": [5, 5], "deepseek-r1_8b": [2, 5], "gemma4_12b": [2, 5], "mistral-small3.2_24b": [1, 5], "phi4-reasoning_14b": [5, 5]}}
+OJO: texto largo, posible razonamiento colado: phi4-reasoning_14b 1 16796
+00:24 fin
