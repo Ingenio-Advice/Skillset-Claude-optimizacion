@@ -46,13 +46,33 @@ class Instalador(unittest.TestCase):
         with open(os.path.join(self.cfg, respaldos[0])) as fh:
             self.assertEqual(json.load(fh), self.previo)
 
-    def test_model_no_se_toca_por_defecto_y_opusplan_es_interruptor(self):
+    def test_opusplan_por_defecto_si_no_hay_modelo_fijado(self):
+        ruta = os.path.join(self.cfg, "settings.json")
+        with open(ruta) as fh:
+            s = json.load(fh)
+        del s["model"]
+        with open(ruta, "w") as fh:
+            json.dump(s, fh)
+        self.assertEqual(self.instalar()["model"], "opusplan")
+        self.assertEqual(self.instalar()["model"], "opusplan")        # idempotente
+
+    def test_modelo_fijado_por_el_usuario_se_respeta_y_opusplan_se_puede_forzar(self):
         self.assertEqual(self.instalar()["model"], "opus")
         self.assertEqual(self.instalar("--opusplan")["model"], "opusplan")
-        self.assertNotIn("model", self.instalar("--sin-opusplan"))
 
-    def test_sin_opusplan_no_quita_otro_modelo(self):
+    def test_sin_opusplan_vuelve_a_opus_y_es_duradero(self):
+        self.assertEqual(self.instalar("--opusplan")["model"], "opusplan")
         self.assertEqual(self.instalar("--sin-opusplan")["model"], "opus")
+        self.assertEqual(self.instalar()["model"], "opus")            # la instalación normal no lo revierte
+
+    def test_sin_opusplan_no_pisa_otro_modelo(self):
+        ruta = os.path.join(self.cfg, "settings.json")
+        with open(ruta) as fh:
+            s = json.load(fh)
+        s["model"] = "sonnet"
+        with open(ruta, "w") as fh:
+            json.dump(s, fh)
+        self.assertEqual(self.instalar("--sin-opusplan")["model"], "sonnet")
 
     def test_idempotente(self):
         a = self.instalar()

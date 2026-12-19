@@ -4,7 +4,7 @@ Kit transversal para Claude Code. Objetivo: **gastar el modelo caro solo donde p
 
 | Dónde | Modelo | Qué hace |
 |---|---|---|
-| Conversación contigo | El modelo que elijas (`opusplan` = Opus al planear, Sonnet al ejecutar, queda como interruptor: `--opusplan`) | Diseño, arquitectura, decisiones |
+| Conversación contigo | El modelo que elijas (`opusplan` = Opus al planear, Sonnet al ejecutar; activo por defecto. Volver a Opus siempre: `./install.sh --sin-opusplan`) | Diseño, arquitectura, decisiones |
 | `explorador` | Haiku 5.5 | Buscar y ubicar código (solo lectura) |
 | `implementador` | Haiku 5.5 | Escribir código según especificación |
 | `verificador` | Haiku 5.5 | Lint, typecheck, pruebas, build |
@@ -41,7 +41,7 @@ Nota: el hook `trabajo-afuera` solo actúa en macOS; en la nube no hace nada.
 - `~/.claude/skills/`: `agentes`, `delegar`, `cerrar`, `dieta-contexto`, `llm-local`, `nerson` (todo lo que haya en `skills/`).
 - `~/.local/bin/remoto` (solo en la nube, no en Mac): `nube/remoto` corre el comando en el VPS de pruebas por GitHub Actions y trae resultados (`remoto --ayuda`).
 - `~/.claude/CLAUDE.md`: bloque de reglas de consumo (entre marcadores; se reemplaza al reinstalar y no toca tus otras reglas).
-- `~/.claude/settings.json`: `CLAUDE_CODE_SUBAGENT_MODEL: haiku`, `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: 15` (compacta cerca de 150k tokens) y los hooks. `model: opusplan` queda como interruptor apagado: `./install.sh --opusplan`. Deja respaldos `.bak` y `.bak-<fecha>`.
+- `~/.claude/settings.json`: `CLAUDE_CODE_SUBAGENT_MODEL: haiku`, `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: 15` (compacta cerca de 150k tokens) y los hooks. `model: opusplan` activo por defecto si no hay modelo fijado; volver a Opus siempre: `./install.sh --sin-opusplan` (ver `docs/MEZCLA-ETAPA1.md`). Deja respaldos `.bak` y `.bak-<fecha>`.
 - `~/Library/LaunchAgents/co.ingenio.medir-semana.plist` (solo macOS): reporte semanal de uso en `~/Documents/Reportes-disco/` (`--sin-medicion` lo omite).
 
 Detalle de la mezcla de modelos (hooks, autocompactación, medición, cómo apagar cada cosa): `docs/MEZCLA-ETAPA1.md`.

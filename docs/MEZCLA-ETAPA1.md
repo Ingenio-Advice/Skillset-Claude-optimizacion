@@ -16,16 +16,18 @@ Todo se instala con `./install.sh`; no hay que activar nada a mano.
 
 Para cambiarlo: edita el valor en `config/settings.json` y reinstala; o a mano en `~/.claude/settings.json`.
 
-### Interruptor `opusplan` (preparado, apagado)
+### `opusplan` (ACTIVO por defecto)
 
-`model: opusplan` = Opus al planear, Sonnet al ejecutar. **El instalador ya no lo escribe**: Juan aún no lo confirma. El instalador deja `model` como esté.
+Decisión de Juan (19-dic-2026): «Sí, activa opusplan». `model: opusplan` = Opus al planear, Sonnet al ejecutar. El instalador lo escribe si `settings.json` no tiene un modelo fijado; si el usuario ya fijó otro (p. ej. `opus`), se respeta.
+
+**Volver a Opus siempre** (cuando Juan lo pida):
 
 ```bash
-./install.sh --opusplan       # lo activa
-./install.sh --sin-opusplan   # lo quita (solo si vale opusplan; otro modelo no se toca)
+cd ~/Developer/skills-optimizacion && ./install.sh --sin-opusplan   # fija "model": "opus" y las reinstalaciones lo respetan
+./install.sh --opusplan                                              # vuelve a opusplan
 ```
 
-Nota: en este Mac `settings.json` ya traía `"model": "opusplan"` de instalaciones anteriores; el instalador no lo quita por su cuenta. Quítalo con `--sin-opusplan` si se decide no usarlo.
+También a mano: poner `"model": "opus"` en `~/.claude/settings.json`, o `/model opus` solo para la sesión en curso.
 
 Antes de cada instalación se guarda `settings.json.bak-AAAAMMDD-HHMMSS` (y `settings.json.bak`, que se pisa).
 

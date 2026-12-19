@@ -5,7 +5,7 @@ set -euo pipefail
 
 KIT="$(cd "$(dirname "$0")" && pwd)"
 SIN_CODEX=0
-OPUSPLAN=""          # ""=no tocar `model` | "si"=poner opusplan | "no"=quitarlo si vale opusplan
+OPUSPLAN=""          # ""=por defecto: opusplan si `model` no está fijado | "si"=forzar opusplan | "no"=volver a Opus (model: opus)
 SIN_AGENTE_MEDICION=0
 for a in "$@"; do
   case "$a" in
@@ -55,11 +55,16 @@ import json, sys
 p, hooks_json, kit, env_json, opusplan = sys.argv[1:6]
 with open(p) as fh:
     s = json.load(fh)
-# `model` (opusplan) es un interruptor: solo se toca con --opusplan / --sin-opusplan.
+# `model`: opusplan por defecto (decisión de Juan, 19-dic-2026) cuando no hay modelo fijado;
+# un modelo que el usuario ya fijó se respeta. --opusplan fuerza opusplan; --sin-opusplan
+# fija "opus" (volver a Opus siempre) y las instalaciones siguientes lo respetan.
 if opusplan == "si":
     s["model"] = "opusplan"
-elif opusplan == "no" and s.get("model") == "opusplan":
-    del s["model"]
+elif opusplan == "no":
+    if s.get("model") in (None, "opusplan"):
+        s["model"] = "opus"
+elif not s.get("model"):
+    s["model"] = "opusplan"
 # Variables de entorno de la política de mezcla (config/settings.json, sección "env").
 s.setdefault("env", {}).update(json.load(open(env_json))["env"])
 kit_hooks = json.loads(open(hooks_json).read().replace("__KIT__", kit))
@@ -74,7 +79,10 @@ with open(p, "w") as fh:
     fh.write("\n")
 PY
 elif command -v plutil >/dev/null 2>&1; then
-  [ "$OPUSPLAN" = "si" ] && plutil -replace model -string opusplan "$S"
+  case "$OPUSPLAN" in
+    si|"") plutil -extract model raw "$S" >/dev/null 2>&1 && [ "$OPUSPLAN" = "" ] || plutil -replace model -string opusplan "$S" ;;
+    no) plutil -replace model -string opus "$S" ;;
+  esac
   plutil -extract env raw "$S" >/dev/null 2>&1 || plutil -insert env -dictionary "$S"
   plutil -replace env.CLAUDE_CODE_SUBAGENT_MODEL -string haiku "$S"
   plutil -replace env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE -string 15 "$S"
@@ -86,8 +94,8 @@ else
 fi
 case "$OPUSPLAN" in
   si) echo "   model: opusplan ACTIVADO (--opusplan)" ;;
-  no) echo "   model: opusplan quitado (--sin-opusplan)" ;;
-  *) echo "   model: sin cambios (opusplan se activa con ./install.sh --opusplan)" ;;
+  no) echo "   model: opus (--sin-opusplan; para volver a opusplan: ./install.sh --opusplan)" ;;
+  *) echo "   model: opusplan por defecto si no había modelo fijado (volver a Opus: ./install.sh --sin-opusplan)" ;;
 esac
 echo "   Respaldo con fecha: $RESPALDO"
 echo "   Respaldo del archivo anterior: $S.bak"
