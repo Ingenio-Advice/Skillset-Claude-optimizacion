@@ -38,6 +38,8 @@ def _cargar_agentes():
 
 
 agentes = _cargar_agentes()
+sys.path.insert(0, AQUI)
+import memoria  # noqa: E402  (memoria de ejemplos, Etapa 3)
 
 # Para pruebas: aísla registro y candados del registro real del usuario.
 if os.environ.get("LOCAL_MCP_CACHE"):
@@ -60,6 +62,9 @@ MAX_TROZO = 18000     # caracteres por trozo al resumir
 MAX_TROZOS = 40
 MAX_BYTES_ARCHIVO = 5_000_000
 MAX_ITEMS = 200
+MAX_MEM_ENTRADA = 6000  # una entrada más larga no se guarda ni busca en la memoria de ejemplos
+MAX_MEM_UNO = 4000      # caracteres (entrada + salida) de un ejemplo que entra al prompt
+MAX_MEM_TOTAL = 9000    # caracteres de todos los ejemplos juntos en un prompt
 
 SENSIBLES = re.compile(
     r"(/\.ssh/|/\.gnupg/|/\.aws/|/Library/Keychains/|(^|/)\.env(\.[^/]*)?$|"
@@ -217,6 +222,90 @@ def _chat_nemotron(mensajes, herramientas=None, json_fmt=False, tarea_id=""):
 agentes.chat = _chat_nemotron
 
 
+# ---------------------------------------------------------------- memoria de ejemplos (embeddings)
+
+_embed_visto = {"t": 0.0, "ok": False}
+
+
+def _embed_disponible():
+    """¿Está instalado el modelo de embeddings? Se consulta /api/tags a lo sumo cada 5 min."""
+    if time.time() - _embed_visto["t"] < 300:
+        return _embed_visto["ok"]
+    ok = False
+    with contextlib.suppress(ErrorLocal):
+        nombres = [m.get("name") or m.get("model") or "" for m in _http("/api/tags", timeout=5).get("models", [])]
+        ok = any(_mismo_modelo(n, memoria.MODELO_EMBED) for n in nombres)
+        if not ok:
+            print(f"[memoria] sin modelo de embeddings {memoria.MODELO_EMBED}: se trabaja sin ejemplos",
+                  file=sys.stderr)
+    _embed_visto.update(t=time.time(), ok=ok)
+    return ok
+
+
+def embeber(textos, tipo=""):
+    """Vectores de los textos con el modelo de embeddings (un solo modelo en memoria, keep_alive 0).
+    Devuelve una lista de vectores, o None si la memoria está apagada o el modelo no está."""
+    if not textos or not (memoria.LEER or memoria.GUARDAR) or not _embed_disponible():
+        return None
+    modelo = memoria.MODELO_EMBED
+    t0 = time.time()
+    try:
+        with uso_modelo(modelo):
+            data = _http("/api/embed", {"model": modelo, "keep_alive": 0, "truncate": True,
+                                        "input": [t[:memoria.MAX_CHARS_EMBED] for t in textos]},
+                         timeout=300)
+    except ErrorLocal as e:
+        print(f"[memoria] embeddings no disponibles: {e}", file=sys.stderr)
+        return None
+    vectores = data.get("embeddings") or []
+    if len(vectores) != len(textos):
+        return None
+    agentes.registrar(modelo, "local", data.get("prompt_eval_count") or 0, 0, time.time() - t0,
+                      f"embed-{uuid.uuid4().hex[:8]}",
+                      extra={"evento": "embed", "tipo": tipo, "textos": len(textos)})
+    return vectores
+
+
+def pares(ejemplos, usuario, asistente=lambda e: e["salida"]):
+    """Ejemplos como turnos previos de la conversación (usuario → respuesta verificada)."""
+    msgs = []
+    for e in ejemplos:
+        msgs += [{"role": "user", "content": usuario(e)},
+                 {"role": "assistant", "content": asistente(e)}]
+    return msgs
+
+
+def recortar(ejemplos, max_uno, max_total):
+    """Descarta ejemplos largos y corta la lista para que quepan en el contexto del modelo."""
+    salida, total = [], 0
+    for e in ejemplos:
+        largo = len(e["entrada"]) + len(e["salida"])
+        if largo > max_uno or total + largo > max_total:
+            continue
+        salida.append(e)
+        total += largo
+    return salida
+
+
+def recordar(tipo, clave, entradas, privado):
+    """Vectores de las entradas y, por cada una, sus ejemplos verificados más parecidos.
+    Un ejemplo privado solo entra en una tarea privada, que nunca escala a la API."""
+    vectores = embeber(entradas, tipo) or [None] * len(entradas)
+    ejemplos = [memoria.buscar(tipo, clave, e, v, permitir_privados=privado) if v else []
+                for e, v in zip(entradas, vectores)]
+    return vectores, ejemplos
+
+
+def memorizar(tipo, clave, entrada, salida, vector, privado, nivel):
+    """Guarda un resultado que YA pasó la verificación determinista (nunca uno fallido)."""
+    if vector is not None and salida:
+        memoria.guardar(tipo, clave, entrada, salida, vector, privado, nivel)
+
+
+def _nota_mem(n):
+    return f" · {n} ejemplo{'s' if n != 1 else ''} de memoria" if n else ""
+
+
 # ---------------------------------------------------------------- registro e intentos
 
 @contextlib.contextmanager
@@ -239,6 +328,8 @@ def intento(tipo, nivel, modelo, tarea_id, privado=False):
             propio = acum.pop(modelo, [0, 0])
             extra = {"evento": "intento", "tipo": tipo, "exito": bool(res["exito"]),
                      "privado": bool(privado)}
+            if res.get("ejemplos") is not None:
+                extra["ejemplos"] = res["ejemplos"]
             agentes.registrar(modelo, nivel, propio[0], propio[1], time.time() - t0, tarea_id,
                               extra=extra)
             for otro, (p, e) in acum.items():  # p. ej. Nemotron verificando a Haiku
@@ -572,13 +663,20 @@ def h_resumir(args):
                "dice el texto; copia cifras, fechas, nombres y rutas TEXTUALMENTE, sin redondear, "
                "convertir ni calcular nada; si lo que se pregunta no está, dilo; sin relleno. "
                f"Máximo {max_pal} palabras.")
+    # Memoria de ejemplos: solo fuentes de un trozo y cortas (un ejemplo largo no cabe en el prompt).
+    clave = memoria.clave_de("resumir")
+    entrada_mem = (f"PREGUNTA: {pregunta}\n\nTEXTO:\n{trozos[0][1]}"
+                   if len(trozos) == 1 and len(trozos[0][1]) <= MAX_MEM_ENTRADA else None)
+    vectores, ejemplos = recordar("resumir", clave, [entrada_mem] if entrada_mem else [], privado)
+    vector = vectores[0] if vectores else None
+    ejemplos = recortar(ejemplos[0], MAX_MEM_UNO, MAX_MEM_TOTAL) if ejemplos else []
 
     def resumir_nemotron():
         parciales = []
         for i, (nombre, trozo) in enumerate(trozos, 1):
             cab = f"[{nombre}" + (f", parte {i}/{len(trozos)}" if len(trozos) > 1 else "") + "]"
             msg = llamar(MODELOS["nemotron"], [
-                {"role": "system", "content": sistema},
+                {"role": "system", "content": sistema}, *pares(ejemplos, lambda e: e["entrada"]),
                 {"role": "user", "content": f"PREGUNTA: {pregunta}\n\nTEXTO {cab}:\n{trozo}"}],
                 opciones={"temperature": 0, "num_ctx": 12288})
             parciales.append(f"{cab}\n{(msg.get('content') or '').strip()}")
@@ -608,6 +706,7 @@ def h_resumir(args):
 
     def local(tid):
         with intento("resumir", "nemotron", MODELOS["nemotron"], tid, privado) as res:
+            res["ejemplos"] = len(ejemplos)
             texto = resumir_nemotron()
             if not texto:
                 res["exito"] = False
@@ -630,7 +729,10 @@ def h_resumir(args):
     seg = time.time() - t0
     if not r["ok"]:
         return _fallo(r, privado, seg, "resumen")
-    return {"texto": r["valor"] + _pie(r["nivel"], seg, "cifras verificadas contra la fuente")}
+    memorizar("resumir", clave, entrada_mem, r["valor"], vector, privado, r["nivel"])
+    usados = len(ejemplos) if r["nivel"] == "nemotron" else 0
+    return {"texto": r["valor"] + _pie(r["nivel"], seg, "cifras verificadas contra la fuente"
+                                       + _nota_mem(usados))}
 
 
 def _validar_resumen_nube(texto, fuente):
@@ -674,15 +776,21 @@ def h_clasificar(args):
                f"una de estas etiquetas: {lista}." + (f" {instruccion}" if instruccion else ""))
     historial = Historial("clasificar")
     t0 = time.time()
-    salida, niveles, fallos = [], {}, 0
+    clave = memoria.clave_de("clasificar", json.dumps(sorted(etiquetas), ensure_ascii=False), instruccion)
+    vectores, ejemplos_por = recordar("clasificar", clave, textos, privado)
+    salida, niveles, fallos, con_memoria = [], {}, 0, 0
     for i, texto in enumerate(textos):
         tarea = f"Clasifica el texto en una de estas etiquetas: {lista}. {instruccion}\n\nTEXTO:\n{texto}"
+        ejemplos = recortar(ejemplos_por[i], MAX_MEM_UNO, MAX_MEM_TOTAL)
 
-        def local(tid, texto=texto, tarea=tarea):
+        def local(tid, texto=texto, ejemplos=ejemplos):
             with intento("clasificar", "nemotron", MODELOS["nemotron"], tid, privado) as res:
+                res["ejemplos"] = len(ejemplos)
+                pregunta = lambda t: f"TEXTO:\n{t}\n\n¿Cuál es la etiqueta?"  # noqa: E731
                 msg = llamar(MODELOS["nemotron"], [
                     {"role": "system", "content": sistema},
-                    {"role": "user", "content": f"TEXTO:\n{texto}\n\n¿Cuál es la etiqueta?"}],
+                    *pares(ejemplos, lambda e: pregunta(e["entrada"])),
+                    {"role": "user", "content": pregunta(texto)}],
                     formato=esquema)
                 datos = json_de_texto(msg.get("content"))
                 errores = validar_esquema(datos, esquema) if datos is not None else ["JSON inválido"]
@@ -702,6 +810,12 @@ def h_clasificar(args):
         niveles[r["nivel"]] = niveles.get(r["nivel"], 0) + 1
         item = {"indice": i, "etiqueta": (r["valor"] or {}).get("etiqueta") if r["ok"] else None,
                 "nivel": r["nivel"], "verificado": r["ok"]}
+        if r["ok"]:
+            memorizar("clasificar", clave, texto, json.dumps({"etiqueta": item["etiqueta"]},
+                                                             ensure_ascii=False),
+                      vectores[i], privado, r["nivel"])
+            if r["nivel"] == "nemotron" and ejemplos:
+                con_memoria += 1
         if not r["ok"]:
             fallos += 1
             item["fallo"] = r["nota"]
@@ -709,6 +823,8 @@ def h_clasificar(args):
     seg = time.time() - t0
     cuerpo = {"resultados": salida, "niveles": niveles, "fallos": fallos,
               "segundos": round(seg, 1), "privado": privado}
+    if con_memoria:
+        cuerpo["con_ejemplos_de_memoria"] = con_memoria
     if fallos:
         cuerpo["aviso"] = ("Hay textos sin clasificar verificado" +
                            (" (modo privado: no se escaló a Claude)." if privado else ".")
@@ -740,11 +856,18 @@ def h_extraer(args):
     tarea = ("Extrae del texto los datos que pide este esquema JSON y responde solo con el JSON.\n"
              f"ESQUEMA:\n{json.dumps(esquema, ensure_ascii=False)}\n\nTEXTO:\n{texto}")
     t0 = time.time()
+    clave = memoria.clave_de("extraer", json.dumps(esquema, sort_keys=True, ensure_ascii=False),
+                             instruccion)
+    usar_mem = len(texto) <= MAX_MEM_ENTRADA
+    vectores, ejemplos = recordar("extraer", clave, [texto] if usar_mem else [], privado)
+    vector = vectores[0] if vectores else None
+    ejemplos = recortar(ejemplos[0], MAX_MEM_UNO, MAX_MEM_TOTAL) if ejemplos else []
 
     def local(tid):
         with intento("extraer", "nemotron", MODELOS["nemotron"], tid, privado) as res:
+            res["ejemplos"] = len(ejemplos)
             msg = llamar(MODELOS["nemotron"], [
-                {"role": "system", "content": sistema},
+                {"role": "system", "content": sistema}, *pares(ejemplos, lambda e: e["entrada"]),
                 {"role": "user", "content": texto}], formato=esquema, timeout=600,
                 opciones={"temperature": 0, "num_ctx": 16384})
             datos = json_de_texto(msg.get("content"))
@@ -768,8 +891,11 @@ def h_extraer(args):
     seg = time.time() - t0
     if not r["ok"]:
         return _fallo(r, privado, seg, "extracción")
+    memorizar("extraer", clave, texto, json.dumps(r["valor"], ensure_ascii=False), vector, privado,
+              r["nivel"])
+    usados = len(ejemplos) if r["nivel"] == "nemotron" else 0
     return {"texto": json.dumps(r["valor"], ensure_ascii=False, indent=1)
-            + _pie(r["nivel"], seg, "validado contra el esquema")}
+            + _pie(r["nivel"], seg, "validado contra el esquema" + _nota_mem(usados))}
 
 
 def h_cuentas(args):
@@ -777,30 +903,56 @@ def h_cuentas(args):
     if not isinstance(enunciado, str) or not enunciado.strip():
         raise ErrorLocal("Falta «enunciado».")
     exigir_ollama()
+    privado = _flag_privado(args)
     modelo = MODELOS["qwen3"]
     t0 = time.time()
-    usuario = (enunciado.strip() + "\n\nRazona lo que necesites. Termina con una última línea "
-               "exactamente así:\nRESPUESTA: <número en pesos, solo dígitos, sin puntos de miles ni "
-               "signo $; punto solo para decimales>")
+    enunciado = enunciado.strip()
+
+    def usuario(e):
+        return (e + "\n\nRazona lo que necesites. Termina con una última línea "
+                "exactamente así:\nRESPUESTA: <número en pesos, solo dígitos, sin puntos de miles ni "
+                "signo $; punto solo para decimales>")
+    clave = memoria.clave_de("cuentas")
+    usar_mem = len(enunciado) <= MAX_MEM_ENTRADA
+    vectores, ejemplos = recordar("cuentas", clave, [enunciado] if usar_mem else [], privado)
+    vector = vectores[0] if vectores else None
+    ejemplos = recortar(ejemplos[0], MAX_MEM_UNO, MAX_MEM_TOTAL) if ejemplos else []
     tid = f"cuentas-{uuid.uuid4().hex[:8]}"
-    with intento("cuentas", "qwen3", modelo, tid, _flag_privado(args)) as res:
+    with intento("cuentas", "qwen3", modelo, tid, privado) as res:
+        res["ejemplos"] = len(ejemplos)
         msg = llamar(modelo, [
             {"role": "system", "content": "Resuelve el problema con cuidado. Da el resultado "
                                           "numérico exacto, sin redondear a miles."},
-            {"role": "user", "content": usuario}], think=True,
+            *pares(ejemplos, lambda e: usuario(e["entrada"])),
+            {"role": "user", "content": usuario(enunciado)}], think=True,
             opciones={"num_ctx": 16384, "num_predict": 12000}, timeout=1800)
         texto = (msg.get("content") or "").strip()
         valor = extraer_respuesta(texto)
         res["exito"] = valor is not None
     seg = time.time() - t0
+    if valor is not None:
+        memorizar("cuentas", clave, enunciado, cola_cuentas(texto), vector, privado, "qwen3")
     if valor is None:
         return {"texto": f"FALLO_LOCAL (cuentas, qwen3, {_s(seg)} s): el modelo no cerró con una línea "
                          "«RESPUESTA: <número>». Resuélvelo tú o pide una segunda opinión.\n"
                          "Cola de su texto:\n" + texto[-600:], "error": True}
     entero = int(valor) if valor == int(valor) else valor
-    return {"texto": json.dumps({"respuesta": entero, "modelo": modelo, "segundos": round(seg, 1),
-                                 "razonamiento_final": texto[-700:]}, ensure_ascii=False, indent=1)
+    cuerpo = {"respuesta": entero, "modelo": modelo, "segundos": round(seg, 1),
+              "razonamiento_final": texto[-700:]}
+    if ejemplos:
+        cuerpo["ejemplos_de_memoria"] = len(ejemplos)
+    return {"texto": json.dumps(cuerpo, ensure_ascii=False, indent=1)
             + "\n\n[Cifra de un modelo local: verifica con una cuenta propia si el valor es crítico.]"}
+
+
+def cola_cuentas(texto, maximo=1500):
+    """Lo que se guarda como ejemplo de cuentas: el final del razonamiento, que cierra con
+    la línea RESPUESTA (el razonamiento entero no cabría como ejemplo)."""
+    texto = texto.strip()
+    if len(texto) <= maximo:
+        return texto
+    corte = texto[-maximo:]
+    return "…" + corte[corte.find("\n") + 1:] if "\n" in corte[:-1] else corte
 
 
 def h_segunda_opinion(args):
