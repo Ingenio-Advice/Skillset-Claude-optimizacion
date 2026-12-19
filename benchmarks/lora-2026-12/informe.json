@@ -1,0 +1,611 @@
+{
+ "fecha": "2026-12-19",
+ "modelo": "~/.local/share/modelos-mlx/nemotron-e4b-4bit",
+ "casos": 120,
+ "etiquetas": 21,
+ "config": {
+  "modelo": "~/.local/share/modelos-mlx/nemotron-e4b-4bit",
+  "pliegues": 5,
+  "tamanos": "24,48,96",
+  "epocas": 4,
+  "lote": 1,
+  "acumular": 4,
+  "capas": 16,
+  "lr": 0.0001,
+  "semilla": 0,
+  "plantilla": "{}",
+  "solo_base": false,
+  "limite": 0
+ },
+ "base": {
+  "aciertos": 104,
+  "costo": {
+   "segundos": 58.6,
+   "seg_por_texto": 0.49,
+   "prompt_eval_count": 105197,
+   "eval_count": 743
+  },
+  "por_pliegue": [
+   21,
+   20,
+   21,
+   21,
+   21
+  ],
+  "errores": [
+   {
+    "id": 5,
+    "verdadera": "fuera_de_alcance",
+    "predicha": "saludo"
+   },
+   {
+    "id": 24,
+    "verdadera": "sugerir_producto",
+    "predicha": "proveedor_ofrecer_productos"
+   },
+   {
+    "id": 31,
+    "verdadera": "falla_autopago",
+    "predicha": "saludo"
+   },
+   {
+    "id": 32,
+    "verdadera": "fuera_de_alcance",
+    "predicha": "sugerir_producto"
+   },
+   {
+    "id": 36,
+    "verdadera": "falla_autopago",
+    "predicha": "falla_equipo"
+   },
+   {
+    "id": 44,
+    "verdadera": "fuera_de_alcance",
+    "predicha": "saludo"
+   },
+   {
+    "id": 47,
+    "verdadera": "fuera_de_alcance",
+    "predicha": "saludo"
+   },
+   {
+    "id": 51,
+    "verdadera": "saludo",
+    "predicha": "solicitar_factura"
+   },
+   {
+    "id": 54,
+    "verdadera": "fuera_de_alcance",
+    "predicha": "queja_general"
+   },
+   {
+    "id": 57,
+    "verdadera": "fuera_de_alcance",
+    "predicha": "consulta_precio"
+   },
+   {
+    "id": 66,
+    "verdadera": "fuera_de_alcance",
+    "predicha": "saludo"
+   },
+   {
+    "id": 67,
+    "verdadera": "empresa_visita_tecnica",
+    "predicha": "saludo"
+   },
+   {
+    "id": 75,
+    "verdadera": "sugerir_producto",
+    "predicha": "consulta_precio"
+   },
+   {
+    "id": 80,
+    "verdadera": "fuera_de_alcance",
+    "predicha": "saludo"
+   },
+   {
+    "id": 84,
+    "verdadera": "gracias_despedida",
+    "predicha": "producto_mal_estado"
+   },
+   {
+    "id": 89,
+    "verdadera": "fuera_de_alcance",
+    "predicha": "horario_punto"
+   }
+  ]
+ },
+ "lora": {
+  "24": {
+   "aciertos": 100,
+   "por_pliegue": [
+    19,
+    19,
+    22,
+    21,
+    19
+   ],
+   "entrenamiento": [
+    {
+     "iters": 96,
+     "segundos": 107.2
+    },
+    {
+     "iters": 96,
+     "segundos": 100.6
+    },
+    {
+     "iters": 96,
+     "segundos": 102.7
+    },
+    {
+     "iters": 96,
+     "segundos": 102.7
+    },
+    {
+     "iters": 96,
+     "segundos": 103.3
+    }
+   ],
+   "evaluacion": [
+    {
+     "segundos": 12.6,
+     "seg_por_texto": 0.52,
+     "prompt_eval_count": 21409,
+     "eval_count": 150
+    },
+    {
+     "segundos": 14.7,
+     "seg_por_texto": 0.61,
+     "prompt_eval_count": 20781,
+     "eval_count": 149
+    },
+    {
+     "segundos": 12.9,
+     "seg_por_texto": 0.54,
+     "prompt_eval_count": 21340,
+     "eval_count": 149
+    },
+    {
+     "segundos": 12.9,
+     "seg_por_texto": 0.54,
+     "prompt_eval_count": 20689,
+     "eval_count": 152
+    },
+    {
+     "segundos": 12.1,
+     "seg_por_texto": 0.51,
+     "prompt_eval_count": 20978,
+     "eval_count": 144
+    }
+   ],
+   "errores": [
+    {
+     "id": 67,
+     "verdadera": "empresa_visita_tecnica",
+     "predicha": "hablar_con_persona"
+    },
+    {
+     "id": 82,
+     "verdadera": "falla_autopago",
+     "predicha": "falla_equipo"
+    },
+    {
+     "id": 32,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "sugerir_producto"
+    },
+    {
+     "id": 80,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "saludo"
+    },
+    {
+     "id": 59,
+     "verdadera": "gracias_despedida",
+     "predicha": "saludo"
+    },
+    {
+     "id": 31,
+     "verdadera": "falla_autopago",
+     "predicha": "saludo"
+    },
+    {
+     "id": 44,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "sugerir_producto"
+    },
+    {
+     "id": 68,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "queja_general"
+    },
+    {
+     "id": 89,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "horario_punto"
+    },
+    {
+     "id": 51,
+     "verdadera": "saludo",
+     "predicha": "solicitar_factura"
+    },
+    {
+     "id": 54,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "queja_general"
+    },
+    {
+     "id": 57,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "sugerir_producto"
+    },
+    {
+     "id": 36,
+     "verdadera": "falla_autopago",
+     "predicha": "falla_equipo"
+    },
+    {
+     "id": 5,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "horario_punto"
+    },
+    {
+     "id": 66,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "sugerir_producto"
+    },
+    {
+     "id": 77,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "sugerir_producto"
+    },
+    {
+     "id": 50,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "queja_general"
+    },
+    {
+     "id": 47,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "saludo"
+    },
+    {
+     "id": 84,
+     "verdadera": "gracias_despedida",
+     "predicha": "producto_mal_estado"
+    },
+    {
+     "id": 75,
+     "verdadera": "sugerir_producto",
+     "predicha": "consulta_precio"
+    }
+   ]
+  },
+  "48": {
+   "aciertos": 99,
+   "por_pliegue": [
+    17,
+    18,
+    21,
+    21,
+    22
+   ],
+   "entrenamiento": [
+    {
+     "iters": 192,
+     "segundos": 193.1
+    },
+    {
+     "iters": 192,
+     "segundos": 192.7
+    },
+    {
+     "iters": 192,
+     "segundos": 187.8
+    },
+    {
+     "iters": 192,
+     "segundos": 190.0
+    },
+    {
+     "iters": 192,
+     "segundos": 192.5
+    }
+   ],
+   "evaluacion": [
+    {
+     "segundos": 12.0,
+     "seg_por_texto": 0.5,
+     "prompt_eval_count": 21409,
+     "eval_count": 129
+    },
+    {
+     "segundos": 12.6,
+     "seg_por_texto": 0.52,
+     "prompt_eval_count": 20781,
+     "eval_count": 147
+    },
+    {
+     "segundos": 12.1,
+     "seg_por_texto": 0.5,
+     "prompt_eval_count": 21340,
+     "eval_count": 152
+    },
+    {
+     "segundos": 13.0,
+     "seg_por_texto": 0.54,
+     "prompt_eval_count": 20689,
+     "eval_count": 154
+    },
+    {
+     "segundos": 12.2,
+     "seg_por_texto": 0.51,
+     "prompt_eval_count": 20978,
+     "eval_count": 161
+    }
+   ],
+   "errores": [
+    {
+     "id": 67,
+     "verdadera": "empresa_visita_tecnica",
+     "predicha": "saludo"
+    },
+    {
+     "id": 32,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "saludo"
+    },
+    {
+     "id": 80,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "saludo"
+    },
+    {
+     "id": 104,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "saludo"
+    },
+    {
+     "id": 59,
+     "verdadera": "gracias_despedida",
+     "predicha": "saludo"
+    },
+    {
+     "id": 70,
+     "verdadera": "proveedor_ofrecer_productos",
+     "predicha": "saludo"
+    },
+    {
+     "id": 2,
+     "verdadera": "solicitar_factura",
+     "predicha": "saludo"
+    },
+    {
+     "id": 18,
+     "verdadera": "como_funciona_compra",
+     "predicha": "consulta_precio"
+    },
+    {
+     "id": 8,
+     "verdadera": "empresa_visita_tecnica",
+     "predicha": "fuera_de_alcance"
+    },
+    {
+     "id": 31,
+     "verdadera": "falla_autopago",
+     "predicha": "saludo"
+    },
+    {
+     "id": 68,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "queja_general"
+    },
+    {
+     "id": 89,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "horario_punto"
+    },
+    {
+     "id": 51,
+     "verdadera": "saludo",
+     "predicha": "fuera_de_alcance"
+    },
+    {
+     "id": 54,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "saludo"
+    },
+    {
+     "id": 57,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "sugerir_producto"
+    },
+    {
+     "id": 12,
+     "verdadera": "saludo",
+     "predicha": "fuera_de_alcance"
+    },
+    {
+     "id": 5,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "horario_punto"
+    },
+    {
+     "id": 66,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "sugerir_producto"
+    },
+    {
+     "id": 110,
+     "verdadera": "hablar_con_persona",
+     "predicha": "empresa_visita_tecnica"
+    },
+    {
+     "id": 84,
+     "verdadera": "gracias_despedida",
+     "predicha": "producto_mal_estado"
+    },
+    {
+     "id": 98,
+     "verdadera": "saludo",
+     "predicha": "fuera_de_alcance"
+    }
+   ]
+  },
+  "96": {
+   "aciertos": 104,
+   "por_pliegue": [
+    20,
+    20,
+    23,
+    23,
+    18
+   ],
+   "entrenamiento": [
+    {
+     "iters": 384,
+     "segundos": 373.1
+    },
+    {
+     "iters": 384,
+     "segundos": 373.7
+    },
+    {
+     "iters": 384,
+     "segundos": 372.0
+    },
+    {
+     "iters": 384,
+     "segundos": 379.3
+    },
+    {
+     "iters": 384,
+     "segundos": 379.5
+    }
+   ],
+   "evaluacion": [
+    {
+     "segundos": 12.3,
+     "seg_por_texto": 0.51,
+     "prompt_eval_count": 21409,
+     "eval_count": 153
+    },
+    {
+     "segundos": 11.5,
+     "seg_por_texto": 0.48,
+     "prompt_eval_count": 20781,
+     "eval_count": 157
+    },
+    {
+     "segundos": 12.8,
+     "seg_por_texto": 0.53,
+     "prompt_eval_count": 21340,
+     "eval_count": 156
+    },
+    {
+     "segundos": 13.3,
+     "seg_por_texto": 0.55,
+     "prompt_eval_count": 20689,
+     "eval_count": 158
+    },
+    {
+     "segundos": 12.2,
+     "seg_por_texto": 0.51,
+     "prompt_eval_count": 20978,
+     "eval_count": 161
+    }
+   ],
+   "errores": [
+    {
+     "id": 67,
+     "verdadera": "empresa_visita_tecnica",
+     "predicha": "hablar_con_persona"
+    },
+    {
+     "id": 32,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "sugerir_producto"
+    },
+    {
+     "id": 80,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "sugerir_producto"
+    },
+    {
+     "id": 2,
+     "verdadera": "solicitar_factura",
+     "predicha": "saludo"
+    },
+    {
+     "id": 31,
+     "verdadera": "falla_autopago",
+     "predicha": "fuera_de_alcance"
+    },
+    {
+     "id": 44,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "sugerir_producto"
+    },
+    {
+     "id": 89,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "horario_punto"
+    },
+    {
+     "id": 51,
+     "verdadera": "saludo",
+     "predicha": "solicitar_factura"
+    },
+    {
+     "id": 24,
+     "verdadera": "sugerir_producto",
+     "predicha": "fuera_de_alcance"
+    },
+    {
+     "id": 90,
+     "verdadera": "sugerir_producto",
+     "predicha": "fuera_de_alcance"
+    },
+    {
+     "id": 28,
+     "verdadera": "consulta_precio",
+     "predicha": "fuera_de_alcance"
+    },
+    {
+     "id": 47,
+     "verdadera": "fuera_de_alcance",
+     "predicha": "saludo"
+    },
+    {
+     "id": 84,
+     "verdadera": "gracias_despedida",
+     "predicha": "producto_mal_estado"
+    },
+    {
+     "id": 53,
+     "verdadera": "hablar_con_persona",
+     "predicha": "falla_autopago"
+    },
+    {
+     "id": 115,
+     "verdadera": "horario_punto",
+     "predicha": "fuera_de_alcance"
+    },
+    {
+     "id": 98,
+     "verdadera": "saludo",
+     "predicha": "fuera_de_alcance"
+    }
+   ]
+  }
+ },
+ "veredicto": {
+  "umbral": 114,
+  "aciertos_lora": 104,
+  "aciertos_base": 104,
+  "ningun_pliegue_peor": false,
+  "memoria_pico_gb": 6.0,
+  "gana": false
+ }
+}
