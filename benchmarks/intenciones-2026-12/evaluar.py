@@ -159,6 +159,52 @@ class Nemotron:
         self.mx.clear_cache()
 
 
+class Ollama:
+    """El mismo modelo servido por Ollama (la ruta del MCP): JSON con «enum» y logprobs.
+    Confianza = probabilidad conjunta de los tokens de la etiqueta; margen = diferencia entre las dos
+    alternativas más probables del primer token de la etiqueta."""
+
+    def __init__(self, etiquetas, modelo="nemotron-3.5-bolt:e4b"):
+        self.modelo, self.etiquetas = modelo, list(etiquetas)
+        self.esquema = {"type": "object", "properties": {"etiqueta": {"type": "string", "enum": self.etiquetas}},
+                        "required": ["etiqueta"]}
+
+    def predecir(self, msgs):
+        import urllib.request
+        cuerpo = {"model": self.modelo, "messages": msgs, "stream": False, "think": False,
+                  "format": self.esquema, "logprobs": True, "top_logprobs": 5, "keep_alive": "5m",
+                  "options": {"temperature": 0, "num_ctx": 12288}}
+        req = urllib.request.Request("http://127.0.0.1:11434/api/chat", json.dumps(cuerpo).encode(),
+                                     {"Content-Type": "application/json"})
+        r = json.load(urllib.request.urlopen(req, timeout=300))
+        texto = r["message"]["content"]
+        try:
+            p = json.loads(texto)["etiqueta"]
+        except Exception:
+            p = next((e for e in self.etiquetas if e in texto), self.etiquetas[0])
+        lp = r.get("logprobs") or []
+        ini = texto.find(p, texto.find("etiqueta") + 8)
+        fin, pos, sel = ini + len(p), 0, []
+        for t in lp:
+            a, pos = pos, pos + len(t["token"])
+            if pos > ini and a < fin:
+                sel.append(t)
+        conf = float(np.exp(sum(t["logprob"] for t in sel))) if sel else 1.0
+        tops = sorted((np.exp(x["logprob"]) for x in (sel[0].get("top_logprobs") or [])), reverse=True) if sel else []
+        margen = float(tops[0] - tops[1]) if len(tops) > 1 else 1.0
+        return p, conf, margen, r.get("prompt_eval_count", 0), r.get("eval_count", 0)
+
+    def liberar(self):
+        import urllib.request
+        ps = json.load(urllib.request.urlopen("http://127.0.0.1:11434/api/ps", timeout=10))
+        self.memoria_gb = max([m.get("size", 0) / 1e9 for m in ps.get("models", [])
+                               if m.get("name", "").startswith(self.modelo)] or [0])
+        req = urllib.request.Request("http://127.0.0.1:11434/api/generate",
+                                     json.dumps({"model": self.modelo, "keep_alive": 0}).encode(),
+                                     {"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=60).read()
+
+
 def evaluar(clf, casos, defs, banco=None, k=0, por_etiqueta=0, vq=None, excluir_mismo=False):
     sist = sistema(defs)
     out = {}
@@ -199,6 +245,7 @@ def main():
     ap.add_argument("--por-etiqueta", type=int, default=0)
     ap.add_argument("--adaptador", default=None)
     ap.add_argument("--limite", type=int, default=0)
+    ap.add_argument("--motor", default="mlx", choices=["mlx", "ollama"])
     args = ap.parse_args()
 
     defs = cargar_defs(args.defs)
@@ -210,14 +257,15 @@ def main():
         banco = Banco("train")
         vq = vectores(args.conjunto)[:len(casos)]
     import mlx.core as mx
-    clf = Nemotron(defs, args.adaptador)
+    clf = Ollama(defs) if args.motor == "ollama" else Nemotron(defs, args.adaptador)
     pico0 = mx.get_peak_memory() if hasattr(mx, "get_peak_memory") else 0
     preds, seg = evaluar(clf, casos, defs, banco, args.k, args.por_etiqueta, vq)
     pico = (mx.get_peak_memory() if hasattr(mx, "get_peak_memory") else 0) / 1e9
     clf.liberar()
+    pico = getattr(clf, "memoria_gb", pico)
     r = resumen(preds, list(defs))
     r.update({"variante": vars(args), "segundos": round(seg, 1), "memoria_pico_gb": round(pico, 2)})
-    registrar({"etapa": f"evaluar-{args.conjunto}-{args.nombre}", "modelo": "nemotron-e4b-4bit-mlx",
+    registrar({"etapa": f"evaluar-{args.conjunto}-{args.nombre}", "modelo": "nemotron-3.5-bolt:e4b-ollama" if args.motor == "ollama" else "nemotron-e4b-4bit-mlx",
                "prompt_eval_count": sum(v["prompt_tokens"] for v in preds.values()),
                "eval_count": sum(v["gen_tokens"] for v in preds.values()), "seg": round(seg, 1)})
     carpeta = RESULTADOS / args.conjunto
