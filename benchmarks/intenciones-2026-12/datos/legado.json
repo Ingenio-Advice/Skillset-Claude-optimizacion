@@ -1,0 +1,722 @@
+[
+ {
+  "id": "l0",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati mii doble cobro pan bono q no lleve 🤨 🤔 devuelvo pls 🙏",
+  "verdadera": "cobro_doble_o_errado"
+ },
+ {
+  "id": "l1",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati q pagas maní 💳🤔 o 💸🤔 🤩",
+  "verdadera": "medios_pago"
+ },
+ {
+  "id": "l2",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "Hola Nati, por favor, ¿me podrías enviar la factura electrónica o un comprobante de mi compra de kumis? Muchas gracias.",
+  "verdadera": "solicitar_factura"
+ },
+ {
+  "id": "l3",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati 🤨 pto no pagó pan bono 🥖 error pta q pasa 😩",
+  "verdadera": "pago_rechazado"
+ },
+ {
+  "id": "l4",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati q hora abre/cierra? fds/festivos? 🥜🤔😰",
+  "verdadera": "horario_punto"
+ },
+ {
+  "id": "l5",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "Nati, ¿qué hora es ya? Estoy de afán terrible, no sé qué hacer.",
+  "verdadera": "fuera_de_alcance"
+ },
+ {
+  "id": "l6",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "ati nati cre yo creo q se me olido escanear capuchino q no se q se q hace q pago q es",
+  "verdadera": "olvide_pagar"
+ },
+ {
+  "id": "l7",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "Hola Nati, ¿tienen buñuelos? Los vi por aquí pero no los encuentro. ¿Cuándo llegan? Gracias.",
+  "verdadera": "producto_agotado"
+ },
+ {
+  "id": "l8",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati hola soy de la gerencia de una empresa en armenia queremos saber de nativo para ver si sirve y agendar una visita técnica para la torta",
+  "verdadera": "empresa_visita_tecnica"
+ },
+ {
+  "id": "l9",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati este minimercado esta un desorden de locos no es de pago ni de equipo solo esta sucio y mal surtido mala experiencia que me digas porque no sirve ni la malta pony",
+  "verdadera": "queja_general"
+ },
+ {
+  "id": "l10",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "Hola Nati 👋 soy Sra. de Servicios Gen. 58 tolimense 🇨🇴 q es de Gerencia/TH en Vlgo 🙋‍♀️ Quería saber más de chocolatina Jet 🍫 pa' nuestra sede ¿podemos agendar visita tcnica 🗓️? Q me digas 😊🙏",
+  "verdadera": "empresa_visita_tecnica"
+ },
+ {
+  "id": "l11",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati q vale empanada",
+  "verdadera": "consulta_precio"
+ },
+ {
+  "id": "l12",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "hola nati",
+  "verdadera": "saludo"
+ },
+ {
+  "id": "l13",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "Hola Nati, mi pago por el yogur no pasó, la pantalla dio error, ¿puedes chequear si se cobró?",
+  "verdadera": "pago_rechazado"
+ },
+ {
+  "id": "l14",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "miren nati yo estoy aqui en la clínica de la empresa que tiene el minimercado nativo y estoy buscando coka cola porque me dio sed mucho de la tarde y yo soy señora de servicios generales y tengo 58 años y me da un poco de cosa porque no entiendo bien esto de los minimercados modernos y yo quiero saber si la coka cola se compra escojo y luego escaneo en la pantalla y pago sin que haya un cajero y eso sirve o no porque me confundí y quiero saber ya antes de que se me pase la sed por completo",
+  "verdadera": "como_funciona_compra"
+ },
+ {
+  "id": "l15",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "Hola Nati 👋 Queremos info comercial de NATIVO para sede en Cali 🏢 ¿Cuándo podemos agendar visita técnica? 🤔 Gracias xpr 😊",
+  "verdadera": "empresa_visita_tecnica"
+ },
+ {
+  "id": "l16",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "gracias nati ya quedó lo del tinto",
+  "verdadera": "gracias_despedida"
+ },
+ {
+  "id": "l17",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati 😴 50 años tolimense pidi' info 🧐 el jugo hit 🍹 que hay en el minimercado 🤔 el precio en la repisa y lo que cobró la pantalla no cuadran 🤨 🤔 tqm 🙏 q me digas q es lo cierto 😩 😫",
+  "verdadera": "precio_no_coincide"
+ },
+ {
+  "id": "l18",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati buenos dias que se compra en el minimercado se escoge y escanea en pantalla no hay cajero q q doritos sirven",
+  "verdadera": "como_funciona_compra"
+ },
+ {
+  "id": "l19",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati te voy a cagar porque me cobraron dos veces las papas de limón y no es justo quiero mi plata ya o te jodo",
+  "verdadera": "cobro_doble_o_errado"
+ },
+ {
+  "id": "l20",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati papas de limon se acabaron que llega",
+  "verdadera": "producto_agotado"
+ },
+ {
+  "id": "l21",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "ati nati que formas de pago tienen gatorade tarjeta o efectivo",
+  "verdadera": "medios_pago"
+ },
+ {
+  "id": "l22",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati disculpame creo que me llevo un bon bon bum y no lo pague como lo pago",
+  "verdadera": "olvide_pagar"
+ },
+ {
+  "id": "l23",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "Nati ¿aceptan débito crédito pse nequi daviplata qr o solo efectivo por el jugo hit?",
+  "verdadera": "medios_pago"
+ },
+ {
+  "id": "l24",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "necesito avena para la planta",
+  "verdadera": "sugerir_producto"
+ },
+ {
+  "id": "l25",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "Nati, ¿me ayudas con un favor? Hay fallas en el minimercado NATIVO, no en el autopago; la nevera no enfría, la cafetera, el microondas y la luz están mal. ¿Podrías verificar, por favor? Pongo una nota: las galletas sí sirven. Gracias.",
+  "verdadera": "falla_equipo"
+ },
+ {
+  "id": "l26",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati pony malta se acabo que mas llega",
+  "verdadera": "producto_agotado"
+ },
+ {
+  "id": "l27",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati 🙋‍♂️ nATIVO abri/cierre p. galletas fin de sem/fest? 🙏",
+  "verdadera": "horario_punto"
+ },
+ {
+  "id": "l28",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati, cuánto cuesta el capuchino? 🤔☕️✌️😊",
+  "verdadera": "consulta_precio"
+ },
+ {
+  "id": "l29",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati oye q coxe el te helado vencido y dañado no q sirve q me ayudes",
+  "verdadera": "producto_mal_estado"
+ },
+ {
+  "id": "l30",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "Nati 😠 mi torta pa' comer y llegó vencida 🤢 q pena 😫 q me digas q hago pls 🙏 q es de NATIVO 💸 xd",
+  "verdadera": "producto_mal_estado"
+ },
+ {
+  "id": "l31",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "Nati ayuda",
+  "verdadera": "falla_autopago"
+ },
+ {
+  "id": "l32",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "hola nati te acuerdas de algo rico para desayunar hoy empanadas no sabes si tienen",
+  "verdadera": "fuera_de_alcance"
+ },
+ {
+  "id": "l33",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati 😡 q desorden sucio no sirve nada 🍫 jet ni pa' coger 😩 ayuda xfa 🙏",
+  "verdadera": "queja_general"
+ },
+ {
+  "id": "l34",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati hola yo cato de la clinica en manizales creo que hay unas galletas puestas vencidas o mal estado necesito saber q hago x favor",
+  "verdadera": "producto_mal_estado"
+ },
+ {
+  "id": "l35",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati tienes las empanadas y que dia llegan",
+  "verdadera": "producto_agotado"
+ },
+ {
+  "id": "l36",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati 😡 el lector de cajeros no funciona ni para doritos maldita seas 🤬🆘",
+  "verdadera": "falla_autopago"
+ },
+ {
+  "id": "l37",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "salud nati 👋 q tal 🇨🇴",
+  "verdadera": "saludo"
+ },
+ {
+  "id": "l38",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati 👋 bon bon bum 🍬 vencido/dañado. 3er piso 🏢. 🧐",
+  "verdadera": "producto_mal_estado"
+ },
+ {
+  "id": "l39",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati mire q falla la nevera cafetera microondas luz no enfrian nada del minimercado pony maltas no sirven estoy en la porteria y estoy molesto arreglen ya",
+  "verdadera": "falla_equipo"
+ },
+ {
+  "id": "l40",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "Hola Nati, ¿con qué se puede pagar el pan de bono, aceptan efectivo o tienen otras opciones como PSE o Nequi? Gracias, hablamos luego.",
+  "verdadera": "medios_pago"
+ },
+ {
+  "id": "l41",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "hola mati",
+  "verdadera": "saludo"
+ },
+ {
+  "id": "l42",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati 😡 el datáfono/lector/pantalla de autopago no funca 🤬 es coca cola y estoy en el 3er piso de bq 😤 🙏",
+  "verdadera": "falla_autopago"
+ },
+ {
+  "id": "l43",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati minajo todo un desorden y sucio en el minimercado nativo no es de pago ni de equipo pero mala experiencia y el jugo hit no está bien",
+  "verdadera": "queja_general"
+ },
+ {
+  "id": "l44",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "que opinas de los quipitos hay mucho en la planta",
+  "verdadera": "fuera_de_alcance"
+ },
+ {
+  "id": "l45",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati buenos dias señora servicios generales del piso tres me gustaría saber algo sobre una ensalada que vi en el minimercado nativo no se si esta vencida o en mal estado q me decís",
+  "verdadera": "producto_mal_estado"
+ },
+ {
+  "id": "l46",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "qué carajo es esa almojábana tan jodida me la quiero ahora mismo",
+  "verdadera": "fuera_de_alcance"
+ },
+ {
+  "id": "l47",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "oye nati qué más tolimense medio dormido ¿qué haces hoy jajá",
+  "verdadera": "fuera_de_alcance"
+ },
+ {
+  "id": "l48",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati q vale la fruta picada",
+  "verdadera": "consulta_precio"
+ },
+ {
+  "id": "l49",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati q hora abre el minimercado hoy y fines de semana tengo almojábana q si tienen",
+  "verdadera": "horario_punto"
+ },
+ {
+  "id": "l50",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "Nati esho 👀 prmas chiste 🤣 k xq sbebn de tolimá 😅",
+  "verdadera": "fuera_de_alcance"
+ },
+ {
+  "id": "l51",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "hola nati ¿todo bien? oye por cierto ¿me puedes mandar la factura electrónica del café con leche que compré?",
+  "verdadera": "saludo"
+ },
+ {
+  "id": "l52",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "¡Maldita sea, Nati! ¡Esta nevera no enfría, la cafetera no sirve, el microondas está muerto y hasta la luz falla! ¡Esto es una vergüenza en NATIVO! Si solo tienen almojábana, es un timo. ¡Arréglenme esta mierda ya!",
+  "verdadera": "falla_equipo"
+ },
+ {
+  "id": "l53",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "Nati, no me entiendes porque necesito hablar con una persona, un asesor, no con un bot. Estoy molesto porque no encuentro el café con leche y necesito ayuda YA.",
+  "verdadera": "hablar_con_persona"
+ },
+ {
+  "id": "l54",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati q q arepa tenes 😤😡 q no es berranquillero pa' joder 😒",
+  "verdadera": "fuera_de_alcance"
+ },
+ {
+  "id": "l55",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati hola mijo estoy en la porteria y el minimercado nativo esta bien feo desordenado y sucio no es de pago pero mija no se por que esta tan mal y el jugo hit que queria no tiene mucho ayas pues queja",
+  "verdadera": "queja_general"
+ },
+ {
+  "id": "l56",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "Nati hola yo gerente de 50 años de la oficina del 3 piso no sirve la pantalla de autopago o el lector de códigos no funciona está apagado o congelado tengo papas de limón ¿me ayudas",
+  "verdadera": "falla_autopago"
+ },
+ {
+  "id": "l57",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "hola nati c u cómo 🤪 me da mucha hambre 🍫 ¿tienen chocolatina jet? xoxo 🥰",
+  "verdadera": "fuera_de_alcance"
+ },
+ {
+  "id": "l58",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "nati el buñuelo no cuesta lo que dice en la repisa",
+  "verdadera": "precio_no_coincide"
+ },
+ {
+  "id": "l59",
+  "origen": "nemotron-3.5-bolt_e4b",
+  "texto": "hola nati 👋 tql 😭 xq el ctc q me dieron x capuchino 🤔 era pq q mi jefa pide x el dcto x el cdc en bogta 😤 y q el pblma era q no se q si el producto era x ccd o x cdn 😅 pero ya q me dijeron q si sirve 😌 xd thx mucho 🙏 bjs 💖",
+  "verdadera": "gracias_despedida"
+ },
+ {
+  "id": "l60",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati 😊, buen día! Somos una empresa en Cali que está interesada en tener un NATIVO en nuestra sede, ¿podrías darnos información comercial o agendar una visita técnica? Si sirve, el producto que queremos es empanada. Gracias! 🙏",
+  "verdadera": "empresa_visita_tecnica"
+ },
+ {
+  "id": "l61",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati, ¿me pueden generar la factura electrónica del Quipitos que compre? 😊",
+  "verdadera": "solicitar_factura"
+ },
+ {
+  "id": "l62",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati, ¿con qué se puede pagar el buñuelo en NATIVO? ¿Aceptan tarjeta débito o crédito, PSE, Nequi, Daviplata, QR o también efectivo?",
+  "verdadera": "medios_pago"
+ },
+ {
+  "id": "l63",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati, tengo una duda con un equipo del punto distinto al autopago, es una nevera que no enfría, también están la cafetera, el microondas y la luz, ¿qué producto se utiliza para estos casos? Si sirve, el producto es Speed Max.",
+  "verdadera": "falla_equipo"
+ },
+ {
+  "id": "l64",
+  "origen": "qwen3_14b",
+  "texto": "Hl, Nati, acá va, me olvidé de escanear un pan de bono, lo llevé sin pagar, me podrías ayudar a pagarlo? 😊",
+  "verdadera": "olvide_pagar"
+ },
+ {
+  "id": "l65",
+  "origen": "qwen3_14b",
+  "texto": "nati, el café con leche se acabo? cuandu llega?",
+  "verdadera": "producto_agotado"
+ },
+ {
+  "id": "l66",
+  "origen": "qwen3_14b",
+  "texto": "Galletas de avena",
+  "verdadera": "fuera_de_alcance"
+ },
+ {
+  "id": "l67",
+  "origen": "qwen3_14b",
+  "texto": "Hola, ¿tienen disponible a un NATIVO?",
+  "verdadera": "empresa_visita_tecnica"
+ },
+ {
+  "id": "l68",
+  "origen": "qwen3_14b",
+  "texto": "¡Oye maldita perra, ¿por qué no me sirven la almojábana? ¡Estoy hasta la madre de tanto esperar y ya ni siquiera me quieren atender! ¡Esto es un desastre, una mierda total! ¡Voy a llamar a la secretaría de industria, ya verás!",
+  "verdadera": "fuera_de_alcance"
+ },
+ {
+  "id": "l69",
+  "origen": "qwen3_14b",
+  "texto": "Nati, la barra de cereal se puede pagar con tarjeta débito o crédito, PSE, Nequi, Daviplata, QR o efectivo? 😕",
+  "verdadera": "medios_pago"
+ },
+ {
+  "id": "l70",
+  "origen": "qwen3_14b",
+  "texto": "Buenas tardes Nati, espero que te encuentres muy bien. Soy María Elena, representante de una empresa que se dedica a la distribución de alimentos en Bucaramanga. Quería comentarte que tenemos un proveedor interesado en vender sus productos en los puntos NATIVO, específicamente una barra de cereal. Estaríamos muy interesados en conocer los requisitos y el proceso para poder incluirlos en nuestras operaciones. Agradezco de antemano tu apoyo.",
+  "verdadera": "proveedor_ofrecer_productos"
+ },
+ {
+  "id": "l71",
+  "origen": "qwen3_14b",
+  "texto": "hola nati, me preguntaba si la torta ya llego o si todavia no esta disponible, porque la busque en el punto y no la encontre",
+  "verdadera": "producto_agotado"
+ },
+ {
+  "id": "l72",
+  "origen": "qwen3_14b",
+  "texto": "Nati, el punto de NATIVO que está en la clínica está un desastre, no está nada ordenado, está muy sucio, no tienen surtido, y la experiencia es muy mala. Además, el Pony Malta que tienen está medio vencido.",
+  "verdadera": "queja_general"
+ },
+ {
+  "id": "l73",
+  "origen": "qwen3_14b",
+  "texto": "Punto sucio, desordenado, mal surtido.",
+  "verdadera": "queja_general"
+ },
+ {
+  "id": "l74",
+  "origen": "qwen3_14b",
+  "texto": "Holas Nati 😊, quería decirte que hoy me pasó algo muy interesante, así que me puse a pensar en cuántas cosas tenemos que agradecer, y me vino a la mente el capuchino que nos dieron el otro día, porque me encantó el sabor, era como si llevara un toque de cacao extra, y se notaba que era de buena calidad, no como esos que a veces se encuentran por ahí y no tienen mucho sabor, pero este, en serio, fue un deleite para los sentidos, y me hizo recordar que a veces los pequeños detalles son los que marcan la diferencia, y en este caso, el capuchino fue una de esas cosas, así que quería agradecerte por todo, por estar siempre ahí, por ayudarnos cuando lo necesitamos, y por hacer que cada día en el centro de distribución sea un poco más llevadero, incluso divertido a veces, y espero que este mensaje te llegue con un mensaje de gratitud, porque realmente lo necesitas, porque tú haces un trabajo increíble, y sin ti, no sé cómo nos las arreglaríamos, así que muchas gracias, de verdad, por todo lo que haces, y por estar siempre disponible para nosotros, incluso cuando no lo esperamos, así que espero que te vaya muy bien, que tengas un día lleno de cosas buenas, y que el capuchino siga siendo parte de nuestras vidas, porque nos hace feliz cada vez que lo tomamos, y hoy, en especial, quiero decirte que ya quedó resuelto, porque el capuchino nos dejó una sensación de satisfacción que no se puede explicar, y que nos recordó que, a veces, lo que más necesitamos es un pequeño momento de felicidad, y ese, se lo debemos a ti, porque sin tu atención, no habría sido posible, así que, gracias, muchas gracias, por ser tan increíble, por estar ahí, y por hacer que cada día sea un poco mejor, incluso cuando las cosas no salen como esperábamos, porque con tu ayuda, siempre podemos superarlo, y hoy, por ejemplo, gracias a ti, ya todo quedó resuelto, porque el capuchino nos dio la felicidad que necesitábamos, y eso, es algo que nunca vamos a olvidar. 😊",
+  "verdadera": "gracias_despedida"
+ },
+ {
+  "id": "l75",
+  "origen": "qwen3_14b",
+  "texto": "hola nati, ¿tienen papas de limón en el super?",
+  "verdadera": "sugerir_producto"
+ },
+ {
+  "id": "l76",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati, quiero preguntar cómo se compra en el minimercado de autoservicio. ¿Se escoge el producto, se escanea en la pantalla y se paga sin cajero? ¿Sirve para comprar papas de limón?",
+  "verdadera": "como_funciona_compra"
+ },
+ {
+  "id": "l77",
+  "origen": "qwen3_14b",
+  "texto": "hola nati, me podrias decir donde venden alpinito en bogota?",
+  "verdadera": "fuera_de_alcance"
+ },
+ {
+  "id": "l78",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati, ¿cómo funciona la compra en el minimercado de autoservicio? ¿Se escoge el producto, se escanea en la pantalla y se paga directamente, sin cajero? (Si sirve, el producto es Gatorade).",
+  "verdadera": "como_funciona_compra"
+ },
+ {
+  "id": "l79",
+  "origen": "qwen3_14b",
+  "texto": "Buenas, Nati, ¿me puedes ayudar? Tengo un problema con mi auto, se me calentó el motor y ahora no sé qué hacer. ¿Tienes alguna idea de cómo podría solucionarlo?",
+  "verdadera": "fuera_de_alcance"
+ },
+ {
+  "id": "l80",
+  "origen": "qwen3_14b",
+  "texto": "Buenas tardes Nati, te mando un saludo desde la planta, ¿cómo estás? Hoy me trajeron un sánduche de pollo y queso, que delicioso, me hace falta uno así de casa. Por cierto, ¿sabes si ya terminaron de hacer los nuevos estantes del minimercado?",
+  "verdadera": "fuera_de_alcance"
+ },
+ {
+  "id": "l81",
+  "origen": "qwen3_14b",
+  "texto": "Nati, el datáfono de la pantalla de autopago no funciona, está apagado o congelado. Si sirve, el producto es Coca-Cola 🥤💔",
+  "verdadera": "falla_autopago"
+ },
+ {
+  "id": "l82",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati, necesito tu ayuda. En la clínica, la pantalla de autopago, el lector de códigos o el datáfono no están funcionando, están apagados o congelados. El producto que se vende es torta. ¿Podrías revisar qué podría estar pasando?",
+  "verdadera": "falla_autopago"
+ },
+ {
+  "id": "l83",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati, quiero hacer una queja general sobre el punto de NATIVO en el que trabajo. No es un problema de pago ni de equipo, pero hay mucha suciedad, está muy desordenado, el surtido no es bueno y la experiencia del cliente no es nada agradable. Por ejemplo, hoy había un producto que no estaba disponible, el Pony Malta, que usualmente está, y eso genera frustración. Necesitamos mejorar esto cuanto antes.",
+  "verdadera": "queja_general"
+ },
+ {
+  "id": "l84",
+  "origen": "qwen3_14b",
+  "texto": "Nati, ¡que te jodan! Ya te dije mil veces que el helado está malo, ¿no entiendes? ¡Voy a reportar este producto al jefe! Esto no se va a quedar así. ¡Te lo digo en serio!",
+  "verdadera": "gracias_despedida"
+ },
+ {
+  "id": "l85",
+  "origen": "qwen3_14b",
+  "texto": "hola nati, necesito reportar una falla en el punto distinto al autopago, la nevera no enfría, la cafetera, el microondas y la luz. si sirve, el producto es pony malta.",
+  "verdadera": "falla_equipo"
+ },
+ {
+  "id": "l86",
+  "origen": "qwen3_14b",
+  "texto": "Nati, el maní se puede pagar con tarjeta débito o crédito, PSE, Nequi, Daviplata, QR o efectivo?",
+  "verdadera": "medios_pago"
+ },
+ {
+  "id": "l87",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati, quiero reportar que el precio de los buñuelos en la pantalla no coincide con el que está en la repisa, me parece muy caro, ¿podrían revisarlo?",
+  "verdadera": "precio_no_coincide"
+ },
+ {
+  "id": "l88",
+  "origen": "qwen3_14b",
+  "texto": "hola nati, quiero reportar algo sobre el punto de nativo en la empresa donde trabajo, no es problema de pago ni de equipo, pero hay mucho desorden, suciedad, el surtido no está bien, y la experiencia es mala. si sirve, el producto es el jugo hit.",
+  "verdadera": "queja_general"
+ },
+ {
+  "id": "l89",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati, ¿me podrías decir qué horario tiene el minimercado NATIVO en Cartagena?",
+  "verdadera": "fuera_de_alcance"
+ },
+ {
+  "id": "l90",
+  "origen": "qwen3_14b",
+  "texto": "HOLA NATI, ¿POR QUÉ EN LA TIENDA NO HAY BARRA DE CEREAL? ¿EN SERIO? ESTO ES UNA VERGÜENZA, ¿EN DÓNDE ESTÁN LOS PRODUCTOS BASICOS? ¡HAY QUE AGREGARLO YA!",
+  "verdadera": "sugerir_producto"
+ },
+ {
+  "id": "l91",
+  "origen": "qwen3_14b",
+  "texto": "Buenas noches, ¿con qué se puede pagar el jugo Hit? ¿Aceptan tarjeta débito o crédito, PSE, Nequi, Daviplata, QR o efectivo?",
+  "verdadera": "medios_pago"
+ },
+ {
+  "id": "l92",
+  "origen": "qwen3_14b",
+  "texto": "hola nati, cuánto cuesta la fruta picada?",
+  "verdadera": "consulta_precio"
+ },
+ {
+  "id": "l93",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati, en la sede norte tenemos un problema con la pantalla de autopago, el lector de códigos o el datáfono, no está funcionando, está apagado o congelado. El producto que está fallando es el maní. Por favor, ayúdanos a solucionarlo. Gracias.",
+  "verdadera": "falla_autopago"
+ },
+ {
+  "id": "l94",
+  "origen": "qwen3_14b",
+  "texto": "Buenas, ¿a qué hora abre o cierra el punto? También quiero saber si abre los fines de semana o en días festivos. Si sirve, necesito kumis.",
+  "verdadera": "horario_punto"
+ },
+ {
+  "id": "l95",
+  "origen": "qwen3_14b",
+  "texto": "hola nati, ¿torta ya no hay en el punto? 😴",
+  "verdadera": "producto_agotado"
+ },
+ {
+  "id": "l96",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati 😊, me di cuenta de que se me olvidó escanear un Alpinito, ¿podría pagarlo ahora?",
+  "verdadera": "olvide_pagar"
+ },
+ {
+  "id": "l97",
+  "origen": "qwen3_14b",
+  "texto": "hola nati cuanto cuesta una empanada",
+  "verdadera": "consulta_precio"
+ },
+ {
+  "id": "l98",
+  "origen": "qwen3_14b",
+  "texto": "Buenas tardes Nati, como andas? Espero que bien, pues por acá ando trabajando en la bodega de NATIVO, que ya se sabe que es un lugar genial, y la verdad es que cada día me sorprende más lo bien que se organizan las cosas acá. Yo soy operario de planta, tengo 45 años, soy santandereano y me gusta mucho mi trabajo, aunque a veces se pone un poco pesado, pero ya se sabe, es parte del día a día. Hoy me dio por pensar en ti, en la asistente virtual, y me pregunté cómo sería trabajar contigo, aunque claro, desde la distancia, porque yo estoy acá en Ibagué, donde está la bodega, y tú estás más allá, pero siempre conectados por la red. Y no sé, me dio ganas de saludarte, a ver si me respondes, aunque no sé si estarás ocupada, porque seguro andas atendiendo a mucha gente, ya que en NATIVO siempre hay mucha demanda, especialmente con productos como la barra de cereal, que se vende mucho, sobre todo en esta época del año. Ya me imagino a la gente corriendo por el minimercado, buscando su cereal favorito, y yo acá, en la bodega, preparando los lotes para que lleguen a tiempo. Pero bueno, esto es otro tema, ahora solo te saludaba, a ver si me respondes, aunque si no te molesta, claro.",
+  "verdadera": "saludo"
+ },
+ {
+  "id": "l99",
+  "origen": "qwen3_14b",
+  "texto": "Holi Nati 😟 Estoy en el punto de pago y no es de pago ni de equipo, está muy desordenado, todo sucio, y no tienen chocolatina Jet 🥲 Mal surtido, mala experiencia 😞",
+  "verdadera": "queja_general"
+ },
+ {
+  "id": "l100",
+  "origen": "qwen3_14b",
+  "texto": "Hoy estaba yo, medio dormido, llegando al trabajo en la planta, ya sabes, con esa sensación de que la vida te da vueltas y no te deja ni respirar. El sol me daba en la cara, como diciéndome \"vamos, ya es hora\", y yo, como siempre, me quedé mirando el cielo como si pudiera encontrar una respuesta ahí. Llego a la planta, hago mi trabajo, ya sabes, revisando los equipos, asegurando que todo ande bien, y ya me voy a tomar un descanso, porque ya se siente la fatiga. Y ahí, en el minimercado NATIVO, me encuentro con una situación que me dejó con el alma en la boca. Estaba buscando un poco de refrescante, algo ligero, porque ya se me había pasado el apetito y no quería llegar a la hora de la comida con hambre. Y ahí, entre tantos productos, me encuentro con el jugo Hit, ese que siempre me ha gustado, el que tiene ese sabor tan característico, el que me recuerda a los buenos momentos de la vida. Pero lo que vi me dejó frío. El precio que está escrito en la repisa es completamente distinto al que me cobraron. En serio, Nati, no sé si es un error, si es una confusión, pero la diferencia es tan grande que me hace pensar que alguien se está aprovechando de la buena fe de la gente. No me digas que es un descuento, porque si es así, ¿por qué no lo pone en la repisa? ¿Por qué no lo comunican bien? Yo, como cliente, no quiero ser el único que se entere, ni mucho menos, que se sienta engañado. Y lo peor de todo, es que me sentí un poco desplazado, como si no importara lo que piense, como si mi opinión no valiera nada. Ya te digo, Nati, no es solo un producto más. Es una experiencia que se va a llevar para siempre, y no por malas razones, sino porque me dejó con la boca abierta.",
+  "verdadera": "precio_no_coincide"
+ },
+ {
+  "id": "l101",
+  "origen": "qwen3_14b",
+  "texto": "¡Nati, me acaban de robar! Me cobraron dos veces por las mismas papas de limón, y encima me quieren cobrar por algo que ni siquiera llevé. ¡Esto es un robo, un fraude! ¡Que me devuelvan el dinero, ya, o me voy a joder a su jefe!",
+  "verdadera": "cobro_doble_o_errado"
+ },
+ {
+  "id": "l102",
+  "origen": "qwen3_14b",
+  "texto": "¡Hola Nati! Espero que te encuentres muy bien, desde el corazón de Santander te saluda una señora de servicios generales, soy de la gerencia de una empresa aquí en Armenia, y en este momento me encargo de la parte de talento humano. Pues, como sabes, en estos tiempos, es fundamental contar con personas que no solo sepan hacer bien su trabajo, sino que también puedan conectar con la cultura y las necesidades de las personas, y en este caso, nos encontramos buscando un NATIVO para nuestra sede. Imagina que somos una empresa de alimentos, una de esas que le da mucho cariño a lo tradicional, pero que también quiere innovar, que quiere estar a la vanguardia, y por eso buscamos a alguien que conozca de verdad a la gente, que sepa escuchar, que tenga empatía y sobre todo, que esté dispuesto a trabajar con nosotros en proyectos que marcan la diferencia. Ya sabes que en Santander nos criamos con mucha cultura, con mucha historia, y queremos que esa esencia se lleve al interior de la empresa. El producto que estamos lanzando, por cierto, es algo que nos apasiona muchísimo: el maní. Sí, el maní, ese grano delicioso que es base de tantos platos, de tantas recetas, de tantos momentos compartidos en familia y con amigos. Y queremos que el NATIVO que vaya a unirse a nosotros no solo entienda eso, sino que lo ame, que lo valore como algo más que un producto, sino como una parte importante de nuestra identidad. Por eso, queremos saber un poco más sobre ti, Nati, sobre cómo podrías ayudarnos a integrar esa conexión con la cultura, con las personas, con el producto. Por si sirve, también queremos agendar una visita técnica, para que puedas conocer nuestro lugar, ver cómo trabajamos, sentir la energía de nuestro equipo, y ver si entre nosotros hay una buena vibra. Porque, al final del día, lo que buscamos es un aliado, alguien que no solo esté presente, sino que realmente se involucre, que se sienta parte de la familia, que conozca bien las necesidades de cada uno, que tenga esa mirada humana que tanto valoramos en las personas que nos rodean. Entonces, si quieres, podemos empezar hablando un poco de lo que necesitamos, o si prefieres, podemos coordinar una fecha para que vengas, que te muestremos el lugar, que te cuentes un poco más sobre el proyecto, sobre el maní, sobre nosotros, y que nos cuentes un poco sobre ti. Ya sabes que en estas empresas, lo más importante no es solo tener talento, sino tener corazón, y queremos que eso se sienta desde el primer momento. ¿Qué opinas?",
+  "verdadera": "empresa_visita_tecnica"
+ },
+ {
+  "id": "l103",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati, quiero saber a qué hora abre o cierra el punto del minimercado NATIVO, y si abre los fines de semana o días festivos. Por cierto, ¿el fruta picada está disponible?",
+  "verdadera": "horario_punto"
+ },
+ {
+  "id": "l104",
+  "origen": "qwen3_14b",
+  "texto": "HOLA NATI 😎 ¿PODRIAS DECIRME DONDE EN BARRANQUILLA HAY UNA TIENDA QUE VENDE AREPA DE MAÍZ? ESTOY MUY HAMBRIENTO Y NO ENCUENTRO NINGUNA 😢",
+  "verdadera": "fuera_de_alcance"
+ },
+ {
+  "id": "l105",
+  "origen": "qwen3_14b",
+  "texto": "hola nati, acabo de darme cuenta que no escaneé el bon bon bum y no lo pagué, me podrias ayudar a pagar ese producto?",
+  "verdadera": "olvide_pagar"
+ },
+ {
+  "id": "l106",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati 😊, necesito contarte algo que me pasó en el minimercado NATIVO de la clínica, ya sabes, ese que está al lado del consultorio donde trabajo. Fue hace poco, estaba haciendo la compra para el fin de semana, como siempre, ya sabes, para mi y para mi hermanito que viene a visitarme. Estaba mirando las cosas, yendo de un lado para otro, como siempre, cuando vi en el pasillo de dulces ese producto que tanto me gusta, el Bon Bon Bum. Lo miré, y me pareció que estaba en oferta, así que me acerqué para ver mejor. Lo tomé, lo abrí para ver si estaba bien, y fue cuando me di cuenta que la tapa estaba abierta, como si alguien lo hubiera abierto antes y luego lo hubieran vuelto a cerrar. Me quedé un poco sorprendida, porque no es lo que uno espera cuando compra un producto, especialmente uno que está en la sección de dulces. Ya sabes, a veces pasan cosas, pero me sorprendió un poco que estuviera así, porque me hubiera gustado que estuviera en condiciones. No sé si fue un error del personal, o si se rompió en el camino, pero de todos modos, me gustaría que lo vieran, por si es algo que pueden solucionar. Ya me imaginé que podría haber otro en mejor estado, pero bueno, al menos me gustó que me dieran la oportunidad de reportarlo. 😊",
+  "verdadera": "producto_mal_estado"
+ },
+ {
+  "id": "l107",
+  "origen": "qwen3_14b",
+  "texto": "Nati 🚨, en el minimercado NATIVO, la pantalla de autopago, el lector de códigos o el datáfono no funciona, está apagado o congelado. Si sirve, el producto es fruta picada. ¿Ayudame? 🥛",
+  "verdadera": "falla_autopago"
+ },
+ {
+  "id": "l108",
+  "origen": "qwen3_14b",
+  "texto": "¿Pero en qué rayos está pensando la empresa? ¿Con qué se puede pagar este Gatorade? ¿Con tarjeta débito o crédito? ¿Con PSE? ¿Nequi? ¿Daviplata? ¿QR? ¿O es que acaso también aceptan efectivo? ¡Vaya manera de estar aquí!",
+  "verdadera": "medios_pago"
+ },
+ {
+  "id": "l109",
+  "origen": "qwen3_14b",
+  "texto": "hola nati, soy el conductor de una empresa que distribuye alimentos en ibague, estoy de afán, necesito que me ayuden a contactar con un proveedor de tinto que quiere vender sus productos en los puntos nativo, si sirve el producto, por favor me respondan lo antes posible, gracias.",
+  "verdadera": "proveedor_ofrecer_productos"
+ },
+ {
+  "id": "l110",
+  "origen": "qwen3_14b",
+  "texto": "Hoola Nati 😊, soy el vigilante del minimercado NATIVO de la clínica en Ibagué, tengo 52 años, soy de Pasto y me encanta mi trabajo porque me da la oportunidad de conocer a mucha gente. Estoy aquí hablando con ustedes porque hace un rato, una señora se acercó a mí y me dijo que quería comprar una ensalada, pero cuando fui a buscarla, me di cuenta de que no estaba disponible. Le pregunté si quería otra opción, pero ella insistió en que quería esa ensalada específica. Entonces me dije: \"Bueno, si no está disponible, quizás el sistema no la tiene registrada o tal vez hay un problema con el inventario\". Por eso, me gustaría hablar con un asesor o con un humano para resolver este problema, porque el bot no me entiende cuando intento explicarle situaciones como esta. No es que no funcione bien, es que hay situaciones que requieren un poco más de atención personalizada. Por eso, si es posible, me gustaría hablar con alguien de NATIVO para poder ayudar a esa señora y resolver esta situación. Gracias por su atención, espero que puedan ayudarme. 😊",
+  "verdadera": "hablar_con_persona"
+ },
+ {
+  "id": "l111",
+  "origen": "qwen3_14b",
+  "texto": "HOLA NATI 🙋‍♂️, QUISIERA SABER CON QUÉ SE PUEDE PAGAR LA BARRA DE CEREAL, ¿TARJETA DÉBITO O CRÉDITO, PSE, NEQUI, DAVIPLATA, QR O EFECTIVO? 😊",
+  "verdadera": "medios_pago"
+ },
+ {
+  "id": "l112",
+  "origen": "qwen3_14b",
+  "texto": "Buenas tardes, Nati. Quería escribirte porque he tenido una experiencia un poco extraña en el minimercado NATIVO, y me gustaría que me ayudes a aclarar una situación. Hace poco fui a la bodega de la empresa donde trabajo, que está en Armenia, y allí hay un minimercado NATIVO de autoservicio, ¿sabes? Es el que está al lado del depósito, el mismo donde los operarios toman un café antes de salir a la carga. Es un lugar muy conveniente, y la verdad es que hasta ahora me ha funcionado bastante bien. Pero hoy, mientras pasaba por allí, algo me llamó la atención, y no sé si será un error, un descuento que no se aplicó o qué. Me refiero a un producto muy específico: un capuchino. Sí, uno de esos que tienen el logo de NATIVO, el que se venden en el apartado de cafés y bebidas listas para tomar. Lo vi en la repisa, junto a otras opciones de café, y me llamó la atención porque su precio está escrito allí, claro, pero cuando llegué a la caja, el sistema me cobró un monto diferente. Y no fue una diferencia insignificante, fue bastante más caro de lo que me mostró la repisa. Por eso quería que me confirmaras si es un error del sistema, si por alguna razón se subió el precio sin notificación, o si acaso no me mostró el precio correcto. Tengo que decirte que no soy muy fan de las sorpresas en los precios, especialmente cuando uno ya está acostumbrado a ver un precio y luego se le sube sin previo aviso. Me gustaría que me ayudaras a resolver esta situación. Gracias de antemano.",
+  "verdadera": "precio_no_coincide"
+ },
+ {
+  "id": "l113",
+  "origen": "qwen3_14b",
+  "texto": "hola nati, quiero saber a que hora abre o cierra el punto, y si abre fines de semana o festivos. si sirve, el producto es café con leche. gracias.",
+  "verdadera": "horario_punto"
+ },
+ {
+  "id": "l114",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati, quiero saber cómo se compra en el minimercado de autoservicio, si es escoger, escanear en la pantalla y pagar sin cajero. ¿Sirve el kumis?",
+  "verdadera": "como_funciona_compra"
+ },
+ {
+  "id": "l115",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati, ¿me podrías decir a qué hora abre o cierra el punto? También me gustaría saber si abre los fines de semana o en días festivos. Si sirve, ¿tienen torta?",
+  "verdadera": "horario_punto"
+ },
+ {
+  "id": "l116",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati, quería reportar que me cobraron dos veces por un yogur, y me parece que fue un error. Por favor, pueden revisarlo y hacerme la devolución. Gracias.",
+  "verdadera": "cobro_doble_o_errado"
+ },
+ {
+  "id": "l117",
+  "origen": "qwen3_14b",
+  "texto": "Nati, hola 🙋‍♀️ necesito info sobre Nativo para una empresa en Barranquilla, quieren un nativo en su sede, si sirve el producto Doritos 🥔, ¿puedes agendar una visita técnica? 😊",
+  "verdadera": "empresa_visita_tecnica"
+ },
+ {
+  "id": "l118",
+  "origen": "qwen3_14b",
+  "texto": "Hola Nati, quería preguntar si en el minimercado NATIVO de autoservicio del piso 3 se puede pagar el café con leche con tarjeta débito o crédito, PSE, Nequi, Daviplata, QR o si también reciben efectivo",
+  "verdadera": "medios_pago"
+ },
+ {
+  "id": "l119",
+  "origen": "qwen3_14b",
+  "texto": "hola nati, acabo de intentar pagar en el minimercado nativo de la fábrica, pero el pago no pasó, me salió error, no se si se cobró o no, el producto era agua, por favor dime que pasa.",
+  "verdadera": "pago_rechazado"
+ }
+]

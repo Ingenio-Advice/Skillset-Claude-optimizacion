@@ -66,6 +66,7 @@ def main():
     ap.add_argument("--defs", default="contrastiva")
     ap.add_argument("--k", type=int, default=0)
     ap.add_argument("--por-etiqueta", type=int, default=0)
+    ap.add_argument("--limite-dev", type=int, default=0, help="solo para pruebas de humo")
     args = ap.parse_args()
 
     defs = cargar_defs(args.defs)
@@ -109,6 +110,8 @@ def main():
     # parada temprana: exactitud en dev de cada checkpoint
     ckpt = base / "ckpt"
     dev = cargar("dev.json")
+    if args.limite_dev:
+        dev = dev[:args.limite_dev]
     banco = Banco("train") if args.k else None
     vq = vectores("dev") if args.k else None
     curva = []

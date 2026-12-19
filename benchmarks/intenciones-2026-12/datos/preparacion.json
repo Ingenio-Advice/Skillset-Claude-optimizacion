@@ -1,0 +1,122 @@
+{
+ "prueba": {
+  "generados": 1056,
+  "descartes": {
+   "ambos_jueces_otra": 67,
+   "sin_juicio": 0
+  },
+  "final": 988,
+  "disputados": 136
+ },
+ "entrenamiento": {
+  "generados": 1620,
+  "tras_juez": 1385,
+  "contaminados_borrados": 2,
+  "final": 1375
+ },
+ "max_coseno_train_vs_prueba": 0.9105011224746704,
+ "dev": {
+  "n": 343,
+  "por_etiqueta": {
+   "cobro_doble_o_errado": 16,
+   "como_funciona_compra": 16,
+   "consulta_precio": 16,
+   "empresa_visita_tecnica": 17,
+   "falla_autopago": 15,
+   "falla_equipo": 16,
+   "fuera_de_alcance": 34,
+   "gracias_despedida": 15,
+   "hablar_con_persona": 12,
+   "horario_punto": 16,
+   "medios_pago": 17,
+   "olvide_pagar": 16,
+   "pago_rechazado": 16,
+   "precio_no_coincide": 16,
+   "producto_agotado": 17,
+   "producto_mal_estado": 16,
+   "proveedor_ofrecer_productos": 16,
+   "queja_general": 15,
+   "saludo": 11,
+   "solicitar_factura": 16,
+   "sugerir_producto": 14
+  }
+ },
+ "test": {
+  "n": 645,
+  "por_etiqueta": {
+   "cobro_doble_o_errado": 31,
+   "como_funciona_compra": 31,
+   "consulta_precio": 31,
+   "empresa_visita_tecnica": 31,
+   "falla_autopago": 28,
+   "falla_equipo": 31,
+   "fuera_de_alcance": 63,
+   "gracias_despedida": 29,
+   "hablar_con_persona": 21,
+   "horario_punto": 29,
+   "medios_pago": 31,
+   "olvide_pagar": 31,
+   "pago_rechazado": 30,
+   "precio_no_coincide": 31,
+   "producto_agotado": 31,
+   "producto_mal_estado": 30,
+   "proveedor_ofrecer_productos": 31,
+   "queja_general": 28,
+   "saludo": 21,
+   "solicitar_factura": 31,
+   "sugerir_producto": 25
+  }
+ },
+ "train": {
+  "n": 1375,
+  "por_etiqueta": {
+   "cobro_doble_o_errado": 66,
+   "como_funciona_compra": 62,
+   "consulta_precio": 68,
+   "empresa_visita_tecnica": 72,
+   "falla_autopago": 59,
+   "falla_equipo": 70,
+   "fuera_de_alcance": 97,
+   "gracias_despedida": 66,
+   "hablar_con_persona": 55,
+   "horario_punto": 71,
+   "medios_pago": 58,
+   "olvide_pagar": 69,
+   "pago_rechazado": 53,
+   "precio_no_coincide": 70,
+   "producto_agotado": 63,
+   "producto_mal_estado": 72,
+   "proveedor_ofrecer_productos": 69,
+   "queja_general": 62,
+   "saludo": 45,
+   "solicitar_factura": 68,
+   "sugerir_producto": 60
+  }
+ },
+ "legado": {
+  "n": 120,
+  "por_etiqueta": {
+   "cobro_doble_o_errado": 4,
+   "como_funciona_compra": 5,
+   "consulta_precio": 5,
+   "empresa_visita_tecnica": 7,
+   "falla_autopago": 8,
+   "falla_equipo": 5,
+   "fuera_de_alcance": 15,
+   "gracias_despedida": 4,
+   "hablar_con_persona": 2,
+   "horario_punto": 7,
+   "medios_pago": 11,
+   "olvide_pagar": 5,
+   "pago_rechazado": 3,
+   "precio_no_coincide": 5,
+   "producto_agotado": 7,
+   "producto_mal_estado": 6,
+   "proveedor_ofrecer_productos": 2,
+   "queja_general": 9,
+   "saludo": 5,
+   "solicitar_factura": 2,
+   "sugerir_producto": 3
+  }
+ }
+}
