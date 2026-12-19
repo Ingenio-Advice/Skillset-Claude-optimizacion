@@ -1,0 +1,23 @@
+{
+ "saludo": "Solo saluda o abre la conversación sin decir todavía qué necesita.",
+ "gracias_despedida": "Agradece, se despide o confirma que ya quedó resuelto.",
+ "como_funciona_compra": "Pregunta cómo se compra en el minimercado de autoservicio: escoger, escanear en la pantalla y pagar, sin cajero.",
+ "medios_pago": "Pregunta con qué se puede pagar (tarjeta débito o crédito, PSE, Nequi, Daviplata, QR) o si recibe efectivo.",
+ "pago_rechazado": "El pago no pasó, fue rechazado, la pantalla dio error al pagar o no sabe si se cobró.",
+ "cobro_doble_o_errado": "Le cobraron dos veces, le cobraron de más o le cobraron algo que no llevó; pide devolución.",
+ "olvide_pagar": "Reconoce que se llevó algo sin pagar o que se le olvidó escanear un producto y quiere pagarlo.",
+ "producto_agotado": "Avisa o pregunta por un producto que se acabó o que no encuentra en el punto, y cuándo llega.",
+ "sugerir_producto": "Pide o sugiere un producto nuevo que hoy no se vende en el punto.",
+ "consulta_precio": "Pregunta cuánto vale un producto.",
+ "precio_no_coincide": "El precio que cobró la pantalla no coincide con el marcado en la repisa, o reclama que está caro o que subió.",
+ "horario_punto": "Pregunta a qué hora abre o cierra el punto, o si abre fines de semana o festivos.",
+ "falla_autopago": "La pantalla de autopago, el lector de códigos o el datáfono no funciona, está apagado o congelado.",
+ "falla_equipo": "Falla un equipo del punto distinto al autopago: nevera que no enfría, cafetera, microondas, luz.",
+ "producto_mal_estado": "Compró o vio un producto vencido, dañado, abierto o en mal estado.",
+ "solicitar_factura": "Pide factura electrónica o comprobante de su compra.",
+ "queja_general": "Queja general sobre el punto que no es de pago ni de equipo: desorden, suciedad, mal surtido, mala experiencia.",
+ "hablar_con_persona": "Pide hablar con una persona, un asesor o un humano, o dice que el bot no le entiende.",
+ "empresa_visita_tecnica": "Una empresa quiere un NATIVO en su sede, pide información comercial o agendar una visita técnica.",
+ "proveedor_ofrecer_productos": "Un proveedor o productor quiere vender sus productos en los puntos NATIVO.",
+ "fuera_de_alcance": "El mensaje no tiene que ver con NATIVO o pide algo que Nati no atiende."
+}

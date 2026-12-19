@@ -1,0 +1,38 @@
+{
+  "nemotron-3.5-bolt:e4b": {
+    "mensajes": 200,
+    "palabras_promedio": 24.3,
+    "duplicados_exactos_%": 1.5,
+    "pares_de_palabras_distintos_%": 64.6,
+    "parecido_con_su_vecino_mas_cercano": 0.41,
+    "parecido_con_frases_de_entreno": 0.41,
+    "mensajes_nuevos_frente_al_entreno_%": 81.0,
+    "nati_acierto_%": 76.5,
+    "nati_cobertura_%": 83.5,
+    "nati_acierto_en_lo_que_contesta_%": 91.6,
+    "fiel_a_la_intencion_segun_juez": {
+      "nemotron-3.5-bolt:e4b": 0.855,
+      "qwen3:14b": 0.75
+    },
+    "segundos_por_mensaje": 0.76,
+    "tokens_salida_por_segundo": 43.8
+  },
+  "qwen3:14b": {
+    "mensajes": 198,
+    "palabras_promedio": 52.6,
+    "duplicados_exactos_%": 0.0,
+    "pares_de_palabras_distintos_%": 53.3,
+    "parecido_con_su_vecino_mas_cercano": 0.472,
+    "parecido_con_frases_de_entreno": 0.363,
+    "mensajes_nuevos_frente_al_entreno_%": 92.4,
+    "nati_acierto_%": 74.2,
+    "nati_cobertura_%": 80.3,
+    "nati_acierto_en_lo_que_contesta_%": 92.5,
+    "fiel_a_la_intencion_segun_juez": {
+      "nemotron-3.5-bolt:e4b": 0.838,
+      "qwen3:14b": 0.783
+    },
+    "segundos_por_mensaje": 6.7,
+    "tokens_salida_por_segundo": 12.3
+  }
+}

@@ -5,7 +5,16 @@ set -euo pipefail
 
 KIT="$(cd "$(dirname "$0")" && pwd)"
 SIN_CODEX=0
-for a in "$@"; do [ "$a" = "--sin-codex" ] && SIN_CODEX=1; done
+OPUSPLAN=""          # ""=no tocar `model` | "si"=poner opusplan | "no"=quitarlo si vale opusplan
+SIN_AGENTE_MEDICION=0
+for a in "$@"; do
+  case "$a" in
+    --sin-codex) SIN_CODEX=1 ;;
+    --opusplan) OPUSPLAN="si" ;;
+    --sin-opusplan) OPUSPLAN="no" ;;
+    --sin-medicion) SIN_AGENTE_MEDICION=1 ;;
+  esac
+done
 DEST="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 mkdir -p "$DEST/agents" "$DEST/skills"
 
@@ -33,23 +42,31 @@ fi
 awk '{l[NR]=$0} END{n=NR; while (n>0 && l[n] ~ /^[[:space:]]*$/) n--; for (i=1;i<=n;i++) print l[i]}' "$MD" > "$MD.tmp" && mv "$MD.tmp" "$MD"
 { [ -s "$MD" ] && echo; cat "$KIT/config/CLAUDE.md"; } >> "$MD"
 
-echo "→ Modelo y agentes por defecto (~/.claude/settings.json)"
+echo "→ Modelo, entorno y hooks (~/.claude/settings.json)"
 S="$DEST/settings.json"
 [ -f "$S" ] || echo '{}' > "$S"
 cp "$S" "$S.bak"
+# Respaldo con fecha: el .bak se pisa en cada instalación, este no.
+RESPALDO="$S.bak-$(date +%Y%m%d-%H%M%S)"
+cp "$S" "$RESPALDO"
 if command -v python3 >/dev/null 2>&1 && python3 -c 'import json' 2>/dev/null; then
-  python3 - "$S" "$KIT/config/hooks.json" "$KIT" <<'PY'
+  python3 - "$S" "$KIT/config/hooks.json" "$KIT" "$KIT/config/settings.json" "$OPUSPLAN" <<'PY'
 import json, sys
-p = sys.argv[1]
+p, hooks_json, kit, env_json, opusplan = sys.argv[1:6]
 with open(p) as fh:
     s = json.load(fh)
-s["model"] = "opusplan"
-s.setdefault("env", {})["CLAUDE_CODE_SUBAGENT_MODEL"] = "sonnet"
-kit_hooks = json.loads(open(sys.argv[2]).read().replace("__KIT__", sys.argv[3]))
+# `model` (opusplan) es un interruptor: solo se toca con --opusplan / --sin-opusplan.
+if opusplan == "si":
+    s["model"] = "opusplan"
+elif opusplan == "no" and s.get("model") == "opusplan":
+    del s["model"]
+# Variables de entorno de la política de mezcla (config/settings.json, sección "env").
+s.setdefault("env", {}).update(json.load(open(env_json))["env"])
+kit_hooks = json.loads(open(hooks_json).read().replace("__KIT__", kit))
 hooks = s.setdefault("hooks", {})
 for ev, entries in kit_hooks.items():
     # Quita versiones anteriores del kit y conserva los hooks propios del usuario
-    keep = [e for e in hooks.get(ev, []) if "skills-optimizacion" not in json.dumps(e) and sys.argv[3] not in json.dumps(e)
+    keep = [e for e in hooks.get(ev, []) if "skills-optimizacion" not in json.dumps(e) and kit not in json.dumps(e)
             and ".claude/ganchos/trabajo-afuera.sh" not in json.dumps(e)]
     hooks[ev] = keep + entries
 with open(p, "w") as fh:
@@ -57,16 +74,69 @@ with open(p, "w") as fh:
     fh.write("\n")
 PY
 elif command -v plutil >/dev/null 2>&1; then
-  plutil -replace model -string opusplan "$S"
+  [ "$OPUSPLAN" = "si" ] && plutil -replace model -string opusplan "$S"
   plutil -extract env raw "$S" >/dev/null 2>&1 || plutil -insert env -dictionary "$S"
-  plutil -replace env.CLAUDE_CODE_SUBAGENT_MODEL -string sonnet "$S"
+  plutil -replace env.CLAUDE_CODE_SUBAGENT_MODEL -string haiku "$S"
+  plutil -replace env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE -string 15 "$S"
   # Sin python3 no se pueden fusionar hooks: se reemplaza la sección completa
   plutil -replace hooks -json "$(sed "s#__KIT__#$KIT#g" "$KIT/config/hooks.json" | tr -d '\n')" "$S"
 else
   echo "   No encontré python3 ni plutil. Agrega a mano en $S:"
   cat "$KIT/config/settings.json"
 fi
+case "$OPUSPLAN" in
+  si) echo "   model: opusplan ACTIVADO (--opusplan)" ;;
+  no) echo "   model: opusplan quitado (--sin-opusplan)" ;;
+  *) echo "   model: sin cambios (opusplan se activa con ./install.sh --opusplan)" ;;
+esac
+echo "   Respaldo con fecha: $RESPALDO"
 echo "   Respaldo del archivo anterior: $S.bak"
+
+if [ "$SIN_AGENTE_MEDICION" = 1 ]; then
+  echo "→ Medición semanal: omitida (--sin-medicion)"
+elif [ "$(uname -s)" = "Darwin" ] && command -v python3 >/dev/null 2>&1; then
+  echo "→ Medición semanal (LaunchAgent, domingos 21:00 → ~/Documents/Reportes-disco/)"
+  LA_DIR="${KIT_LAUNCHAGENTS_DIR:-$HOME/Library/LaunchAgents}"
+  LA_ETQ="co.ingenio.medir-semana"
+  LA="$LA_DIR/$LA_ETQ.plist"
+  mkdir -p "$LA_DIR"
+  cat > "$LA" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>$LA_ETQ</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>$(command -v python3)</string>
+    <string>$KIT/herramientas/medir_semana.py</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Weekday</key><integer>0</integer><key>Hour</key><integer>21</integer><key>Minute</key><integer>0</integer></dict>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/tmp/medir-semana.launchd.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/medir-semana.launchd.log</string>
+</dict>
+</plist>
+PLIST
+  if [ "${KIT_SIN_LAUNCHCTL:-0}" = 1 ]; then
+    echo "   $LA (sin cargar: KIT_SIN_LAUNCHCTL=1)"
+  else
+    launchctl bootout "gui/$(id -u)/$LA_ETQ" >/dev/null 2>&1 || true
+    if launchctl bootstrap "gui/$(id -u)" "$LA" 2>/dev/null; then
+      echo "   cargado: $LA_ETQ (prueba ya: python3 $KIT/herramientas/medir_semana.py)"
+    else
+      echo "   Aviso: no pude cargar el LaunchAgent; queda el plist en $LA (launchctl bootstrap gui/$(id -u) $LA)"
+    fi
+  fi
+fi
 
 if [ "$SIN_CODEX" = 1 ]; then
   echo "→ Codex: omitido (--sin-codex)"

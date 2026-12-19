@@ -1,0 +1,1 @@
+{"modelo": "nemotron-3.5-bolt:e4b", "capacidades": ["completion", "vision", "audio", "tools", "thinking"], "memoria_bytes": 7143164836}

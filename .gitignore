@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Datos crudos de los benchmarks (se regeneran con los scripts)
+benchmarks/**/*.csv
+benchmarks/**/*.jsonl
