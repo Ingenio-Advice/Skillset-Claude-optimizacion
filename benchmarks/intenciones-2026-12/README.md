@@ -61,6 +61,15 @@ Cada idea entra como una fila de la tabla de ablación. Todas se escogieron mira
 7. **Motor de producción.** Todo lo anterior corre en MLX (4 bits) por velocidad de experimento.
    Producción usa Ollama (`local_clasificar` del servidor MCP), así que las variantes ganadoras se
    repiten en Ollama para comprobar que el resultado se sostiene.
+8. **Velocidad.** Casi todo el tiempo por mensaje se va en leer el prompt fijo (≈1.360 tokens de
+   instrucciones y definiciones), no en el mensaje ni en la respuesta. Dos variantes atacan eso:
+   (a) **caché KV del system prompt**: el prompt fijo se procesa una vez y su estado se copia en
+   cada mensaje, de modo que solo se procesan los tokens del mensaje (mismo adaptador y mismas
+   predicciones; se comprueba en dev comparando con y sin caché); (b) **LoRA con prompt corto**:
+   se entrena con un prompt que solo lista las 21 etiquetas, sin definiciones, para que el
+   adaptador aprenda las fronteras en vez de leerlas (1 época). Ollama, en producción, ya reutiliza
+   el prefijo del prompt mientras el modelo esté cargado, así que (a) mide lo que se gana en ese
+   régimen.
 
 ## 4. Cómo se mide
 
