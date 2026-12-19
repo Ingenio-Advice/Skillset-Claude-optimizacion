@@ -21,6 +21,17 @@ ev dev ollama_mejor --motor ollama --defs $DEFS $KNN
 AD=adaptadores/$LORA/mejor
 ev dev lora_knn --adaptador $AD --defs orig $KNN
 
+# 2b) velocidad (a): mismo adaptador con caché KV del system prompt; dev sin caché para comprobar
+#     que las predicciones coinciden
+ev dev lora_s0 --adaptador $AD --defs orig
+ev dev lora_cache --adaptador $AD --defs orig --cache-prefijo
+
+# 2c) velocidad (b): LoRA con prompt corto (solo la lista de etiquetas, sin definiciones), 1 época
+if [[ ! -f resultados/lora/corto_s0.json ]]; then
+  echo "== LoRA corto_s0 $(date +%H:%M)"
+  $PY lora.py --nombre corto_s0 --lr $LR --semilla 0 --defs ninguna --epocas 1 || echo "FALLO corto_s0"
+fi
+
 # 3) semillas adicionales del mejor lr
 for s in ${=SEMILLAS}; do
   n=lr${LR}_s$s
@@ -36,6 +47,8 @@ for c in test legado; do
     [[ -d adaptadores/lr${LR}_s$s/mejor ]] && ev $c lora_s$s --adaptador adaptadores/lr${LR}_s$s/mejor --defs orig
   done
   ev $c lora_knn --adaptador $AD --defs orig $KNN
+  ev $c lora_cache --adaptador $AD --defs orig --cache-prefijo
+  [[ -d adaptadores/corto_s0/mejor ]] && ev $c lora_corto --adaptador adaptadores/corto_s0/mejor --defs ninguna
   ev $c ollama_base --motor ollama
   ev $c ollama_mejor --motor ollama --defs $DEFS $KNN
 done

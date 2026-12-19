@@ -30,6 +30,9 @@ CONTEXTO = ("Son mensajes de WhatsApp a Nati, la asistente de los minimercados N
 
 def sistema(defs):
     lista = ", ".join(defs)
+    if not any(defs.values()):  # prompt corto: solo la lista de etiquetas, sin definiciones
+        return ("Clasificas textos en español. Responde solo JSON {\"etiqueta\": ...} con exactamente "
+                f"una de estas etiquetas: {lista}.")
     instruccion = CONTEXTO + "\n".join(f"- {k}: {v}" for k, v in defs.items())
     return ("Clasificas textos en español. Responde solo JSON {\"etiqueta\": ...} con exactamente "
             f"una de estas etiquetas: {lista}. {instruccion}")
@@ -56,6 +59,8 @@ def mensajes(sist, texto, ejemplos=(), etiqueta=None):
 def cargar_defs(nombre):
     if nombre == "orig":
         return definiciones()
+    if nombre == "ninguna":  # mismas etiquetas, sin definiciones (prompt corto)
+        return {k: "" for k in definiciones()}
     return json.load(open(Path(__file__).resolve().parent / f"definiciones_{nombre}.json"))
 
 
@@ -104,13 +109,39 @@ def vectores(conjunto, embeber=None):
 
 # ------------------------------------------------------------------ modelo y decodificación
 class Nemotron:
-    def __init__(self, etiquetas, adaptador=None, ruta=MODELO_MLX):
+    def __init__(self, etiquetas, adaptador=None, ruta=MODELO_MLX, cache_prefijo=False):
         import mlx.core as mx
         from mlx_lm import load
         self.mx = mx
         self.model, self.tok = load(str(ruta), adapter_path=str(adaptador) if adaptador else None)
         self.etiquetas = list(etiquetas)
         self.forzado, self.trie = self._trie()
+        self.cache_prefijo = cache_prefijo
+        self._pref_ids, self._pref_cache = None, None
+
+    def _cache(self, ids):
+        """Caché KV del prefijo fijo (system prompt): se llena una vez y se copia en cada mensaje.
+        Devuelve (cache, ids_restantes)."""
+        import copy
+        from mlx_lm.models.cache import make_prompt_cache
+        if not self.cache_prefijo:
+            return make_prompt_cache(self.model), ids
+        p = self._pref_ids
+        if p is None or len(ids) <= len(p) or ids[:len(p)] != p:
+            # el prefijo es lo que precede al texto del mensaje: se cachea hasta el último
+            # token común con el prompt de un texto vacío
+            vacio = self.tok.encode(self.tok.apply_chat_template(
+                self._msgs_vacio, add_generation_prompt=True, tokenize=False), add_special_tokens=False)
+            n = 0
+            while n < min(len(vacio), len(ids)) - 1 and vacio[n] == ids[n]:
+                n += 1
+            n = max(n - 1, 1)  # deja al menos un token fuera por seguridad de tokenización
+            self._pref_ids = ids[:n]
+            self._pref_cache = make_prompt_cache(self.model)
+            self.model(self.mx.array(self._pref_ids)[None], cache=self._pref_cache)
+            self.mx.eval([c.state for c in self._pref_cache])
+            p = self._pref_ids
+        return copy.deepcopy(self._pref_cache), ids[len(p):]
 
     def _trie(self):
         pref = '{"etiqueta": "'
@@ -132,8 +163,9 @@ class Nemotron:
         mx = self.mx
         prompt = self.tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False)
         ids = self.tok.encode(prompt, add_special_tokens=False) + self.forzado
-        cache = make_prompt_cache(self.model)
-        logits = self.model(mx.array(ids)[None], cache=cache)[:, -1, :]
+        self._msgs_vacio = msgs[:1] + [{"role": "user", "content": ""}]
+        cache, resto = self._cache(ids)
+        logits = self.model(mx.array(resto)[None], cache=cache)[:, -1, :]
         nodo, pasos, logconf, primero = self.trie, 0, 0.0, None
         while None not in nodo:
             cands = list(nodo)
@@ -246,6 +278,8 @@ def main():
     ap.add_argument("--adaptador", default=None)
     ap.add_argument("--limite", type=int, default=0)
     ap.add_argument("--motor", default="mlx", choices=["mlx", "ollama"])
+    ap.add_argument("--cache-prefijo", action="store_true",
+                    help="reutiliza la caché KV del system prompt entre mensajes (solo mlx)")
     args = ap.parse_args()
 
     defs = cargar_defs(args.defs)
@@ -257,7 +291,7 @@ def main():
         banco = Banco("train")
         vq = vectores(args.conjunto)[:len(casos)]
     import mlx.core as mx
-    clf = Ollama(defs) if args.motor == "ollama" else Nemotron(defs, args.adaptador)
+    clf = Ollama(defs) if args.motor == "ollama" else Nemotron(defs, args.adaptador, cache_prefijo=args.cache_prefijo)
     pico0 = mx.get_peak_memory() if hasattr(mx, "get_peak_memory") else 0
     preds, seg = evaluar(clf, casos, defs, banco, args.k, args.por_etiqueta, vq)
     pico = (mx.get_peak_memory() if hasattr(mx, "get_peak_memory") else 0) / 1e9

@@ -27,6 +27,8 @@ NOMBRES = {
     "emb_centroide": "Embeddings + centroide (sin LLM)",
     "emb_logistica": "Embeddings + regresión logística (sin LLM)",
     "lora_knn": "LoRA + kNN en el prompt",
+    "lora_cache": "LoRA + caché KV del system prompt",
+    "lora_corto": "LoRA con prompt corto (sin definiciones, 1 época)",
     "ollama_base": "Nemotron por Ollama (producción), prompt original",
     "ollama_mejor": "Nemotron por Ollama (producción), mejor prompt",
     "haiku_contrastiva": "Haiku 5.5 por API, definiciones contrastivas",
