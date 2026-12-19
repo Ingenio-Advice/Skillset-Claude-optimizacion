@@ -61,7 +61,7 @@ def recortar(texto, limite):
 
 # ---------------------------------------------------------------- registro y candado
 
-def registrar(modelo, nivel, prompt_n, eval_n, segundos, tarea_id, costo=None):
+def registrar(modelo, nivel, prompt_n, eval_n, segundos, tarea_id, costo=None, extra=None):
     os.makedirs(CACHE, exist_ok=True)
     fila = {
         "fecha": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -74,6 +74,8 @@ def registrar(modelo, nivel, prompt_n, eval_n, segundos, tarea_id, costo=None):
     }
     if costo is not None:
         fila["costo_usd"] = costo
+    if extra:  # campos adicionales (p. ej. tipo, exito, evento del servidor MCP local)
+        fila.update(extra)
     with _lock_registro:
         with open(REGISTRO, "a", encoding="utf-8") as f:
             f.write(json.dumps(fila, ensure_ascii=False) + "\n")
@@ -380,7 +382,7 @@ def verificar(tarea, respuesta, tarea_id, evidencia=""):
     return ok, str(datos.get("motivo", ""))
 
 
-def escalar_claude(nivel, tarea, previa, motivo, tarea_id):
+def escalar_claude(nivel, tarea, previa, motivo, tarea_id, extra=None):
     """Llama a Claude Code en modo no interactivo. Devuelve el texto o None si falla."""
     modelo = MODELOS_CLAUDE[nivel]
     prompt = (
@@ -427,7 +429,7 @@ def escalar_claude(nivel, tarea, previa, motivo, tarea_id):
     entrada = (uso.get("input_tokens", 0) + uso.get("cache_creation_input_tokens", 0)
                + uso.get("cache_read_input_tokens", 0))
     registrar(modelo, nivel, entrada, uso.get("output_tokens", 0), time.time() - t0,
-              tarea_id, costo=datos.get("total_cost_usd"))
+              tarea_id, costo=datos.get("total_cost_usd"), extra=extra)
     return (datos.get("result") or "").strip()
 
 
@@ -596,11 +598,12 @@ def cmd_ahorro(args):
                 m["eval"] += fila.get("eval_count", 0)
     for modelo, m in sorted(tot.items()):
         print(f"{modelo}: {m['llamadas']} llamadas, entrada {m['prompt']}, salida {m['eval']}")
-    tokens_local = sum(m["prompt"] + m["eval"] for k, m in tot.items() if k == MODELO)
-    gastado_claude = sum(m["prompt"] + m["eval"] for k, m in tot.items() if k != MODELO)
-    print(f"Tokens Nemotron (locales): {tokens_local}")
+    # Local = cualquier modelo de Ollama (nemotron, qwen3, gpt-oss); Claude = los claude-*.
+    tokens_local = sum(m["prompt"] + m["eval"] for k, m in tot.items() if not k.startswith("claude"))
+    gastado_claude = sum(m["prompt"] + m["eval"] for k, m in tot.items() if k.startswith("claude"))
+    print(f"Tokens locales (Ollama): {tokens_local}")
     print(f"Tokens Claude gastados: {gastado_claude}")
-    print(f"Tokens de Claude evitados (estimado, = tokens Nemotron): {tokens_local}")
+    print(f"Tokens de Claude evitados (estimado, = tokens locales): {tokens_local}")
 
 
 def cmd_estado(args):
