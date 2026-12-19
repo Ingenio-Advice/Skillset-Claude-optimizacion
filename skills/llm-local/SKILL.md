@@ -14,6 +14,28 @@ Sirve igual para Claude Code y para Codex: todo se hace con los scripts de `scri
 - **Medido:** carga en 4 s, escribe ~40–55 tokens/s y lee ~2.000 tokens/s. Contexto por defecto: 4.096 tokens.
 - **Memoria:** cargado ocupa ~7 GB de los 24 GB del Mac y se suelta solo a los 5 minutos sin uso. No lo deje fijo en memoria.
 
+## Herramientas MCP `local_*` (primera opción desde una sesión de Claude Code)
+
+Un servidor MCP propio (`scripts/servidor_mcp.py`, Python estándar, sin dependencias) expone los modelos de Ollama como herramientas en toda sesión local. Si ves `mcp__local__local_*` entre tus herramientas, úsalas **antes** de `llm.sh` o de lanzar un agente de Claude:
+
+| Herramienta | Modelo | Para qué |
+|---|---|---|
+| `local_resumir(rutas o texto, pregunta)` | Nemotron | Resumir o responder sobre archivos o texto largo; verifica que cada cifra y ruta del resumen exista en la fuente. |
+| `local_clasificar(textos, etiquetas)` | Nemotron | Clasificar lotes en una lista cerrada de etiquetas (salida con `format`). |
+| `local_extraer(texto, esquema)` | Nemotron | Sacar campos a JSON; cada valor debe aparecer en el texto fuente. |
+| `local_cuentas(enunciado)` | Qwen3 14B | Cuentas con cifras (APU, AIU, cánones, porcentajes): razona libre y cierra con `RESPUESTA: <número>`; lee bien el punto de miles colombiano. ~1 min por cuenta. |
+| `local_segunda_opinion(pregunta, respuesta_a, respuesta_b)` | gpt-oss 20B | Desempate entre dos respuestas; devuelve `VEREDICTO: A\|B\|AMBAS\|NINGUNA`. |
+
+- **`privado: true`** (en todas): el texto nunca sale del Mac. Si el modelo local falla, devuelve el fallo; no escala a Claude. `local_cuentas` y `local_segunda_opinion` son siempre locales.
+- **Sin `privado`**, si Nemotron falla la verificación, la tarea sube a Haiku (`claude -p`), igual que en la escalera de `agentes`.
+- **Despachador que aprende:** por tipo de tarea mira las últimas 20 corridas de Nemotron en el registro (`~/Library/Caches/agentes/registro.jsonl`); si acertó menos del 50 %, arranca en Haiku y cada 10 tareas vuelve a probar Nemotron (y si acierta 3 seguidas, regresa). Con menos de 20 muestras siempre arranca en Nemotron.
+- **Un modelo en memoria a la vez:** al cambiar de modelo descarga el anterior (`keep_alive` 60 s; `LOCAL_KEEP_ALIVE` lo cambia). Sin `caffeinate` para llamadas sueltas.
+- **Ollama apagado:** devuelve un error claro («abre la app Ollama»); no cuenta como fallo del modelo en el despachador.
+- **Rutas sensibles:** `local_resumir` se niega a leer `.ssh`, `.gnupg`, `.aws`, llaves, `.env*` y credenciales.
+- Cada intento queda en el registro con `tipo`, `nivel`, `exito`, `privado`, segundos y tokens (`prompt_eval_count`, `eval_count`); `agentes.py ahorro` los suma.
+- Registro del servidor (una vez por Mac): `claude mcp add --transport stdio --scope user local -- python3 ~/Developer/skills-optimizacion/skills/llm-local/scripts/servidor_mcp.py`.
+- Pruebas: `python3 -m unittest discover -s skills/llm-local/tests` (sin Ollama) y `python3 skills/llm-local/tests/humo_ollama.py` (con Ollama, ~6 min).
+
 ## Chat con búsqueda web (para Juan, sin gastar Claude)
 
 - **Ventana:** Open WebUI en `http://127.0.0.1:3000` (servicio `~/Library/LaunchAgents/com.ingenio.open-webui.plist`, instalado con `uv tool`, datos en `~/.open-webui`, sin cuenta). Juan pregunta ahí directamente; para buscar en la web activa el botón de búsqueda del chat.
