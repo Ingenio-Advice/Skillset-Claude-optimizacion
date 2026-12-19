@@ -29,11 +29,11 @@ class Base(unittest.TestCase):
         self.dir = tempfile.mkdtemp(prefix="memoria_test_")
         self._env = os.environ.get("LOCAL_MEMORIA_DB")
         os.environ["LOCAL_MEMORIA_DB"] = os.path.join(self.dir, "ejemplos.sqlite")
-        self._modo = (M.LEER, M.GUARDAR)
-        M.LEER, M.GUARDAR = True, True
+        self._modo = (M.LEER, M.GUARDAR, M.SIN_MEMORIA)
+        M.LEER, M.GUARDAR, M.SIN_MEMORIA = True, True, set()  # el mecanismo se prueba en todos
 
     def tearDown(self):
-        M.LEER, M.GUARDAR = self._modo
+        M.LEER, M.GUARDAR, M.SIN_MEMORIA = self._modo
         if self._env is None:
             os.environ.pop("LOCAL_MEMORIA_DB", None)
         else:
@@ -146,6 +146,18 @@ class Servidor(Base):
         self.assertIn("me rechazaron el pago", enviados[1]["content"])
         self.assertEqual(json.loads(enviados[2]["content"]), {"etiqueta": "pago"})
         self.assertEqual(cuerpo["con_ejemplos_de_memoria"], 1)
+
+    def test_clasificar_sin_memoria_por_defecto(self):
+        self.assertIn("clasificar", self._modo[2])  # valor por defecto del módulo
+        M.SIN_MEMORIA = {"clasificar"}
+        S.embeber = lambda *a, **kw: self.fail("no debía cargar el modelo de embeddings")
+        for _ in range(2):
+            self.respuestas = ['{"etiqueta": "pago"}']
+            self.clasificar(["me rechazaron el pago con tarjeta"], privado=True)
+        self.assertEqual(len(self.mensajes[1]), 2)  # sin ejemplos
+        self.assertEqual(M.contar(), {})  # y nada guardado
+        self.assertFalse(self.g("otro texto de pago"))
+        self.assertTrue(self.g("otro texto de pago", tipo="extraer"))
 
     def test_tarea_no_privada_no_recibe_ejemplos_privados(self):
         self.respuestas = ['{"etiqueta": "pago"}']

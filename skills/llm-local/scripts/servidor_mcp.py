@@ -290,6 +290,8 @@ def recortar(ejemplos, max_uno, max_total):
 def recordar(tipo, clave, entradas, privado):
     """Vectores de las entradas y, por cada una, sus ejemplos verificados más parecidos.
     Un ejemplo privado solo entra en una tarea privada, que nunca escala a la API."""
+    if not memoria.activa(tipo):  # tipo sin memoria: ni siquiera se carga el modelo de embeddings
+        return [None] * len(entradas), [[] for _ in entradas]
     vectores = embeber(entradas, tipo) or [None] * len(entradas)
     ejemplos = [memoria.buscar(tipo, clave, e, v, permitir_privados=privado) if v else []
                 for e, v in zip(entradas, vectores)]

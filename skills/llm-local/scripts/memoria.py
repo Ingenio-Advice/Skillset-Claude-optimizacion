@@ -33,6 +33,16 @@ MAX_CHARS_EMBED = 4000        # caracteres de la entrada que se mandan al modelo
 _modo = os.environ.get("LOCAL_MEMORIA", "on").strip().lower()
 LEER = _modo == "on"
 GUARDAR = _modo in ("on", "guardar")
+# Tipos de tarea sin memoria (ni leen ni guardan). Por defecto, clasificar: su verificación solo
+# revisa que la etiqueta esté en la lista, así que guarda también etiquetas equivocadas y la
+# medición del 19-dic-2026 bajó de 88,3 % a 85,0 % con memoria. "" la prende en todos.
+SIN_MEMORIA = {t.strip() for t in os.environ.get("LOCAL_MEMORIA_SIN", "clasificar").split(",")
+               if t.strip()}
+
+
+def activa(tipo):
+    """¿Este tipo de tarea usa la memoria de ejemplos?"""
+    return (LEER or GUARDAR) and tipo not in SIN_MEMORIA
 
 
 def ruta_db():
@@ -104,7 +114,7 @@ def _de_blob(b):
 
 def guardar(tipo, clave, entrada, salida, vector, privado, nivel, modelo_embed=None):
     """Guarda (o reemplaza) un ejemplo verificado. Sin vector no se guarda. Devuelve True si guardó."""
-    if not GUARDAR or not vector or not entrada or not salida:
+    if not GUARDAR or tipo in SIN_MEMORIA or not vector or not entrada or not salida:
         return False
     modelo_embed = modelo_embed or MODELO_EMBED
     try:
@@ -134,7 +144,7 @@ def buscar(tipo, clave, entrada, vector, permitir_privados, k=None, minimo=None,
     """Los k ejemplos más parecidos: [{"entrada", "salida", "parecido", "privado", "nivel"}].
 
     Excluye la misma entrada (huella igual) y, si `permitir_privados` es falso, los privados."""
-    if not LEER or not vector:
+    if not LEER or tipo in SIN_MEMORIA or not vector:
         return []
     k = K if k is None else k
     minimo = MIN_PARECIDO if minimo is None else minimo
