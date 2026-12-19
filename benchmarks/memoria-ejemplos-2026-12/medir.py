@@ -134,6 +134,7 @@ TIPOS = {"clasificacion": clasificacion, "extraccion": extraccion, "cuentas": cu
 
 def fase(nombre, leer_mem, guardar_mem, tipos, tareas, limite):
     memoria.LEER, memoria.GUARDAR = leer_mem, guardar_mem
+    memoria.SIN_MEMORIA = set()  # se miden todos los tipos, también los apagados por defecto
     salida = {}
     for t in tipos:
         desde, t0 = lineas_registro(), time.time()
