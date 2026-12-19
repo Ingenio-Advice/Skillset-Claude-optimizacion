@@ -20,6 +20,6 @@ curl -s localhost:11434/api/generate -d '{"model":"qwen3-embedding:0.6b","keep_a
 for lr in 1e-4 5e-5 2e-4 5e-4; do
   n=lr${lr}_s0
   [[ -f resultados/lora/$n.json ]] && { echo "ya: $n"; continue; }
-  echo "== LoRA $n $(date +%H:%M)"; $PY lora.py --nombre $n --lr $lr --semilla 0 || echo "FALLO $n"
+  echo "== LoRA $n $(date +%H:%M)"; $PY lora.py --nombre $n --lr $lr --semilla 0 --defs orig --epocas 2 || echo "FALLO $n"
 done
 echo LISTO-FASE1 $(date)

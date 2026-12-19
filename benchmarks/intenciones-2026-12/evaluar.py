@@ -184,7 +184,7 @@ def resumen(preds, etiquetas):
     _, lo, hi = ic_bootstrap(ac)
     return {"n": len(ac), "aciertos": sum(ac), "exactitud": round(sum(ac) / len(ac), 4),
             "ic95": [round(lo, 4), round(hi, 4)], "macro_f1": round(macro_f1(y, p, etiquetas), 4),
-            "recall_fda": round(recall(y, p, "fuera_de_alcance"), 4),
+            "recall_fda": None if recall(y, p, "fuera_de_alcance") is None else round(recall(y, p, "fuera_de_alcance"), 4),
             "seg_por_texto": round(float(np.mean([v["seg"] for v in preds.values()])), 3),
             "prompt_tokens_medio": round(float(np.mean([v["prompt_tokens"] for v in preds.values()])), 1),
             "por_etiqueta": {e: round(recall(y, p, e), 3) for e in etiquetas if e in y}}
