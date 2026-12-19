@@ -1,0 +1,4 @@
+adaptadores/
+datos/emb_*.npy
+*.tmp
+__pycache__/
