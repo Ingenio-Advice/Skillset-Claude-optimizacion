@@ -114,6 +114,20 @@ class InstalarRelevoTest(unittest.TestCase):
         self.run_script('--quitar')
         self.assertEqual(self.read(), original)
 
+    def test_sube_tiempo_del_hook_heredado_de_e6_y_lo_devuelve_al_quitar(self):
+        self.env['HOME'] = str(self.kit.parent)
+        cmd = ('f="$HOME/kit/hooks/cupos-turno.py"; '
+               '[ -f "$f" ] || exit 0; exec python3 "$f"')
+        original = {'hooks': {'UserPromptSubmit': [
+            {'hooks': [{'type': 'command', 'command': cmd, 'timeout': 10}]}]}}
+        self.settings.write_text(json.dumps(original))
+        self.run_script('--aplicar')
+        self.run_script('--aplicar')
+        turno = self.read()['hooks']['UserPromptSubmit'][0]['hooks'][0]
+        self.assertEqual(turno['timeout'], 600)
+        self.run_script('--quitar')
+        self.assertEqual(self.read(), original)
+
     def test_faltan_scripts_y_preserva_grupo_vacio(self):
         original = {'hooks': {'PreToolUse': [{'matcher': 'Bash', 'hooks': []}]}}
         self.settings.write_text(json.dumps(original))
