@@ -3,6 +3,7 @@
 Estado: diseño. No hay código todavía. Antes de fijar los umbrales finos falta el costo
 por tarea en % de cupo, que sale de la medición real que está corriendo
 (`medicion/resultados.jsonl`).
+Hooks y relevo (E6): hechos en `claude/cupos-e6`; ver «Hooks de Claude y relevo (E6)».
 
 ## Qué resuelve
 
@@ -55,12 +56,12 @@ codex app-server (si hay duda)┘          (encendido/apagado por proveedor)    
      ocurre cuando Claude no responde.
    - La herramienta nueva `codex_delegar` del MCP `local` (etapa E2) pregunta `disponible("codex")`
      antes de lanzar `codex exec`.
-5. **Hooks de Claude**:
-   - `PreToolUse` en `Agent|Task`: si Claude está apagado, niega el subagente con el mensaje
-     «Claude al 98 %: usa `codex_delegar`». La documentación permite negar, no redirigir; el
+5. **Hooks de Claude** (hechos en E6; detalle en «Hooks de Claude y relevo (E6)»):
+   - `PreToolUse` en `Agent|Task`: si Claude está apagado, niega el subagente y el motivo manda a
+     `codex_delegar` o a los modelos locales. La documentación permite negar, no redirigir; el
      modelo lee el motivo y redirige.
-   - `UserPromptSubmit`: inyecta `additionalContext` con el semáforo solo desde el 85 %, para no
-     gastar contexto cuando todo está en verde.
+   - `UserPromptSubmit`: inyecta `additionalContext` solo desde el 90 % o con Claude apagado, para
+     no gastar contexto cuando todo está en verde. Al cruzar el 98 % escribe el relevo.
 
 ## Medición real (20-dic-2026) y orden de la escalera
 
@@ -139,6 +140,54 @@ un día del reinicio no es problema; un 40 % el primer día sí puede serlo.
 Cada cambio de estado se anota en `~/Library/Caches/agentes/registro.jsonl`, el mismo registro de
 `agentes.py ahorro`. Así el reporte de ahorro muestra cuántas tareas se desviaron y a dónde.
 
+## Hooks de Claude y relevo (E6)
+
+Archivos: `hooks/cupos-agente.py` (`PreToolUse`), `hooks/cupos-turno.py` (`UserPromptSubmit` y
+relevo) y `hooks/_cupos.py` (carga `herramientas/cupos.py` por `importlib`; `CUPOS_PY` lo cambia en
+pruebas). Solo leen `interruptor.json` y `claude.json`: sin red ni `app-server`. Ante cualquier
+error dejan pasar todo (salen con 0 y sin salida). Un `interruptor.json` roto cuenta como encendido,
+igual que en E1, y decide la lectura.
+
+**`cupos-agente.py`** (matcher `Agent|Task`, < 100 ms). Niega solo cuando
+`cupos.disponible("claude")` es falso. Encendido o desconocido: pasa. El motivo dice el uso y la
+hora de reinicio (o el motivo del interruptor si se apagó a mano) y manda la tarea a
+`codex_delegar` (`mcp__local__codex_delegar`) o, si es corta, a `local_*`. Recuerda que lo privado
+(`privado: true`) se queda en los modelos locales o falla. Bash, Read, Edit y las herramientas MCP
+no se tocan.
+
+**`cupos-turno.py`** (cada turno). Bajo 90 % no inyecta nada. Desde 90 % o con Claude apagado
+inyecta un bloque corto (< 1,5 k caracteres): «Quedan X % y se reinicia el …», los agentes van a
+`codex_delegar`, lo privado no va a Codex, respuestas cortas. Si Codex también está apagado lo dice
+y deja solo los modelos locales.
+
+**Relevo al 98 %.** Lo dispara `UserPromptSubmit`: corre en el Mac antes de llamar al modelo, una vez
+por turno, y trae `cwd` y `transcript_path`. Condición: Claude apagado y lectura ≥ 98 % (con
+`forzar claude on`, o apagado a mano sin lectura, no hay relevo).
+- Escribe `TRASPASO.md` en la raíz del repo (`git rev-parse --show-toplevel`) entre
+  `<!-- relevo-cupos:inicio -->` y `<!-- relevo-cupos:fin -->`. Si el archivo ya existe, conserva lo
+  demás: el bloque va arriba, o reemplaza el bloque anterior. Fuera de un repo va a
+  `~/.local/state/cupos/traspasos/TRASPASO-<sesión>.md`.
+- Contenido: carpeta, rama, último commit, commits sin subir, últimos pedidos del usuario (de la
+  cola del transcript), extracto de la última respuesta, el plan (TodoWrite o `update_plan`),
+  archivos con cambios sin commit y el siguiente paso. Con eso la app de Codex retoma.
+- Se hace una vez por ventana: la marca `ventana:resets_at:repo` queda en
+  `~/.local/state/cupos/relevo.json` (bajo `flock`). Avisa a Juan una vez con `cupos.avisar` y anota
+  `accion: "relevo"` en el registro. Ese turno el contexto pide al modelo completar el bloque con el
+  siguiente paso real.
+
+**Apagado de emergencia**: crear `~/.claude/apagar-hooks/cupos-agente` o
+`~/.claude/apagar-hooks/cupos-turno` (vacíos) desactiva cada hook sin tocar `settings.json`.
+
+**Registro en `~/.claude/settings.json`** (lo hace el instalador de E5; `$KIT` =
+`~/.local/share/kit-cupos`):
+
+```json
+"PreToolUse": [{"matcher": "Agent|Task", "hooks": [{"type": "command",
+  "command": "python3 \"$HOME/.local/share/kit-cupos/hooks/cupos-agente.py\"", "timeout": 5}]}],
+"UserPromptSubmit": [{"hooks": [{"type": "command",
+  "command": "python3 \"$HOME/.local/share/kit-cupos/hooks/cupos-turno.py\"", "timeout": 10}]}]
+```
+
 ## Pruebas, en el mismo commit que cada pieza
 
 Todas usan rollouts y JSON de barra sintéticos; ninguna gasta cupo.
@@ -151,6 +200,9 @@ Todas usan rollouts y JSON de barra sintéticos; ninguna gasta cupo.
 - Una tarea privada con Claude apagado no va a Codex: falla con un mensaje claro.
 - El archivo de estado roto o ausente da "desconocido". Desconocido nunca apaga y avisa una vez.
 - El hook `PreToolUse` niega `Agent` solo cuando Claude está apagado.
+- E6: `tests/test_cupos_hooks.py` (20 pruebas, `CUPOS_DIR` temporal, `CUPOS_SIN_AVISOS=1`,
+  `CUPOS_SIN_APPSERVER=1`): encendido, apagado, desconocido, interruptor roto, cruce del 98 % que
+  escribe `TRASPASO.md` una sola vez y avisa una vez, y `PreToolUse` en menos de 100 ms.
 
 ## Etapas de implementación (una por sesión)
 
@@ -158,7 +210,7 @@ Todas usan rollouts y JSON de barra sintéticos; ninguna gasta cupo.
    interruptor, y se verifica que el costo de `app-server` sea cero.
 2. `codex_delegar` en el MCP `local` consultando el interruptor (E2).
 3. El enrutador dentro de `agentes.py` y `resolver_tarea`, con el orden que dicte la medición (E3).
-4. Los hooks `PreToolUse` y `UserPromptSubmit`, y el relevo E6.
+4. Los hooks `PreToolUse` y `UserPromptSubmit`, y el relevo E6. Hecho en `claude/cupos-e6`.
 
 ## Dependencias y riesgos
 
