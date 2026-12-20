@@ -24,14 +24,14 @@
   reemplaza.
 - `--quitar` restaura lo anterior (guardado en `$CUPOS_DIR/kit-instalacion.json`), salvo si alguien lo
   cambió después. AGENTS.md no tiene `quitar`: va con marcadores y se borra a mano.
-- `tests/test_kit.py`: 15 pruebas en directorios temporales.
+- `tests/test_kit.py`: 16 pruebas en directorios temporales.
 
-**Doctor real (20-dic-2026):** 9 ✓, 5 ⚠, 0 ✗. Las ⚠ son E2–E4 pendientes y la barra: **Desktop nunca
+**Doctor real (20-dic-2026):** 9 ✓, 5 ⚠, 0 ✗. Las ⚠ eran E2–E4 aún sin fusionar y la barra: **Desktop nunca
 escribió `~/.local/state/cupos/claude.json`**. Con eso el cupo de Claude queda «desconocido» y el relevo
 de E6 no se dispararía nunca. Hay que comprobarlo con `claude` en la terminal antes de E6.
 
 **Pendiente de Juan:**
-1. Fusionar E2–E5.
+1. Fusionar E4 (#50) y E5 (#51). E2 (#47) y E3 (#48) ya están en main y el doctor los reconoce por sus marcas.
 2. Correr `python3 ~/.local/share/kit-cupos/herramientas/kit.py actualizar` (la primera vez, desde el
    worktree: la copia de E1 no trae `kit.py`).
 3. Correr `instalar-cupos.sh --aplicar [--codex] [--reiniciar-mcp]`.
@@ -49,34 +49,36 @@ de E6 no se dispararía nunca. Hay que comprobarlo con `claude` en la terminal a
 - Pruebas igual que `test_kit.py`: `CLAUDE_CONFIG_DIR`, `CUPOS_DIR` en tmp, `claude.json` sintético al
   84/85/98 %.
 
-## Etapa E1 (cerrada 20-dic-2026)
+## Etapa E3 (cerrada 20-dic-2026)
 
-**Hecho** (rama `claude/cupos-e1`):
-- `herramientas/cupos.py`: `leer_codex()` (rollouts), `leer_codex_vivo()` (`codex app-server` →
-  `account/rateLimits/read`), `leer_claude()` (`~/.local/state/cupos/claude.json`), `estado()`,
-  `disponible(proveedor, costo_estimado_pct=0)`, `costo_estimado(modelo)`, `apagar()`, `encender()`,
-  `forzar()`, `vigilar()`. CLI: `estado [--json] [--vivo]`, `vigilar`, `forzar <prov> on|off`, `barra`.
-- `hooks/barra-cupos.sh` (statusLine, ~40 ms, nunca falla), plantilla
-  `launchd/co.ingenio.vigilante-cupos.plist` (cada 300 s) e instalador `herramientas/instalar-cupos.sh`
-  (vista previa por defecto; `--aplicar` / `--quitar`).
-- `tests/test_cupos.py`: 25 pruebas sintéticas, sin cupo.
-- Costo de `account/rateLimits/read`: cero a resolución de 1 % (12 llamadas, sin rollouts nuevos).
+**Hecho en E3** (rama `claude/cupos-e3`):
+- `skills/agentes/scripts/agentes.py`: escalera medida `nemotron → haiku → terra-medium → sol-medium →
+  sonnet → astra-high → opus`. Antes de cada peldaño pregunta `cupos.disponible(proveedor,
+  cupos.costo_estimado(modelo))` y salta el que esté apagado. Flags nuevos `--privado` (nunca Codex) y
+  `--hasta` (por defecto `astra-high`). Cada decisión queda en el registro con `evento: "ruta"`.
+- Codex solo por `herramientas/codex_delegar.py` de E2 (`delegar_codex()`), sin `codex exec` propio.
+  Mientras #47 no se fusione, los peldaños Codex se saltan con «sin conector Codex (E2)»; al
+  fusionarse se conecta solo.
+- `skills/agentes/tests/test_enrutador.py`: 22 pruebas sintéticas, sin cupo (2 de integración con E2
+  se saltan si `codex_delegar.py` no está en la rama).
+- Detalle en `docs/ENRUTADOR-CUPOS.md`, sección «Enrutador en `agentes.py` (E3)».
 
-**Pendiente de Juan:** activar en el Mac con `herramientas/instalar-cupos.sh --aplicar` desde el checkout
-principal, tras fusionar (agrega `statusLine` a `~/.claude/settings.json` con respaldo y carga el
-LaunchAgent). Mientras no haya barra, Claude sale «desconocido» y no se apaga nunca.
+**Orden de fusión:** #47 (E2) y luego E3. Los dos tocan las líneas de estado de
+`docs/ENRUTADOR-CUPOS.md` y reescriben este archivo: al fusionar el segundo, dejar el estado como
+«E1, E2 y E3 fusionadas; falta E4» y este traspaso (E3 → E4).
 
-**Para E2 (`codex_delegar` en el MCP `local`):**
-- Antes de delegar: `cupos.disponible("codex", cupos.costo_estimado(modelo))`. Importar el módulo con
-  `importlib` desde `herramientas/cupos.py` (no es paquete). Privado → nunca Codex.
-- `disponible()` lee el interruptor y la lectura actual: da `False` si el interruptor está en
-  `apagado` o `prueba`, o si usado + costo ≥ 98. Desconocido → `True`.
-- Cada cambio de estado va a `~/Library/Caches/agentes/registro.jsonl` con `evento: "cupo"` y
-  `accion` ∈ apagar, encender, prueba, forzar, fin_forzado, aviso, desconocido, conocido.
-- Rutas cambiables para pruebas: `CUPOS_DIR`, `CUPOS_CODEX_SESSIONS`, `CUPOS_REGISTRO`,
-  `CUPOS_SIN_AVISOS=1`, `CUPOS_SIN_APPSERVER=1`.
+**Para E4:**
+- `resolver_tarea` del MCP `local` (`skills/llm-local/scripts/servidor_mcp.py`): si Claude está
+  apagado, `nube()` usa `codex_delegar` (terra-medium) en lugar de Haiku; privado nunca va a Codex;
+  los dos apagados → solo Nemotron. Misma pregunta a `cupos.disponible` que en `agentes.py`.
+- Hook `PreToolUse` en `Agent|Task`: si `cupos.disponible("claude")` es `False`, negar con «Claude al
+  98 %: usa `codex_delegar`» (solo se puede negar, no redirigir). Prueba: niega solo con Claude apagado.
+- Hook `UserPromptSubmit`: `additionalContext` con el semáforo solo desde el 85 %.
+- `codex review` como revisor alterno cuando Claude esté apagado (vía `codex_delegar`, solo lectura).
+- `CLAUDE.md` / `AGENTS.md` compartidos: la misma escalera y reglas para Claude y Codex (privado nunca
+  a Codex, sin `--dangerously-bypass-approvals-and-sandbox`, no tocar `config.toml`).
+- Relevo E6 (Claude semanal ≥ 98 %): la conversación sigue en Codex con el traspaso hasta el reinicio.
 
-**Decisiones tomadas en E1** (no estaban en el diseño):
-- `forzar on` aguanta hasta que se reinicie la ventana vigente; `forzar off` dura hasta `forzar on`.
-- Un `interruptor.json` ilegible se aparta como `interruptor.json.roto` y todo queda encendido.
-- El aviso de 70 % usa el ritmo medio desde que abrió la ventana.
+**Reglas que siguen vigentes:** datos privados nunca a Codex; no leer `~/.codex/auth.json`; no
+cambiar los valores por defecto de Codex; sin dependencias nuevas; pruebas sin gastar cupo
+(`CUPOS_DIR`, `CUPOS_CODEX_SESSIONS`, `CUPOS_REGISTRO`, `CUPOS_SIN_AVISOS=1`, `CUPOS_SIN_APPSERVER=1`).
