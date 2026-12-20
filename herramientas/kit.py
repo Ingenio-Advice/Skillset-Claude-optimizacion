@@ -615,9 +615,20 @@ def _doctor_componente(fila, kit, c):
         ult = sal.strip().splitlines()[-1] if sal.strip() else ""
         if cod == 0:
             fila(OK, punto, ult or "sincronizado")
-        else:
-            fila(AV, punto, ult or "no sincronizado (código %d)" % cod,
+        elif cod == 1:
+            fila(AV, punto, ult or "no sincronizado",
                  "instalar-cupos.sh --aplicar --codex" if reg.get("toca_codex") else "instalar-cupos.sh --aplicar")
+        else:  # 2 = marcadores ambiguos u otro error; 124/127 = no corrió
+            fila(MAL, punto, ult or "error (código %d)" % cod, "revisa a mano; --aplicar no lo arregla")
+    elif reg.get("compila"):
+        # Solo compila en memoria (sin ejecutarlo ni escribir __pycache__): correrlo gastaría cupo de Codex.
+        ruta = os.path.join(kit, reg["compila"])
+        try:
+            with open(ruta, encoding="utf-8") as fh:
+                compile(fh.read(), ruta, "exec")
+            fila(OK, punto, "presente y compila (se corre a mano: python3 %s)" % reg["compila"])
+        except (OSError, SyntaxError, ValueError) as e:
+            fila(MAL, punto, "no compila: %s" % e, "kit.py actualizar --forzar o revisa el PR de E4")
     else:
         fila(OK, punto, "presente")
 

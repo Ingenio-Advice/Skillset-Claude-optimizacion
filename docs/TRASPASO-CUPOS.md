@@ -9,8 +9,11 @@
   - `doctor [--json]`: solo lectura, una línea ✓/⚠/✗ por punto con qué hacer. Sale con 1 si hay algún ✗.
 - `herramientas/kit-manifiesto.json`: qué se copia y cómo se registra cada componente. Lo que aún no
   está en main sale «pendiente», sin fallar. Si E2–E4 cambian nombres de archivo, solo se toca el
-  manifiesto (el sincronizador de E4 se dio por `herramientas/sincronizar_agents.py`, con
-  `--aplicar`/`--chequear`: confirmarlo al fusionar E4).
+  manifiesto. E4 (PR #50) quedó así: `sincronizar_agents.py --aplicar` (con respaldo, solo con el OK de
+  Juan) y `--comprobar` (0 al día, 1 desactualizado → ⚠, 2 marcadores ambiguos → ✗). A
+  `revision_codex.py` el doctor solo lo compila en memoria: correrlo gasta cupo de Codex.
+- Pendiente fuera de E5: `codex/install.py` copia Esperas/Orden/GPU a su propio bloque de AGENTS.md;
+  el plan de E4 es que `shared_rules()` use `sincronizar_agents.generar()` (un solo bloque).
 - `instalar-cupos.sh` llama a `kit.py instalar` en sus tres modos. `--codex` permite tocar `~/.codex/`.
   `--reiniciar-mcp` cierra los MCP `local` que corren con la ruta vieja. Sin esas opciones no se toca
   nada de eso.

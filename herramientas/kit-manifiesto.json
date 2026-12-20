@@ -51,7 +51,7 @@
       "etapa": "E4",
       "nombre": "Revisión con Codex",
       "marca": [{"archivo": "herramientas/revision_codex.py"}],
-      "registro": {"tipo": "ninguno"}
+      "registro": {"tipo": "ninguno", "compila": "herramientas/revision_codex.py"}
     },
     {
       "id": "agents_md",
@@ -62,7 +62,7 @@
         "tipo": "comando",
         "toca_codex": true,
         "aplicar": ["{PYTHON}", "{KIT}/herramientas/sincronizar_agents.py", "--aplicar"],
-        "chequear": ["{PYTHON}", "{KIT}/herramientas/sincronizar_agents.py", "--chequear"]
+        "chequear": ["{PYTHON}", "{KIT}/herramientas/sincronizar_agents.py", "--comprobar"]
       }
     }
   ]

@@ -49,6 +49,8 @@ if sys.argv[1] == "--aplicar":
     open(ruta, "w").write(bloque)
     print("AGENTS.md sincronizado")
 else:
+    if os.path.exists(ruta) and "<!-- skills-optimizacion:inicio -->" in open(ruta).read() and open(ruta).read() != bloque:
+        print("marcadores ambiguos"); sys.exit(2)
     ok = os.path.exists(ruta) and open(ruta).read() == bloque
     print("AGENTS.md al día" if ok else "AGENTS.md desactualizado")
     sys.exit(0 if ok else 1)
@@ -239,6 +241,22 @@ class TestDoctor(Base):
         # --json da lo mismo en forma de datos
         filas = json.loads(self.kit("doctor", "--json").stdout)
         self.assertTrue(all(f["estado"] in "✓⚠" for f in filas))
+
+    def test_agents_md_y_revision(self):
+        self.crear_origen()
+        self.kit("actualizar")
+        sal = self.kit("doctor", ok=1).stdout
+        self.assertIn("⚠ E4 Sincronizador de ~/.codex/AGENTS.md: AGENTS.md desactualizado", sal)
+        self.assertIn("✓ E4 Revisión con Codex: presente y compila", sal)
+        self.assertFalse(os.path.exists(self.env["KIT_CODEX_HOME"]))
+        os.makedirs(self.env["KIT_CODEX_HOME"])
+        with open(os.path.join(self.env["KIT_CODEX_HOME"], "AGENTS.md"), "w") as fh:
+            fh.write("<!-- skills-optimizacion:inicio -->\nroto\n")
+        self.assertIn("✗ E4 Sincronizador de ~/.codex/AGENTS.md: marcadores ambiguos", self.kit("doctor", ok=1).stdout)
+        with open(os.path.join(self.env["KIT_DIR"], "herramientas", "revision_codex.py"), "w") as fh:
+            fh.write("def (:\n")
+        self.assertIn("✗ E4 Revisión con Codex: no compila", self.kit("doctor", ok=1).stdout)
+        self.assertFalse(os.path.exists(os.path.join(self.env["KIT_DIR"], "herramientas", "__pycache__")))
 
     def test_interruptor_roto_no_llama_a_cupos(self):
         os.makedirs(self.env["CUPOS_DIR"])
