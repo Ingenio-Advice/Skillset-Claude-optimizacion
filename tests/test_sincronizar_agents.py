@@ -136,6 +136,15 @@ class Archivo(unittest.TestCase):
         self.assertEqual(self.destino.read_text(encoding="utf-8"), A_MANO)
         self.assertEqual(list(self.destino.parent.glob("*.bak-*")), [])
 
+    def test_comprobar_para_el_doctor(self):
+        self.destino.write_text(A_MANO, encoding="utf-8")
+        codigo, out, _ = self.correr("--comprobar")
+        self.assertEqual(codigo, 1)
+        self.assertNotIn("+## Solo para Codex", out)
+        self.assertEqual(self.destino.read_text(encoding="utf-8"), A_MANO)
+        self.assertEqual(self.correr("--aplicar")[0], 0)
+        self.assertEqual(self.correr("--comprobar")[0], 0)
+
     def test_aplicar_hace_copia_y_no_toca_lo_de_fuera(self):
         self.destino.write_text(A_MANO, encoding="utf-8")
         codigo, out, _ = self.correr("--aplicar")

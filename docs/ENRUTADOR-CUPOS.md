@@ -95,6 +95,7 @@ codex app-server (si hay duda)┘          (encendido/apagado por proveedor)    
      Lo de fuera queda byte a byte. Sin `--aplicar` solo muestra el diff; con `--aplicar` copia
      antes el archivo a `AGENTS.md.bak-AAAAmmdd-HHMMSS`. Si la huella no coincide (bloque editado
      a mano), exige `--forzar`. Marcadores dobles o sueltos: error, no escribe.
+   - `--comprobar` (para el doctor de E5): solo lectura, sale 0 si está al día, 1 si no, 2 si hay error.
 
 ## Medición real (20-dic-2026) y orden de la escalera
 

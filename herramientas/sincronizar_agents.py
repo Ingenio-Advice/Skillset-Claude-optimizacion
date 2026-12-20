@@ -214,6 +214,8 @@ def main(argv=None):
     ap.add_argument("--destino", help="AGENTS.md de destino (por defecto ~/.codex/AGENTS.md)")
     ap.add_argument("--aplicar", action="store_true", help="escribe el archivo (sin esto, solo muestra el diff)")
     ap.add_argument("--forzar", action="store_true", help="reemplaza un bloque editado a mano")
+    ap.add_argument("--comprobar", action="store_true",
+                    help="solo lectura, para el doctor: sale 0 si está al día, 1 si no, 2 si hay error")
     a = ap.parse_args(argv)
     if a.repo:
         raiz = Path(a.repo).expanduser()
@@ -234,6 +236,9 @@ def main(argv=None):
     if actual == propuesto:
         print("%s ya está al día." % _corta(destino))
         return 0
+    if a.comprobar:
+        print("%s desactualizado: corre sincronizar_agents.py para ver el diff." % _corta(destino))
+        return 1
     sys.stdout.writelines(difflib.unified_diff(
         actual.splitlines(True), propuesto.splitlines(True),
         fromfile=_corta(destino) + " (actual)", tofile=_corta(destino) + " (propuesto)"))
