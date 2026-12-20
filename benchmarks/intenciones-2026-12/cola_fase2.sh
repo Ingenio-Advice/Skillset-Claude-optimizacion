@@ -19,6 +19,7 @@ ev dev ollama_mejor --motor ollama --defs $DEFS $KNN
 
 # 2) LoRA + kNN en inferencia (el adaptador de la mejor semilla 0, con ejemplos en el prompt)
 AD=adaptadores/$LORA/mejor
+PRE=${LORA%_s0}   # nombre de las semillas: mismo prefijo que la semilla 0 (p. ej. lr5e-5)
 ev dev lora_knn --adaptador $AD --defs orig $KNN
 
 # 2b) velocidad (a): mismo adaptador con caché KV del system prompt; dev sin caché para comprobar
@@ -34,7 +35,7 @@ fi
 
 # 3) semillas adicionales del mejor lr
 for s in ${=SEMILLAS}; do
-  n=lr${LR}_s$s
+  n=${PRE}_s$s
   [[ -f resultados/lora/$n.json ]] && { echo "ya: $n"; continue; }
   echo "== LoRA $n $(date +%H:%M)"; $PY lora.py --nombre $n --lr $LR --semilla $s --defs orig --epocas 2 || echo "FALLO $n"
 done
@@ -44,7 +45,7 @@ for c in test legado; do
   ev $c base
   ev $c mejor_prompt --defs $DEFS $KNN
   for s in 0 ${=SEMILLAS}; do
-    [[ -d adaptadores/lr${LR}_s$s/mejor ]] && ev $c lora_s$s --adaptador adaptadores/lr${LR}_s$s/mejor --defs orig
+    [[ -d adaptadores/${PRE}_s$s/mejor ]] && ev $c lora_s$s --adaptador adaptadores/${PRE}_s$s/mejor --defs orig
   done
   ev $c lora_knn --adaptador $AD --defs orig $KNN
   ev $c lora_cache --adaptador $AD --defs orig --cache-prefijo
