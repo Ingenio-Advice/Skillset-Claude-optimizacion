@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="380" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16" y="24" font-size="14" font-weight="600" fill="#191919">Cobertura vs. precisión en test: el modelo decide solo lo que más confía</text>
+<line x1="60" y1="330.0" x2="530" y2="330.0" stroke="#efefef"/><text x="54" y="334.0" text-anchor="end" fill="#666666">85%</text>
+<line x1="60" y1="272.0" x2="530" y2="272.0" stroke="#efefef"/><text x="54" y="276.0" text-anchor="end" fill="#666666">88%</text>
+<line x1="60" y1="214.0" x2="530" y2="214.0" stroke="#efefef"/><text x="54" y="218.0" text-anchor="end" fill="#666666">91%</text>
+<line x1="60" y1="156.0" x2="530" y2="156.0" stroke="#efefef"/><text x="54" y="160.0" text-anchor="end" fill="#666666">94%</text>
+<line x1="60" y1="98.0" x2="530" y2="98.0" stroke="#efefef"/><text x="54" y="102.0" text-anchor="end" fill="#666666">97%</text>
+<line x1="60" y1="40.0" x2="530" y2="40.0" stroke="#efefef"/><text x="54" y="44.0" text-anchor="end" fill="#666666">100%</text>
+<text x="60.0" y="348" text-anchor="middle" fill="#666666">50%</text>
+<text x="154.0" y="348" text-anchor="middle" fill="#666666">60%</text>
+<text x="248.0" y="348" text-anchor="middle" fill="#666666">70%</text>
+<text x="342.0" y="348" text-anchor="middle" fill="#666666">80%</text>
+<text x="436.0" y="348" text-anchor="middle" fill="#666666">90%</text>
+<text x="530.0" y="348" text-anchor="middle" fill="#666666">100%</text>
+<text x="295" y="370" text-anchor="middle" fill="#666666">Cobertura (fracción que decide el modelo local)</text>
+<text x="14" y="185" transform="rotate(-90 14 185)" text-anchor="middle" fill="#666666">Exactitud de lo decidido</text>
+<line x1="60" y1="136.7" x2="530" y2="136.7" stroke="#666666" stroke-dasharray="4 3"/><text x="66" y="131.7" text-anchor="start" fill="#666666">meta 95.0%</text>
+<path d="M60.0,58.0 L107.0,56.4 L154.0,55.1 L201.0,53.9 L248.0,57.2 L295.0,64.0 L342.0,77.5 L389.0,99.9 L436.0,140.0 L483.0,175.5 L530.0,228.9" fill="none" stroke="#257de0" stroke-width="2"/>
+<circle cx="60.0" cy="58.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="107.0" cy="56.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="154.0" cy="55.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="201.0" cy="53.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="248.0" cy="57.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="295.0" cy="64.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="342.0" cy="77.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="389.0" cy="99.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="436.0" cy="140.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="483.0" cy="175.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="530.0" cy="228.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="538.0" y="232.9" fill="#191919">base</text>
+<path d="M60.0,58.0 L107.0,56.4 L154.0,55.1 L201.0,58.4 L248.0,57.2 L295.0,59.9 L342.0,73.6 L389.0,93.0 L436.0,110.0 L483.0,144.0 L530.0,192.9" fill="none" stroke="#f47230" stroke-width="2"/>
+<circle cx="60.0" cy="58.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="107.0" cy="56.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="154.0" cy="55.1" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="201.0" cy="58.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="248.0" cy="57.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="295.0" cy="59.9" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="342.0" cy="73.6" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="389.0" cy="93.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="436.0" cy="110.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="483.0" cy="144.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="530.0" cy="192.9" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="538.0" y="196.9" fill="#191919">ollama_mejor</text>
+<path d="M60.0,58.0 L107.0,61.8 L154.0,59.9 L201.0,81.6 L248.0,104.4 L295.0,128.0 L342.0,152.3 L389.0,181.1 L436.0,216.7 L483.0,260.8 L530.0,318.8" fill="none" stroke="#00b894" stroke-width="2"/>
+<circle cx="60.0" cy="58.0" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="107.0" cy="61.8" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="154.0" cy="59.9" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="201.0" cy="81.6" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="248.0" cy="104.4" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="295.0" cy="128.0" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="342.0" cy="152.3" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="389.0" cy="181.1" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="436.0" cy="216.7" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="483.0" cy="260.8" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="530.0" cy="318.8" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="538.0" y="322.8" fill="#191919">emb_logistica</text>
+<path d="M60.0,52.0 L107.0,50.8 L154.0,50.1 L201.0,49.3 L248.0,48.5 L295.0,52.0 L342.0,58.8 L389.0,71.7 L436.0,83.3 L483.0,103.0 L530.0,141.9" fill="none" stroke="#6a4ce2" stroke-width="2"/>
+<circle cx="60.0" cy="52.0" r="4" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/>
+<circle cx="107.0" cy="50.8" r="4" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/>
+<circle cx="154.0" cy="50.1" r="4" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/>
+<circle cx="201.0" cy="49.3" r="4" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/>
+<circle cx="248.0" cy="48.5" r="4" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/>
+<circle cx="295.0" cy="52.0" r="4" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/>
+<circle cx="342.0" cy="58.8" r="4" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/>
+<circle cx="389.0" cy="71.7" r="4" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/>
+<circle cx="436.0" cy="83.3" r="4" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/>
+<circle cx="483.0" cy="103.0" r="4" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/>
+<circle cx="530.0" cy="141.9" r="4" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/>
+<text x="538.0" y="145.9" fill="#191919">lora_s0</text>
+</svg>

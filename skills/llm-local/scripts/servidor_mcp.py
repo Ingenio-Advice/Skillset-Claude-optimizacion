@@ -13,6 +13,7 @@ import contextlib
 import fcntl
 import importlib.util
 import json
+import math
 import os
 import re
 import socket
@@ -199,18 +200,59 @@ def _acumular(modelo, data):
         a[1] += int(data.get("eval_count") or 0)
 
 
-def llamar(modelo, mensajes, think=False, formato=None, opciones=None, timeout=300):
-    """Una llamada a /api/chat respetando un solo modelo en memoria. Devuelve el mensaje."""
+def llamar(modelo, mensajes, think=False, formato=None, opciones=None, timeout=300, logprobs=0):
+    """Una llamada a /api/chat respetando un solo modelo en memoria. Devuelve el mensaje.
+    Con logprobs=N (>0) pide las probabilidades por token y las deja en msg["_logprobs"]."""
     cuerpo = {"model": modelo, "messages": mensajes, "stream": False, "think": think,
               "keep_alive": KEEP_ALIVE,
               "options": opciones or {"temperature": 0, "num_ctx": 12288}}
     if formato:
         cuerpo["format"] = formato
+    if logprobs:
+        cuerpo["logprobs"] = True
+        cuerpo["top_logprobs"] = int(logprobs)
     with uso_modelo(modelo):
         with agentes.ranura():
             data = _http("/api/chat", cuerpo, timeout=timeout)
     _acumular(modelo, data)
-    return data.get("message", {}) or {}
+    msg = data.get("message", {}) or {}
+    if logprobs:
+        msg = dict(msg, _logprobs=data.get("logprobs") or [])
+    return msg
+
+
+def umbral_clasificar():
+    """LOCAL_CLASIFICAR_UMBRAL (0–1): si la confianza de Nemotron en la etiqueta queda por debajo,
+    el texto escala a Haiku (o se devuelve como fallo en modo privado). Sin la variable, apagado.
+    Valor y método: benchmarks/intenciones-2026-12/README.md."""
+    v = os.environ.get("LOCAL_CLASIFICAR_UMBRAL", "").strip()
+    if not v:
+        return None
+    try:
+        u = float(v)
+    except ValueError:
+        return None
+    return u if 0 < u < 1 else None
+
+
+def confianza_etiqueta(contenido, etiqueta, logprobs):
+    """Probabilidad conjunta de los tokens que escriben la etiqueta dentro del JSON
+    (exp de la suma de sus logprobs). Sin logprobs utilizables devuelve None."""
+    if not logprobs or not contenido or not etiqueta:
+        return None
+    k = contenido.find("etiqueta")
+    ini = contenido.find(etiqueta, k + 8 if k >= 0 else 0)
+    if ini < 0:
+        return None
+    fin, pos, suma, n = ini + len(etiqueta), 0, 0.0, 0
+    for t in logprobs:
+        tok = t.get("token") or ""
+        a, b = pos, pos + len(tok)
+        pos = b
+        if b > ini and a < fin:
+            suma += float(t.get("logprob") or 0.0)
+            n += 1
+    return math.exp(suma) if n else None
 
 
 def _chat_nemotron(mensajes, herramientas=None, json_fmt=False, tarea_id=""):
@@ -332,6 +374,8 @@ def intento(tipo, nivel, modelo, tarea_id, privado=False):
                      "privado": bool(privado)}
             if res.get("ejemplos") is not None:
                 extra["ejemplos"] = res["ejemplos"]
+            if res.get("confianza") is not None:
+                extra["confianza"] = res["confianza"]
             agentes.registrar(modelo, nivel, propio[0], propio[1], time.time() - t0, tarea_id,
                               extra=extra)
             for otro, (p, e) in acum.items():  # p. ej. Nemotron verificando a Haiku
@@ -777,6 +821,7 @@ def h_clasificar(args):
     sistema = ("Clasificas textos en español. Responde solo JSON {\"etiqueta\": ...} con exactamente "
                f"una de estas etiquetas: {lista}." + (f" {instruccion}" if instruccion else ""))
     historial = Historial("clasificar")
+    umbral = umbral_clasificar()
     t0 = time.time()
     clave = memoria.clave_de("clasificar", json.dumps(sorted(etiquetas), ensure_ascii=False), instruccion)
     vectores, ejemplos_por = recordar("clasificar", clave, textos, privado)
@@ -793,12 +838,20 @@ def h_clasificar(args):
                     {"role": "system", "content": sistema},
                     *pares(ejemplos, lambda e: pregunta(e["entrada"])),
                     {"role": "user", "content": pregunta(texto)}],
-                    formato=esquema)
+                    formato=esquema, logprobs=5 if umbral else 0)
                 datos = json_de_texto(msg.get("content"))
                 errores = validar_esquema(datos, esquema) if datos is not None else ["JSON inválido"]
                 if errores:
                     res["exito"] = False
                     return False, datos, "; ".join(errores)
+                if umbral:
+                    conf = confianza_etiqueta(msg.get("content"), datos.get("etiqueta"),
+                                              msg.get("_logprobs"))
+                    if conf is not None:
+                        res["confianza"] = round(conf, 4)
+                        if conf < umbral:
+                            res["exito"] = False
+                            return False, datos, f"confianza baja ({conf:.2f} < {umbral:g})"
                 # Verificación determinista: la etiqueta debe estar en la lista (enum).
                 # El juez LLM de Nemotron rechazaba aciertos (7 de 30), así que no se usa.
                 res["exito"] = True

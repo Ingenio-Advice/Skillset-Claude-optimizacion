@@ -1,0 +1,141 @@
+{
+ "barrido": [
+  {
+   "nombre": "knn_k1_t0.02",
+   "familia": "knn",
+   "exactitud_dev": 0.7346938775510204,
+   "recall_fda_dev": 0.08823529411764706
+  },
+  {
+   "nombre": "knn_k1_t0.05",
+   "familia": "knn",
+   "exactitud_dev": 0.7346938775510204,
+   "recall_fda_dev": 0.08823529411764706
+  },
+  {
+   "nombre": "knn_k1_t0.1",
+   "familia": "knn",
+   "exactitud_dev": 0.7346938775510204,
+   "recall_fda_dev": 0.08823529411764706
+  },
+  {
+   "nombre": "knn_k3_t0.02",
+   "familia": "knn",
+   "exactitud_dev": 0.7376093294460642,
+   "recall_fda_dev": 0.11764705882352941
+  },
+  {
+   "nombre": "knn_k3_t0.05",
+   "familia": "knn",
+   "exactitud_dev": 0.7288629737609329,
+   "recall_fda_dev": 0.11764705882352941
+  },
+  {
+   "nombre": "knn_k3_t0.1",
+   "familia": "knn",
+   "exactitud_dev": 0.7288629737609329,
+   "recall_fda_dev": 0.11764705882352941
+  },
+  {
+   "nombre": "knn_k5_t0.02",
+   "familia": "knn",
+   "exactitud_dev": 0.7463556851311953,
+   "recall_fda_dev": 0.08823529411764706
+  },
+  {
+   "nombre": "knn_k5_t0.05",
+   "familia": "knn",
+   "exactitud_dev": 0.7434402332361516,
+   "recall_fda_dev": 0.029411764705882353
+  },
+  {
+   "nombre": "knn_k5_t0.1",
+   "familia": "knn",
+   "exactitud_dev": 0.7405247813411079,
+   "recall_fda_dev": 0.029411764705882353
+  },
+  {
+   "nombre": "knn_k10_t0.02",
+   "familia": "knn",
+   "exactitud_dev": 0.7580174927113703,
+   "recall_fda_dev": 0.058823529411764705
+  },
+  {
+   "nombre": "knn_k10_t0.05",
+   "familia": "knn",
+   "exactitud_dev": 0.749271137026239,
+   "recall_fda_dev": 0.0
+  },
+  {
+   "nombre": "knn_k10_t0.1",
+   "familia": "knn",
+   "exactitud_dev": 0.749271137026239,
+   "recall_fda_dev": 0.0
+  },
+  {
+   "nombre": "knn_k20_t0.02",
+   "familia": "knn",
+   "exactitud_dev": 0.7405247813411079,
+   "recall_fda_dev": 0.029411764705882353
+  },
+  {
+   "nombre": "knn_k20_t0.05",
+   "familia": "knn",
+   "exactitud_dev": 0.7230320699708455,
+   "recall_fda_dev": 0.0
+  },
+  {
+   "nombre": "knn_k20_t0.1",
+   "familia": "knn",
+   "exactitud_dev": 0.7230320699708455,
+   "recall_fda_dev": 0.0
+  },
+  {
+   "nombre": "centroide_t0.02",
+   "familia": "centroide",
+   "exactitud_dev": 0.749271137026239,
+   "recall_fda_dev": 0.2647058823529412
+  },
+  {
+   "nombre": "centroide_t0.05",
+   "familia": "centroide",
+   "exactitud_dev": 0.749271137026239,
+   "recall_fda_dev": 0.2647058823529412
+  },
+  {
+   "nombre": "centroide_t0.1",
+   "familia": "centroide",
+   "exactitud_dev": 0.749271137026239,
+   "recall_fda_dev": 0.2647058823529412
+  },
+  {
+   "nombre": "logistica_l20.0001",
+   "familia": "logistica",
+   "exactitud_dev": 0.8338192419825073,
+   "recall_fda_dev": 0.5294117647058824
+  },
+  {
+   "nombre": "logistica_l20.001",
+   "familia": "logistica",
+   "exactitud_dev": 0.8338192419825073,
+   "recall_fda_dev": 0.5
+  },
+  {
+   "nombre": "logistica_l20.01",
+   "familia": "logistica",
+   "exactitud_dev": 0.8017492711370262,
+   "recall_fda_dev": 0.38235294117647056
+  },
+  {
+   "nombre": "logistica_l20.1",
+   "familia": "logistica",
+   "exactitud_dev": 0.7463556851311953,
+   "recall_fda_dev": 0.08823529411764706
+  }
+ ],
+ "elegidos": {
+  "knn": "knn_k10_t0.02",
+  "centroide": "centroide_t0.02",
+  "logistica": "logistica_l20.0001"
+ }
+}

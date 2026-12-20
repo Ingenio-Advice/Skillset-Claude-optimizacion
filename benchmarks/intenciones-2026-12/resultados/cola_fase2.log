@@ -1,0 +1,85 @@
+seleccion: PROMPT=knn8 DEFS=contrastiva K=8 POR=0 LR=5e-05 LORA=lr5e-5_s0
+== dev/ollama_base 21:21
+{"n": 343, "aciertos": 311, "exactitud": 0.9067, "ic95": [0.8746, 0.9359], "macro_f1": 0.9066, "recall_fda": 0.6471, "seg_por_texto": 0.248, "prompt_tokens_medio": 852.8, "variante": {"conjunto": "dev", "nombre": "ollama_base", "defs": "orig", "k": 0, "por_etiqueta": 0, "adaptador": null, "limite": 0, "motor": "ollama", "cache_prefijo": false}, "segundos": 85.0, "memoria_pico_gb": 15.42}
+== dev/ollama_mejor 21:22
+{"n": 343, "aciertos": 326, "exactitud": 0.9504, "ic95": [0.9271, 0.9708], "macro_f1": 0.9511, "recall_fda": 0.9118, "seg_por_texto": 0.467, "prompt_tokens_medio": 1868.4, "variante": {"conjunto": "dev", "nombre": "ollama_mejor", "defs": "contrastiva", "k": 8, "por_etiqueta": 0, "adaptador": null, "limite": 0, "motor": "ollama", "cache_prefijo": false}, "segundos": 160.4, "memoria_pico_gb": 17.19}
+== dev/lora_knn 21:25
+{"n": 343, "aciertos": 327, "exactitud": 0.9534, "ic95": [0.93, 0.9738], "macro_f1": 0.9576, "recall_fda": 0.8824, "seg_por_texto": 0.976, "prompt_tokens_medio": 1376.4, "variante": {"conjunto": "dev", "nombre": "lora_knn", "defs": "orig", "k": 8, "por_etiqueta": 0, "adaptador": "adaptadores/lr5e-5_s0/mejor", "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 334.9, "memoria_pico_gb": 6.07}
+== dev/lora_s0 21:30
+{"n": 343, "aciertos": 329, "exactitud": 0.9592, "ic95": [0.9359, 0.9796], "macro_f1": 0.9623, "recall_fda": 0.9412, "seg_por_texto": 0.596, "prompt_tokens_medio": 860.8, "variante": {"conjunto": "dev", "nombre": "lora_s0", "defs": "orig", "k": 0, "por_etiqueta": 0, "adaptador": "adaptadores/lr5e-5_s0/mejor", "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 204.3, "memoria_pico_gb": 5.83}
+== dev/lora_cache 21:34
+{"n": 343, "aciertos": 329, "exactitud": 0.9592, "ic95": [0.9359, 0.9796], "macro_f1": 0.9623, "recall_fda": 0.9412, "seg_por_texto": 0.084, "prompt_tokens_medio": 860.8, "variante": {"conjunto": "dev", "nombre": "lora_cache", "defs": "orig", "k": 0, "por_etiqueta": 0, "adaptador": "adaptadores/lr5e-5_s0/mejor", "limite": 0, "motor": "mlx", "cache_prefijo": true}, "segundos": 28.8, "memoria_pico_gb": 5.38}
+== LoRA corto_s0 21:34
+corto_s0 it57 dev 0.851 fda 0.3529
+corto_s0 it114 dev 0.924 fda 0.8529
+corto_s0 it171 dev 0.915 fda 0.7353
+corto_s0 it228 dev 0.910 fda 0.6176
+corto_s0 it285 dev 0.918 fda 0.7059
+corto_s0 it342 dev 0.915 fda 0.6765
+{"nombre": "corto_s0", "mejor": {"iter": 114, "exactitud_dev": 0.9242, "recall_fda_dev": 0.8529, "macro_f1_dev": 0.9284, "val_loss": 0.013, "seg_por_texto": 0.175}, "seg_entrenamiento": 783}
+== LoRA lr5e-5_s1 21:54
+== REANUDADA tras reinicio Sat Dec 19 23:16:54 -05 2026
+seleccion: PROMPT=knn8 DEFS=contrastiva K=8 POR=0 LR=5e-05 LORA=lr5e-5_s0
+ya: dev/ollama_base
+ya: dev/ollama_mejor
+ya: dev/lora_knn
+ya: dev/lora_s0
+ya: dev/lora_cache
+== LoRA lr5e-5_s1 23:16
+lr5e-5_s1 it114 dev 0.930 fda 0.5882
+lr5e-5_s1 it228 dev 0.942 fda 0.7941
+lr5e-5_s1 it342 dev 0.942 fda 0.8529
+lr5e-5_s1 it456 dev 0.950 fda 0.8529
+lr5e-5_s1 it570 dev 0.950 fda 0.8529
+lr5e-5_s1 it684 dev 0.950 fda 0.8529
+{"nombre": "lr5e-5_s1", "mejor": {"iter": 456, "exactitud_dev": 0.9504, "recall_fda_dev": 0.8529, "macro_f1_dev": 0.9554, "val_loss": 0.009, "seg_por_texto": 0.571}, "seg_entrenamiento": 5299}
+== LoRA lr5e-5_s2 01:04
+lr5e-5_s2 it114 dev 0.918 fda 0.6765
+lr5e-5_s2 it228 dev 0.956 fda 0.8824
+lr5e-5_s2 it342 dev 0.956 fda 0.8824
+lr5e-5_s2 it456 dev 0.953 fda 0.8824
+lr5e-5_s2 it570 dev 0.936 fda 0.7059
+lr5e-5_s2 it684 dev 0.936 fda 0.7059
+{"nombre": "lr5e-5_s2", "mejor": {"iter": 228, "exactitud_dev": 0.9563, "recall_fda_dev": 0.8824, "macro_f1_dev": 0.962, "val_loss": 0.009, "seg_por_texto": 0.569}, "seg_entrenamiento": 5167}
+== test/base 02:50
+{"n": 645, "aciertos": 582, "exactitud": 0.9023, "ic95": [0.8791, 0.9256], "macro_f1": 0.8993, "recall_fda": 0.746, "seg_por_texto": 0.435, "prompt_tokens_medio": 859.9, "variante": {"conjunto": "test", "nombre": "base", "defs": "orig", "k": 0, "por_etiqueta": 0, "adaptador": null, "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 280.7, "memoria_pico_gb": 5.43}
+== test/mejor_prompt 02:55
+{"n": 645, "aciertos": 602, "exactitud": 0.9333, "ic95": [0.9147, 0.9519], "macro_f1": 0.934, "recall_fda": 0.8413, "seg_por_texto": 0.987, "prompt_tokens_medio": 1871.4, "variante": {"conjunto": "test", "nombre": "mejor_prompt", "defs": "contrastiva", "k": 8, "por_etiqueta": 0, "adaptador": null, "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 636.8, "memoria_pico_gb": 6.17}
+== test/lora_s0 03:06
+{"n": 645, "aciertos": 611, "exactitud": 0.9473, "ic95": [0.9287, 0.9643], "macro_f1": 0.9463, "recall_fda": 0.9365, "seg_por_texto": 0.566, "prompt_tokens_medio": 859.9, "variante": {"conjunto": "test", "nombre": "lora_s0", "defs": "orig", "k": 0, "por_etiqueta": 0, "adaptador": "adaptadores/lr5e-5_s0/mejor", "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 364.8, "memoria_pico_gb": 5.84}
+== test/lora_s1 03:12
+{"n": 645, "aciertos": 620, "exactitud": 0.9612, "ic95": [0.9457, 0.9752], "macro_f1": 0.962, "recall_fda": 0.9048, "seg_por_texto": 0.565, "prompt_tokens_medio": 859.9, "variante": {"conjunto": "test", "nombre": "lora_s1", "defs": "orig", "k": 0, "por_etiqueta": 0, "adaptador": "adaptadores/lr5e-5_s1/mejor", "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 364.7, "memoria_pico_gb": 5.84}
+== test/lora_s2 03:18
+{"n": 645, "aciertos": 615, "exactitud": 0.9535, "ic95": [0.9364, 0.969], "macro_f1": 0.9535, "recall_fda": 0.9048, "seg_por_texto": 0.565, "prompt_tokens_medio": 859.9, "variante": {"conjunto": "test", "nombre": "lora_s2", "defs": "orig", "k": 0, "por_etiqueta": 0, "adaptador": "adaptadores/lr5e-5_s2/mejor", "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 364.5, "memoria_pico_gb": 5.84}
+== test/lora_knn 03:24
+{"n": 645, "aciertos": 611, "exactitud": 0.9473, "ic95": [0.9302, 0.9643], "macro_f1": 0.9495, "recall_fda": 0.8571, "seg_por_texto": 0.907, "prompt_tokens_medio": 1371.4, "variante": {"conjunto": "test", "nombre": "lora_knn", "defs": "orig", "k": 8, "por_etiqueta": 0, "adaptador": "adaptadores/lr5e-5_s0/mejor", "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 585.0, "memoria_pico_gb": 6.14}
+== test/lora_cache 03:34
+{"n": 645, "aciertos": 611, "exactitud": 0.9473, "ic95": [0.9287, 0.9643], "macro_f1": 0.9463, "recall_fda": 0.9365, "seg_por_texto": 0.083, "prompt_tokens_medio": 859.9, "variante": {"conjunto": "test", "nombre": "lora_cache", "defs": "orig", "k": 0, "por_etiqueta": 0, "adaptador": "adaptadores/lr5e-5_s0/mejor", "limite": 0, "motor": "mlx", "cache_prefijo": true}, "segundos": 53.4, "memoria_pico_gb": 5.38}
+== test/lora_corto 03:35
+{"n": 645, "aciertos": 599, "exactitud": 0.9287, "ic95": [0.9085, 0.9488], "macro_f1": 0.9279, "recall_fda": 0.873, "seg_por_texto": 0.167, "prompt_tokens_medio": 221.9, "variante": {"conjunto": "test", "nombre": "lora_corto", "defs": "ninguna", "k": 0, "por_etiqueta": 0, "adaptador": "adaptadores/corto_s0/mejor", "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 107.5, "memoria_pico_gb": 5.29}
+== test/ollama_base 03:37
+{"n": 645, "aciertos": 581, "exactitud": 0.9008, "ic95": [0.8775, 0.9225], "macro_f1": 0.9009, "recall_fda": 0.619, "seg_por_texto": 0.252, "prompt_tokens_medio": 851.9, "variante": {"conjunto": "test", "nombre": "ollama_base", "defs": "orig", "k": 0, "por_etiqueta": 0, "adaptador": null, "limite": 0, "motor": "ollama", "cache_prefijo": false}, "segundos": 162.6, "memoria_pico_gb": 19.46}
+== test/ollama_mejor 03:39
+{"n": 645, "aciertos": 594, "exactitud": 0.9209, "ic95": [0.8992, 0.9411], "macro_f1": 0.9216, "recall_fda": 0.8413, "seg_por_texto": 0.441, "prompt_tokens_medio": 1863.4, "variante": {"conjunto": "test", "nombre": "ollama_mejor", "defs": "contrastiva", "k": 8, "por_etiqueta": 0, "adaptador": null, "limite": 0, "motor": "ollama", "cache_prefijo": false}, "segundos": 284.6, "memoria_pico_gb": 17.13}
+== legado/base 03:44
+{"n": 120, "aciertos": 104, "exactitud": 0.8667, "ic95": [0.8, 0.925], "macro_f1": 0.8693, "recall_fda": 0.4, "seg_por_texto": 0.417, "prompt_tokens_medio": 876.6, "variante": {"conjunto": "legado", "nombre": "base", "defs": "orig", "k": 0, "por_etiqueta": 0, "adaptador": null, "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 50.1, "memoria_pico_gb": 5.64}
+== legado/mejor_prompt 03:45
+{"n": 120, "aciertos": 101, "exactitud": 0.8417, "ic95": [0.775, 0.9], "macro_f1": 0.8093, "recall_fda": 0.5333, "seg_por_texto": 0.949, "prompt_tokens_medio": 1879.2, "variante": {"conjunto": "legado", "nombre": "mejor_prompt", "defs": "contrastiva", "k": 8, "por_etiqueta": 0, "adaptador": null, "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 114.0, "memoria_pico_gb": 6.36}
+== legado/lora_s0 03:47
+{"n": 120, "aciertos": 108, "exactitud": 0.9, "ic95": [0.8417, 0.95], "macro_f1": 0.8985, "recall_fda": 0.6, "seg_por_texto": 0.557, "prompt_tokens_medio": 876.6, "variante": {"conjunto": "legado", "nombre": "lora_s0", "defs": "orig", "k": 0, "por_etiqueta": 0, "adaptador": "adaptadores/lr5e-5_s0/mejor", "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 66.9, "memoria_pico_gb": 5.85}
+== legado/lora_s1 03:48
+{"n": 120, "aciertos": 108, "exactitud": 0.9, "ic95": [0.8417, 0.95], "macro_f1": 0.8899, "recall_fda": 0.6, "seg_por_texto": 0.56, "prompt_tokens_medio": 876.6, "variante": {"conjunto": "legado", "nombre": "lora_s1", "defs": "orig", "k": 0, "por_etiqueta": 0, "adaptador": "adaptadores/lr5e-5_s1/mejor", "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 67.3, "memoria_pico_gb": 5.85}
+== legado/lora_s2 03:49
+{"n": 120, "aciertos": 107, "exactitud": 0.8917, "ic95": [0.8333, 0.9417], "macro_f1": 0.8849, "recall_fda": 0.5333, "seg_por_texto": 0.571, "prompt_tokens_medio": 876.6, "variante": {"conjunto": "legado", "nombre": "lora_s2", "defs": "orig", "k": 0, "por_etiqueta": 0, "adaptador": "adaptadores/lr5e-5_s2/mejor", "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 68.6, "memoria_pico_gb": 5.85}
+== legado/lora_knn 03:50
+{"n": 120, "aciertos": 103, "exactitud": 0.8583, "ic95": [0.7917, 0.9167], "macro_f1": 0.844, "recall_fda": 0.4667, "seg_por_texto": 0.914, "prompt_tokens_medio": 1379.2, "variante": {"conjunto": "legado", "nombre": "lora_knn", "defs": "orig", "k": 8, "por_etiqueta": 0, "adaptador": "adaptadores/lr5e-5_s0/mejor", "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 109.7, "memoria_pico_gb": 6.17}
+== legado/lora_cache 03:52
+{"n": 120, "aciertos": 108, "exactitud": 0.9, "ic95": [0.8417, 0.95], "macro_f1": 0.8985, "recall_fda": 0.6, "seg_por_texto": 0.095, "prompt_tokens_medio": 876.6, "variante": {"conjunto": "legado", "nombre": "lora_cache", "defs": "orig", "k": 0, "por_etiqueta": 0, "adaptador": "adaptadores/lr5e-5_s0/mejor", "limite": 0, "motor": "mlx", "cache_prefijo": true}, "segundos": 11.4, "memoria_pico_gb": 5.66}
+== legado/lora_corto 03:53
+{"n": 120, "aciertos": 101, "exactitud": 0.8417, "ic95": [0.775, 0.9], "macro_f1": 0.8348, "recall_fda": 0.5333, "seg_por_texto": 0.18, "prompt_tokens_medio": 238.6, "variante": {"conjunto": "legado", "nombre": "lora_corto", "defs": "ninguna", "k": 0, "por_etiqueta": 0, "adaptador": "adaptadores/corto_s0/mejor", "limite": 0, "motor": "mlx", "cache_prefijo": false}, "segundos": 21.6, "memoria_pico_gb": 5.64}
+== legado/ollama_base 03:53
+{"n": 120, "aciertos": 106, "exactitud": 0.8833, "ic95": [0.825, 0.9417], "macro_f1": 0.8895, "recall_fda": 0.4, "seg_por_texto": 0.246, "prompt_tokens_medio": 868.6, "variante": {"conjunto": "legado", "nombre": "ollama_base", "defs": "orig", "k": 0, "por_etiqueta": 0, "adaptador": null, "limite": 0, "motor": "ollama", "cache_prefijo": false}, "segundos": 29.5, "memoria_pico_gb": 18.16}
+== legado/ollama_mejor 03:53
+{"n": 120, "aciertos": 104, "exactitud": 0.8667, "ic95": [0.8, 0.925], "macro_f1": 0.879, "recall_fda": 0.4, "seg_por_texto": 0.474, "prompt_tokens_medio": 1871.2, "variante": {"conjunto": "legado", "nombre": "ollama_mejor", "defs": "contrastiva", "k": 8, "por_etiqueta": 0, "adaptador": null, "limite": 0, "motor": "ollama", "cache_prefijo": false}, "segundos": 56.9, "memoria_pico_gb": 14.07}
+{'n': 100, 'seg_medio': 0.0169, 'seg_p50': 0.0152, 'seg_p95': 0.0212}
+LISTO-FASE2 Sun Dec 20 03:55:00 -05 2026

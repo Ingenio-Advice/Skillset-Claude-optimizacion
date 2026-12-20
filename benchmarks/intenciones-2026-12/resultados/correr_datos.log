@@ -1,0 +1,126 @@
+gpt-oss:20b: 134 lotes pendientes
+  5/134
+  10/134
+  15/134
+  20/134
+  25/134
+  30/134
+  35/134
+  40/134
+  45/134
+  50/134
+  55/134
+  60/134
+  65/134
+  70/134
+  75/134
+  80/134
+  85/134
+  90/134
+  95/134
+  100/134
+  105/134
+  110/134
+  115/134
+  120/134
+  125/134
+  130/134
+  134/134
+listo: 1056 mensajes en /Users/jj/Developer/skills-optimizacion/.claude/worktrees/mezcla-etapa5-5f118b/benchmarks/intenciones-2026-12/datos/crudo_prueba.json
+gpt-oss:20b juzga 1044 mensajes de prueba en 105 lotes
+  10/105
+  20/105
+  30/105
+  40/105
+  50/105
+  60/105
+  70/105
+  80/105
+  90/105
+  100/105
+  105/105
+listo: acuerdo con la etiqueta pedida 88.0%
+qwen3:14b: 136 lotes pendientes
+  5/136
+  10/136
+  15/136
+  20/136
+  25/136
+  30/136
+  35/136
+  40/136
+  45/136
+  50/136
+  55/136
+  60/136
+  65/136
+  70/136
+  75/136
+  80/136
+  85/136
+  90/136
+  95/136
+  100/136
+  105/136
+  110/136
+  115/136
+  120/136
+  125/136
+  130/136
+  135/136
+  136/136
+listo: 1620 mensajes en /Users/jj/Developer/skills-optimizacion/.claude/worktrees/mezcla-etapa5-5f118b/benchmarks/intenciones-2026-12/datos/crudo_entrenamiento.json
+qwen3:14b juzga 1056 mensajes de prueba en 106 lotes
+  10/106
+  20/106
+  30/106
+  40/106
+  50/106
+  60/106
+  70/106
+  80/106
+  90/106
+  100/106
+  106/106
+listo: acuerdo con la etiqueta pedida 84.7%
+qwen3:14b juzga 1620 mensajes de entrenamiento en 162 lotes
+  10/162
+  20/162
+  30/162
+  40/162
+  50/162
+  60/162
+  70/162
+  80/162
+  90/162
+  100/162
+  110/162
+  120/162
+  130/162
+  140/162
+  150/162
+  160/162
+  162/162
+listo: acuerdo con la etiqueta pedida 85.5%
+{
+ "prueba": {
+  "generados": 1056,
+  "descartes": {
+   "ambos_jueces_otra": 67,
+   "sin_juicio": 0
+  },
+  "final": 988,
+  "disputados": 136
+ },
+ "entrenamiento": {
+  "generados": 1620,
+  "tras_juez": 1385,
+  "contaminados_borrados": 2,
+  "final": 1375
+ },
+ "dev": 343,
+ "test": 645,
+ "train": 1375,
+ "legado": 120
+}
+LISTO

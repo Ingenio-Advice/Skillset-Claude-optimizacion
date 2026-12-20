@@ -1,0 +1,6302 @@
+{
+ "conjuntos": {
+  "dev": {
+   "mejor": "lora_cache",
+   "variantes": {
+    "lora_cache": {
+     "n": 343,
+     "aciertos": 329,
+     "exactitud": 0.9592,
+     "ic95": [
+      0.9388,
+      0.9796
+     ],
+     "macro_f1": 0.9623,
+     "recall_fda": 0.9412,
+     "ic95_recall_fda": [
+      0.8518,
+      1.0
+     ],
+     "seg_por_texto": 0.084,
+     "seg_p95": 0.114,
+     "prompt_tokens_medio": 860.8,
+     "por_etiqueta": {
+      "saludo": 0.909,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.938,
+      "cobro_doble_o_errado": 0.938,
+      "olvide_pagar": 0.875,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.929,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 1.0,
+      "falla_equipo": 0.875,
+      "producto_mal_estado": 0.938,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 0.833,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.938,
+      "fuera_de_alcance": 0.941
+     },
+     "descripcion": "LoRA + caché KV del system prompt",
+     "memoria_pico_gb": 5.38,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 1,
+      "solo_b_acierta": 19,
+      "p": 0.0,
+      "diferencia": 0.0525
+     },
+     "etiquetas_peores_que_base": {
+      "falla_equipo": -0.063
+     }
+    },
+    "lora_s0": {
+     "n": 343,
+     "aciertos": 329,
+     "exactitud": 0.9592,
+     "ic95": [
+      0.9388,
+      0.9796
+     ],
+     "macro_f1": 0.9623,
+     "recall_fda": 0.9412,
+     "ic95_recall_fda": [
+      0.8518,
+      1.0
+     ],
+     "seg_por_texto": 0.596,
+     "seg_p95": 0.639,
+     "prompt_tokens_medio": 860.8,
+     "por_etiqueta": {
+      "saludo": 0.909,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.938,
+      "cobro_doble_o_errado": 0.938,
+      "olvide_pagar": 0.875,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.929,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 1.0,
+      "falla_equipo": 0.875,
+      "producto_mal_estado": 0.938,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 0.833,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.938,
+      "fuera_de_alcance": 0.941
+     },
+     "descripcion": "LoRA (semilla 0)",
+     "memoria_pico_gb": 5.83,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 1,
+      "solo_b_acierta": 19,
+      "p": 0.0,
+      "diferencia": 0.0525
+     },
+     "etiquetas_peores_que_base": {
+      "falla_equipo": -0.063
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 0,
+      "solo_b_acierta": 0,
+      "p": 1.0,
+      "diferencia": 0.0
+     }
+    },
+    "lora_knn": {
+     "n": 343,
+     "aciertos": 327,
+     "exactitud": 0.9534,
+     "ic95": [
+      0.93,
+      0.9738
+     ],
+     "macro_f1": 0.9576,
+     "recall_fda": 0.8824,
+     "ic95_recall_fda": [
+      0.7647,
+      0.973
+     ],
+     "seg_por_texto": 0.976,
+     "seg_p95": 1.118,
+     "prompt_tokens_medio": 1376.4,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.938,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 0.938,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.929,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 0.938,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.867,
+      "falla_equipo": 0.938,
+      "producto_mal_estado": 0.938,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.933,
+      "hablar_con_persona": 0.917,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.875,
+      "fuera_de_alcance": 0.882
+     },
+     "descripcion": "LoRA + kNN en el prompt",
+     "memoria_pico_gb": 6.07,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 6,
+      "solo_b_acierta": 22,
+      "p": 0.0037,
+      "diferencia": 0.0466
+     },
+     "etiquetas_peores_que_base": {
+      "como_funciona_compra": -0.062,
+      "proveedor_ofrecer_productos": -0.063
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 9,
+      "solo_b_acierta": 7,
+      "p": 0.8036,
+      "diferencia": -0.0058
+     }
+    },
+    "ollama_mejor": {
+     "n": 343,
+     "aciertos": 326,
+     "exactitud": 0.9504,
+     "ic95": [
+      0.9271,
+      0.9708
+     ],
+     "macro_f1": 0.9511,
+     "recall_fda": 0.9118,
+     "ic95_recall_fda": [
+      0.8108,
+      1.0
+     ],
+     "seg_por_texto": 0.467,
+     "seg_p95": 0.555,
+     "prompt_tokens_medio": 1868.4,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.938,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.875,
+      "cobro_doble_o_errado": 0.875,
+      "olvide_pagar": 0.938,
+      "producto_agotado": 0.941,
+      "sugerir_producto": 0.857,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 0.938,
+      "falla_autopago": 1.0,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.933,
+      "hablar_con_persona": 0.833,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.938,
+      "fuera_de_alcance": 0.912
+     },
+     "descripcion": "Nemotron por Ollama (producción), mejor prompt",
+     "memoria_pico_gb": 17.19,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 9,
+      "solo_b_acierta": 24,
+      "p": 0.0135,
+      "diferencia": 0.0437
+     },
+     "etiquetas_peores_que_base": {
+      "como_funciona_compra": -0.062,
+      "pago_rechazado": -0.063,
+      "cobro_doble_o_errado": -0.063,
+      "producto_agotado": -0.059,
+      "horario_punto": -0.062
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 11,
+      "solo_b_acierta": 8,
+      "p": 0.6476,
+      "diferencia": -0.0087
+     }
+    },
+    "knn8": {
+     "n": 343,
+     "aciertos": 324,
+     "exactitud": 0.9446,
+     "ic95": [
+      0.9184,
+      0.9679
+     ],
+     "macro_f1": 0.9469,
+     "recall_fda": 0.8235,
+     "ic95_recall_fda": [
+      0.6875,
+      0.9412
+     ],
+     "seg_por_texto": 1.141,
+     "seg_p95": 1.342,
+     "prompt_tokens_medio": 1876.4,
+     "por_etiqueta": {
+      "saludo": 0.818,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.938,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.938,
+      "cobro_doble_o_errado": 0.938,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.857,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.867,
+      "falla_equipo": 0.938,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.933,
+      "hablar_con_persona": 0.917,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.938,
+      "fuera_de_alcance": 0.824
+     },
+     "descripcion": "+ kNN few-shot k=8",
+     "memoria_pico_gb": 6.11,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 9,
+      "solo_b_acierta": 22,
+      "p": 0.0294,
+      "diferencia": 0.0379
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.091,
+      "como_funciona_compra": -0.062
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 12,
+      "solo_b_acierta": 7,
+      "p": 0.3593,
+      "diferencia": -0.0146
+     }
+    },
+    "mejor_prompt": {
+     "n": 343,
+     "aciertos": 324,
+     "exactitud": 0.9446,
+     "ic95": [
+      0.9184,
+      0.9679
+     ],
+     "macro_f1": 0.9469,
+     "recall_fda": 0.8235,
+     "ic95_recall_fda": [
+      0.6875,
+      0.9412
+     ],
+     "seg_por_texto": 1.141,
+     "seg_p95": 1.342,
+     "prompt_tokens_medio": 1876.4,
+     "por_etiqueta": {
+      "saludo": 0.818,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.938,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.938,
+      "cobro_doble_o_errado": 0.938,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.857,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.867,
+      "falla_equipo": 0.938,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.933,
+      "hablar_con_persona": 0.917,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.938,
+      "fuera_de_alcance": 0.824
+     },
+     "descripcion": "Mejor prompt elegido en dev",
+     "memoria_pico_gb": 6.11,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 9,
+      "solo_b_acierta": 22,
+      "p": 0.0294,
+      "diferencia": 0.0379
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.091,
+      "como_funciona_compra": -0.062
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 12,
+      "solo_b_acierta": 7,
+      "p": 0.3593,
+      "diferencia": -0.0146
+     }
+    },
+    "contrastiva": {
+     "n": 343,
+     "aciertos": 322,
+     "exactitud": 0.9388,
+     "ic95": [
+      0.9125,
+      0.9621
+     ],
+     "macro_f1": 0.9406,
+     "recall_fda": 0.8824,
+     "ic95_recall_fda": [
+      0.76,
+      0.973
+     ],
+     "seg_por_texto": 0.945,
+     "seg_p95": 1.129,
+     "prompt_tokens_medio": 1360.8,
+     "por_etiqueta": {
+      "saludo": 0.818,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.938,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.875,
+      "cobro_doble_o_errado": 0.875,
+      "olvide_pagar": 0.938,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.929,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 0.875,
+      "horario_punto": 1.0,
+      "falla_autopago": 1.0,
+      "falla_equipo": 0.938,
+      "producto_mal_estado": 0.938,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.933,
+      "hablar_con_persona": 0.833,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.938,
+      "fuera_de_alcance": 0.882
+     },
+     "descripcion": "+ definiciones contrastivas",
+     "memoria_pico_gb": 5.71,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 5,
+      "solo_b_acierta": 16,
+      "p": 0.0266,
+      "diferencia": 0.0321
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.091,
+      "como_funciona_compra": -0.062,
+      "pago_rechazado": -0.063,
+      "cobro_doble_o_errado": -0.063,
+      "precio_no_coincide": -0.063
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 11,
+      "solo_b_acierta": 4,
+      "p": 0.1185,
+      "diferencia": -0.0204
+     }
+    },
+    "knn4": {
+     "n": 343,
+     "aciertos": 321,
+     "exactitud": 0.9359,
+     "ic95": [
+      0.9096,
+      0.9592
+     ],
+     "macro_f1": 0.9378,
+     "recall_fda": 0.9118,
+     "ic95_recall_fda": [
+      0.8,
+      1.0
+     ],
+     "seg_por_texto": 1.128,
+     "seg_p95": 1.455,
+     "prompt_tokens_medio": 1620.2,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.875,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.875,
+      "cobro_doble_o_errado": 0.875,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.714,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 0.875,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.933,
+      "falla_equipo": 0.938,
+      "producto_mal_estado": 0.938,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.933,
+      "hablar_con_persona": 0.917,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.875,
+      "fuera_de_alcance": 0.912
+     },
+     "descripcion": "+ kNN few-shot k=4",
+     "memoria_pico_gb": 5.88,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 12,
+      "solo_b_acierta": 22,
+      "p": 0.1214,
+      "diferencia": 0.0292
+     },
+     "etiquetas_peores_que_base": {
+      "como_funciona_compra": -0.125,
+      "pago_rechazado": -0.063,
+      "cobro_doble_o_errado": -0.063,
+      "precio_no_coincide": -0.063,
+      "proveedor_ofrecer_productos": -0.063
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 16,
+      "solo_b_acierta": 8,
+      "p": 0.1516,
+      "diferencia": -0.0233
+     }
+    },
+    "knn16_bal2": {
+     "n": 343,
+     "aciertos": 320,
+     "exactitud": 0.9329,
+     "ic95": [
+      0.9038,
+      0.9563
+     ],
+     "macro_f1": 0.9351,
+     "recall_fda": 0.9118,
+     "ic95_recall_fda": [
+      0.8,
+      1.0
+     ],
+     "seg_por_texto": 1.607,
+     "seg_p95": 1.899,
+     "prompt_tokens_medio": 2395.5,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.938,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.812,
+      "cobro_doble_o_errado": 0.875,
+      "olvide_pagar": 0.875,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.643,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.933,
+      "falla_equipo": 0.938,
+      "producto_mal_estado": 0.938,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.933,
+      "hablar_con_persona": 0.917,
+      "empresa_visita_tecnica": 0.941,
+      "proveedor_ofrecer_productos": 0.938,
+      "fuera_de_alcance": 0.912
+     },
+     "descripcion": "+ kNN few-shot k=16 balanceado (2 por etiqueta)",
+     "memoria_pico_gb": 6.51,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 12,
+      "solo_b_acierta": 21,
+      "p": 0.1628,
+      "diferencia": 0.0262
+     },
+     "etiquetas_peores_que_base": {
+      "como_funciona_compra": -0.062,
+      "pago_rechazado": -0.126,
+      "cobro_doble_o_errado": -0.063,
+      "empresa_visita_tecnica": -0.059
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 15,
+      "solo_b_acierta": 6,
+      "p": 0.0784,
+      "diferencia": -0.0262
+     }
+    },
+    "knn16": {
+     "n": 343,
+     "aciertos": 319,
+     "exactitud": 0.93,
+     "ic95": [
+      0.9009,
+      0.9563
+     ],
+     "macro_f1": 0.9319,
+     "recall_fda": 0.8235,
+     "ic95_recall_fda": [
+      0.6875,
+      0.9412
+     ],
+     "seg_por_texto": 1.536,
+     "seg_p95": 1.949,
+     "prompt_tokens_medio": 2392.6,
+     "por_etiqueta": {
+      "saludo": 0.909,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.875,
+      "cobro_doble_o_errado": 0.875,
+      "olvide_pagar": 0.938,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.714,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 0.938,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.8,
+      "falla_equipo": 0.938,
+      "producto_mal_estado": 0.938,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.933,
+      "hablar_con_persona": 0.917,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.824
+     },
+     "descripcion": "+ kNN few-shot k=16",
+     "memoria_pico_gb": 6.5,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 13,
+      "solo_b_acierta": 21,
+      "p": 0.2295,
+      "diferencia": 0.0233
+     },
+     "etiquetas_peores_que_base": {
+      "pago_rechazado": -0.063,
+      "cobro_doble_o_errado": -0.063
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 17,
+      "solo_b_acierta": 7,
+      "p": 0.0639,
+      "diferencia": -0.0292
+     }
+    },
+    "knn4_bal2": {
+     "n": 343,
+     "aciertos": 316,
+     "exactitud": 0.9213,
+     "ic95": [
+      0.8921,
+      0.9475
+     ],
+     "macro_f1": 0.9236,
+     "recall_fda": 0.8824,
+     "ic95_recall_fda": [
+      0.7586,
+      0.973
+     ],
+     "seg_por_texto": 1.013,
+     "seg_p95": 1.198,
+     "prompt_tokens_medio": 1617.9,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.875,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.875,
+      "cobro_doble_o_errado": 0.875,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.714,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 0.812,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.867,
+      "falla_equipo": 0.938,
+      "producto_mal_estado": 0.875,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.933,
+      "hablar_con_persona": 0.917,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.812,
+      "fuera_de_alcance": 0.882
+     },
+     "descripcion": "+ kNN few-shot k=4 balanceado (2 por etiqueta)",
+     "memoria_pico_gb": 5.88,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 16,
+      "solo_b_acierta": 21,
+      "p": 0.5114,
+      "diferencia": 0.0146
+     },
+     "etiquetas_peores_que_base": {
+      "como_funciona_compra": -0.125,
+      "pago_rechazado": -0.063,
+      "cobro_doble_o_errado": -0.063,
+      "precio_no_coincide": -0.126,
+      "producto_mal_estado": -0.063,
+      "proveedor_ofrecer_productos": -0.126
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 20,
+      "solo_b_acierta": 7,
+      "p": 0.0192,
+      "diferencia": -0.0379
+     }
+    },
+    "haiku_contrastiva": {
+     "n": 343,
+     "aciertos": 315,
+     "exactitud": 0.9184,
+     "ic95": [
+      0.8892,
+      0.9446
+     ],
+     "macro_f1": 0.9133,
+     "recall_fda": 0.9412,
+     "ic95_recall_fda": [
+      0.8484,
+      1.0
+     ],
+     "seg_por_texto": 4.433,
+     "seg_p95": 6.016,
+     "prompt_tokens_medio": 3075.5,
+     "por_etiqueta": {
+      "saludo": 0.818,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.875,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 0.938,
+      "olvide_pagar": 0.938,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.857,
+      "consulta_precio": 0.938,
+      "precio_no_coincide": 0.812,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.867,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 0.938,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.867,
+      "hablar_con_persona": 0.667,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.688,
+      "fuera_de_alcance": 0.941
+     },
+     "descripcion": "Haiku 5.5 por API, definiciones contrastivas",
+     "memoria_pico_gb": null,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 18,
+      "solo_b_acierta": 22,
+      "p": 0.6358,
+      "diferencia": 0.0117
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.091,
+      "como_funciona_compra": -0.125,
+      "consulta_precio": -0.062,
+      "precio_no_coincide": -0.126,
+      "queja_general": -0.066,
+      "hablar_con_persona": -0.166,
+      "proveedor_ofrecer_productos": -0.25
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 22,
+      "solo_b_acierta": 8,
+      "p": 0.0161,
+      "diferencia": -0.0408
+     }
+    },
+    "knn8_bal2": {
+     "n": 343,
+     "aciertos": 312,
+     "exactitud": 0.9096,
+     "ic95": [
+      0.8776,
+      0.9388
+     ],
+     "macro_f1": 0.9094,
+     "recall_fda": 0.8824,
+     "ic95_recall_fda": [
+      0.7586,
+      0.973
+     ],
+     "seg_por_texto": 1.117,
+     "seg_p95": 1.292,
+     "prompt_tokens_medio": 1875.6,
+     "por_etiqueta": {
+      "saludo": 0.909,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.938,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.875,
+      "cobro_doble_o_errado": 0.938,
+      "olvide_pagar": 0.875,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.643,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 0.875,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.8,
+      "falla_equipo": 0.938,
+      "producto_mal_estado": 0.875,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.933,
+      "hablar_con_persona": 0.833,
+      "empresa_visita_tecnica": 0.941,
+      "proveedor_ofrecer_productos": 0.812,
+      "fuera_de_alcance": 0.882
+     },
+     "descripcion": "+ kNN few-shot k=8 balanceado (2 por etiqueta)",
+     "memoria_pico_gb": 6.02,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 18,
+      "solo_b_acierta": 19,
+      "p": 1.0,
+      "diferencia": 0.0029
+     },
+     "etiquetas_peores_que_base": {
+      "como_funciona_compra": -0.062,
+      "pago_rechazado": -0.063,
+      "precio_no_coincide": -0.063,
+      "producto_mal_estado": -0.063,
+      "empresa_visita_tecnica": -0.059,
+      "proveedor_ofrecer_productos": -0.126
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 22,
+      "solo_b_acierta": 5,
+      "p": 0.0015,
+      "diferencia": -0.0496
+     }
+    },
+    "base": {
+     "n": 343,
+     "aciertos": 311,
+     "exactitud": 0.9067,
+     "ic95": [
+      0.8746,
+      0.9359
+     ],
+     "macro_f1": 0.9094,
+     "recall_fda": 0.7353,
+     "ic95_recall_fda": [
+      0.5714,
+      0.8751
+     ],
+     "seg_por_texto": 0.641,
+     "seg_p95": 1.064,
+     "prompt_tokens_medio": 860.8,
+     "por_etiqueta": {
+      "saludo": 0.909,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.938,
+      "cobro_doble_o_errado": 0.938,
+      "olvide_pagar": 0.875,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.5,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 0.938,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.733,
+      "falla_equipo": 0.938,
+      "producto_mal_estado": 0.938,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.933,
+      "hablar_con_persona": 0.833,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.938,
+      "fuera_de_alcance": 0.735
+     },
+     "descripcion": "Nemotron, prompt original (base)",
+     "memoria_pico_gb": 5.42,
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 19,
+      "solo_b_acierta": 1,
+      "p": 0.0,
+      "diferencia": -0.0525
+     }
+    },
+    "ollama_base": {
+     "n": 343,
+     "aciertos": 311,
+     "exactitud": 0.9067,
+     "ic95": [
+      0.8746,
+      0.9359
+     ],
+     "macro_f1": 0.9066,
+     "recall_fda": 0.6471,
+     "ic95_recall_fda": [
+      0.4737,
+      0.8056
+     ],
+     "seg_por_texto": 0.248,
+     "seg_p95": 0.327,
+     "prompt_tokens_medio": 852.8,
+     "por_etiqueta": {
+      "saludo": 0.909,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 0.875,
+      "olvide_pagar": 0.812,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.929,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.8,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 0.938,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.933,
+      "hablar_con_persona": 0.417,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.938,
+      "fuera_de_alcance": 0.647
+     },
+     "descripcion": "Nemotron por Ollama (producción), prompt original",
+     "memoria_pico_gb": 15.42,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 10,
+      "solo_b_acierta": 10,
+      "p": 1.0,
+      "diferencia": 0.0
+     },
+     "etiquetas_peores_que_base": {
+      "cobro_doble_o_errado": -0.063,
+      "olvide_pagar": -0.063,
+      "hablar_con_persona": -0.416,
+      "fuera_de_alcance": -0.088
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 22,
+      "solo_b_acierta": 4,
+      "p": 0.0005,
+      "diferencia": -0.0525
+     }
+    },
+    "emb_logistica": {
+     "n": 343,
+     "aciertos": 286,
+     "exactitud": 0.8338,
+     "ic95": [
+      0.7959,
+      0.8717
+     ],
+     "macro_f1": 0.8375,
+     "recall_fda": 0.5294,
+     "ic95_recall_fda": [
+      0.3548,
+      0.6923
+     ],
+     "seg_por_texto": 0.017,
+     "seg_p95": null,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.875,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.562,
+      "cobro_doble_o_errado": 0.688,
+      "olvide_pagar": 0.875,
+      "producto_agotado": 0.882,
+      "sugerir_producto": 0.786,
+      "consulta_precio": 0.938,
+      "precio_no_coincide": 0.875,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.933,
+      "falla_equipo": 0.938,
+      "producto_mal_estado": 0.938,
+      "solicitar_factura": 0.938,
+      "queja_general": 0.8,
+      "hablar_con_persona": 0.583,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.688,
+      "fuera_de_alcance": 0.529
+     },
+     "descripcion": "Embeddings + regresión logística (sin LLM)",
+     "memoria_pico_gb": null,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 37,
+      "solo_b_acierta": 12,
+      "p": 0.0005,
+      "diferencia": -0.0729
+     },
+     "etiquetas_peores_que_base": {
+      "como_funciona_compra": -0.125,
+      "pago_rechazado": -0.376,
+      "cobro_doble_o_errado": -0.25,
+      "producto_agotado": -0.118,
+      "consulta_precio": -0.062,
+      "precio_no_coincide": -0.063,
+      "solicitar_factura": -0.062,
+      "queja_general": -0.133,
+      "hablar_con_persona": -0.25,
+      "proveedor_ofrecer_productos": -0.25,
+      "fuera_de_alcance": -0.206
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 46,
+      "solo_b_acierta": 3,
+      "p": 0.0,
+      "diferencia": -0.1254
+     }
+    },
+    "emb_knn": {
+     "n": 343,
+     "aciertos": 260,
+     "exactitud": 0.758,
+     "ic95": [
+      0.7114,
+      0.8017
+     ],
+     "macro_f1": 0.7633,
+     "recall_fda": 0.0588,
+     "ic95_recall_fda": [
+      0.0,
+      0.15
+     ],
+     "seg_por_texto": 0.017,
+     "seg_p95": null,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.818,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.688,
+      "medios_pago": 0.882,
+      "pago_rechazado": 0.875,
+      "cobro_doble_o_errado": 0.625,
+      "olvide_pagar": 0.812,
+      "producto_agotado": 0.941,
+      "sugerir_producto": 0.786,
+      "consulta_precio": 0.938,
+      "precio_no_coincide": 0.875,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.8,
+      "falla_equipo": 0.938,
+      "producto_mal_estado": 0.75,
+      "solicitar_factura": 0.938,
+      "queja_general": 0.867,
+      "hablar_con_persona": 0.5,
+      "empresa_visita_tecnica": 0.941,
+      "proveedor_ofrecer_productos": 0.625,
+      "fuera_de_alcance": 0.059
+     },
+     "descripcion": "Embeddings + kNN (sin LLM)",
+     "memoria_pico_gb": null,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 60,
+      "solo_b_acierta": 9,
+      "p": 0.0,
+      "diferencia": -0.1487
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.091,
+      "como_funciona_compra": -0.312,
+      "medios_pago": -0.118,
+      "pago_rechazado": -0.063,
+      "cobro_doble_o_errado": -0.313,
+      "olvide_pagar": -0.063,
+      "producto_agotado": -0.059,
+      "consulta_precio": -0.062,
+      "precio_no_coincide": -0.063,
+      "producto_mal_estado": -0.188,
+      "solicitar_factura": -0.062,
+      "queja_general": -0.066,
+      "hablar_con_persona": -0.333,
+      "empresa_visita_tecnica": -0.059,
+      "proveedor_ofrecer_productos": -0.313,
+      "fuera_de_alcance": -0.676
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 73,
+      "solo_b_acierta": 4,
+      "p": 0.0,
+      "diferencia": -0.2012
+     }
+    },
+    "emb_centroide": {
+     "n": 343,
+     "aciertos": 257,
+     "exactitud": 0.7493,
+     "ic95": [
+      0.7026,
+      0.793
+     ],
+     "macro_f1": 0.753,
+     "recall_fda": 0.2647,
+     "ic95_recall_fda": [
+      0.1143,
+      0.4118
+     ],
+     "seg_por_texto": 0.017,
+     "seg_p95": null,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.636,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.75,
+      "medios_pago": 0.824,
+      "pago_rechazado": 0.875,
+      "cobro_doble_o_errado": 0.438,
+      "olvide_pagar": 0.688,
+      "producto_agotado": 0.941,
+      "sugerir_producto": 0.643,
+      "consulta_precio": 0.938,
+      "precio_no_coincide": 0.875,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.6,
+      "falla_equipo": 0.875,
+      "producto_mal_estado": 0.938,
+      "solicitar_factura": 0.938,
+      "queja_general": 0.8,
+      "hablar_con_persona": 0.5,
+      "empresa_visita_tecnica": 0.882,
+      "proveedor_ofrecer_productos": 0.75,
+      "fuera_de_alcance": 0.265
+     },
+     "descripcion": "Embeddings + centroide (sin LLM)",
+     "memoria_pico_gb": null,
+     "vs_base": {
+      "n": 343,
+      "solo_a_acierta": 59,
+      "solo_b_acierta": 5,
+      "p": 0.0,
+      "diferencia": -0.1574
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.273,
+      "como_funciona_compra": -0.25,
+      "medios_pago": -0.176,
+      "pago_rechazado": -0.063,
+      "cobro_doble_o_errado": -0.5,
+      "olvide_pagar": -0.187,
+      "producto_agotado": -0.059,
+      "consulta_precio": -0.062,
+      "precio_no_coincide": -0.063,
+      "falla_autopago": -0.133,
+      "falla_equipo": -0.063,
+      "solicitar_factura": -0.062,
+      "queja_general": -0.133,
+      "hablar_con_persona": -0.333,
+      "empresa_visita_tecnica": -0.118,
+      "proveedor_ofrecer_productos": -0.188,
+      "fuera_de_alcance": -0.47
+     },
+     "vs_mejor": {
+      "n": 343,
+      "solo_a_acierta": 74,
+      "solo_b_acierta": 2,
+      "p": 0.0,
+      "diferencia": -0.2099
+     }
+    }
+   }
+  },
+  "test": {
+   "mejor": "lora_s1",
+   "variantes": {
+    "lora_s1": {
+     "n": 645,
+     "aciertos": 620,
+     "exactitud": 0.9612,
+     "ic95": [
+      0.9457,
+      0.9752
+     ],
+     "macro_f1": 0.962,
+     "recall_fda": 0.9048,
+     "ic95_recall_fda": [
+      0.8246,
+      0.9692
+     ],
+     "seg_por_texto": 0.565,
+     "seg_p95": 0.602,
+     "prompt_tokens_medio": 859.9,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 0.871,
+      "pago_rechazado": 0.9,
+      "cobro_doble_o_errado": 0.968,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 1.0,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 0.968,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.929,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 0.968,
+      "queja_general": 0.929,
+      "hablar_con_persona": 0.857,
+      "empresa_visita_tecnica": 0.968,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.905
+     },
+     "descripcion": "LoRA (semilla 1)",
+     "memoria_pico_gb": 5.84,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 6,
+      "solo_b_acierta": 44,
+      "p": 0.0,
+      "diferencia": 0.0589
+     },
+     "etiquetas_peores_que_base": {
+      "pago_rechazado": -0.033,
+      "cobro_doble_o_errado": -0.032,
+      "consulta_precio": -0.032
+     }
+    },
+    "cascada:emb_lora_haiku@5%": {
+     "n": 645,
+     "aciertos": 619,
+     "exactitud": 0.9597,
+     "ic95": [
+      0.9442,
+      0.9736
+     ],
+     "macro_f1": 0.9582,
+     "recall_fda": 0.9365,
+     "ic95_recall_fda": [
+      0.8657,
+      0.9851
+     ],
+     "seg_por_texto": 0.274,
+     "seg_p95": 0.143,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.905,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.968,
+      "medios_pago": 0.968,
+      "pago_rechazado": 0.9,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.88,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 0.968,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.964,
+      "falla_equipo": 0.968,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.929,
+      "hablar_con_persona": 0.857,
+      "empresa_visita_tecnica": 0.935,
+      "proveedor_ofrecer_productos": 0.968,
+      "fuera_de_alcance": 0.937
+     },
+     "descripcion": "Cascada emb_lora_haiku@5%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "emb_logistica",
+      "lora_cache",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.3302325581395349,
+      0.6217054263565891,
+      0.04806201550387597
+     ],
+     "umbrales": [
+      0.9972072212602965,
+      0.95082
+     ],
+     "reparto_dev": [
+      0.2915451895043732,
+      0.6705539358600583,
+      0.037900874635568516
+     ],
+     "tasa_escalamiento": 0.0481,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 7,
+      "solo_b_acierta": 44,
+      "p": 0.0,
+      "diferencia": 0.0574
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.095,
+      "pago_rechazado": -0.033,
+      "consulta_precio": -0.032,
+      "proveedor_ofrecer_productos": -0.032
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 12,
+      "solo_b_acierta": 11,
+      "p": 1.0,
+      "diferencia": -0.0016
+     }
+    },
+    "cascada:lora_haiku@5%": {
+     "n": 645,
+     "aciertos": 619,
+     "exactitud": 0.9597,
+     "ic95": [
+      0.9442,
+      0.9752
+     ],
+     "macro_f1": 0.9578,
+     "recall_fda": 0.9524,
+     "ic95_recall_fda": [
+      0.8889,
+      1.0
+     ],
+     "seg_por_texto": 0.338,
+     "seg_p95": 3.786,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.905,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.968,
+      "medios_pago": 0.935,
+      "pago_rechazado": 0.9,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.88,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 0.968,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.964,
+      "falla_equipo": 0.968,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.929,
+      "hablar_con_persona": 0.857,
+      "empresa_visita_tecnica": 0.935,
+      "proveedor_ofrecer_productos": 0.968,
+      "fuera_de_alcance": 0.952
+     },
+     "descripcion": "Cascada lora_haiku@5%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "lora_cache",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.9426356589147287,
+      0.05736434108527132
+     ],
+     "umbrales": [
+      0.95082
+     ],
+     "reparto_dev": [
+      0.956268221574344,
+      0.043731778425655975
+     ],
+     "tasa_escalamiento": 0.0574,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 7,
+      "solo_b_acierta": 44,
+      "p": 0.0,
+      "diferencia": 0.0574
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.095,
+      "pago_rechazado": -0.033,
+      "consulta_precio": -0.032,
+      "proveedor_ofrecer_productos": -0.032
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 11,
+      "solo_b_acierta": 10,
+      "p": 1.0,
+      "diferencia": -0.0016
+     }
+    },
+    "lora_s2": {
+     "n": 645,
+     "aciertos": 615,
+     "exactitud": 0.9535,
+     "ic95": [
+      0.9364,
+      0.969
+     ],
+     "macro_f1": 0.9535,
+     "recall_fda": 0.9048,
+     "ic95_recall_fda": [
+      0.8226,
+      0.9683
+     ],
+     "seg_por_texto": 0.565,
+     "seg_p95": 0.602,
+     "prompt_tokens_medio": 859.9,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.968,
+      "medios_pago": 0.968,
+      "pago_rechazado": 0.833,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 0.968,
+      "sugerir_producto": 1.0,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 0.935,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.929,
+      "falla_equipo": 0.903,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 0.968,
+      "queja_general": 0.964,
+      "hablar_con_persona": 0.81,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.935,
+      "fuera_de_alcance": 0.905
+     },
+     "descripcion": "LoRA (semilla 2)",
+     "memoria_pico_gb": 5.84,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 10,
+      "solo_b_acierta": 43,
+      "p": 0.0,
+      "diferencia": 0.0512
+     },
+     "etiquetas_peores_que_base": {
+      "pago_rechazado": -0.1,
+      "producto_agotado": -0.032,
+      "consulta_precio": -0.032,
+      "proveedor_ofrecer_productos": -0.065
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 12,
+      "solo_b_acierta": 7,
+      "p": 0.3593,
+      "diferencia": -0.0078
+     }
+    },
+    "cascada:emb_lora_haiku@0%": {
+     "n": 645,
+     "aciertos": 613,
+     "exactitud": 0.9504,
+     "ic95": [
+      0.9333,
+      0.9674
+     ],
+     "macro_f1": 0.9492,
+     "recall_fda": 0.9206,
+     "ic95_recall_fda": [
+      0.8462,
+      0.9815
+     ],
+     "seg_por_texto": 0.056,
+     "seg_p95": 0.11,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.968,
+      "medios_pago": 0.968,
+      "pago_rechazado": 0.9,
+      "cobro_doble_o_errado": 0.968,
+      "olvide_pagar": 0.968,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.8,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 0.968,
+      "horario_punto": 0.966,
+      "falla_autopago": 0.929,
+      "falla_equipo": 0.935,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 0.968,
+      "queja_general": 0.929,
+      "hablar_con_persona": 0.857,
+      "empresa_visita_tecnica": 0.935,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.921
+     },
+     "descripcion": "Cascada emb_lora_haiku@0%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "emb_logistica",
+      "lora_cache",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.3302325581395349,
+      0.6697674418604651,
+      0.0
+     ],
+     "umbrales": [
+      0.9972072212602965,
+      0.0
+     ],
+     "reparto_dev": [
+      0.2915451895043732,
+      0.7084548104956269,
+      0.0
+     ],
+     "tasa_escalamiento": 0.0,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 8,
+      "solo_b_acierta": 39,
+      "p": 0.0,
+      "diferencia": 0.0481
+     },
+     "etiquetas_peores_que_base": {
+      "pago_rechazado": -0.033,
+      "cobro_doble_o_errado": -0.032,
+      "olvide_pagar": -0.032,
+      "consulta_precio": -0.032,
+      "horario_punto": -0.034
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 13,
+      "solo_b_acierta": 6,
+      "p": 0.1671,
+      "diferencia": -0.0109
+     }
+    },
+    "cascada:ollama_base_haiku@100%": {
+     "n": 645,
+     "aciertos": 612,
+     "exactitud": 0.9488,
+     "ic95": [
+      0.9318,
+      0.9659
+     ],
+     "macro_f1": 0.9483,
+     "recall_fda": 0.9206,
+     "ic95_recall_fda": [
+      0.8421,
+      0.9825
+     ],
+     "seg_por_texto": 1.142,
+     "seg_p95": 5.525,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.952,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.968,
+      "medios_pago": 0.903,
+      "pago_rechazado": 0.967,
+      "cobro_doble_o_errado": 0.903,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 0.968,
+      "sugerir_producto": 0.84,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 0.968,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.929,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.929,
+      "hablar_con_persona": 0.81,
+      "empresa_visita_tecnica": 0.903,
+      "proveedor_ofrecer_productos": 0.935,
+      "fuera_de_alcance": 0.921
+     },
+     "descripcion": "Cascada ollama_base_haiku@100%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "ollama_base",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.813953488372093,
+      0.18604651162790697
+     ],
+     "umbrales": [
+      0.99999
+     ],
+     "reparto_dev": [
+      0.793002915451895,
+      0.20699708454810495
+     ],
+     "tasa_escalamiento": 0.186,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 13,
+      "solo_b_acierta": 43,
+      "p": 0.0001,
+      "diferencia": 0.0465
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.048,
+      "cobro_doble_o_errado": -0.097,
+      "producto_agotado": -0.032,
+      "empresa_visita_tecnica": -0.032,
+      "proveedor_ofrecer_productos": -0.065
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 21,
+      "solo_b_acierta": 13,
+      "p": 0.2295,
+      "diferencia": -0.0124
+     }
+    },
+    "lora_cache": {
+     "n": 645,
+     "aciertos": 611,
+     "exactitud": 0.9473,
+     "ic95": [
+      0.9302,
+      0.9643
+     ],
+     "macro_f1": 0.9463,
+     "recall_fda": 0.9365,
+     "ic95_recall_fda": [
+      0.8667,
+      0.9848
+     ],
+     "seg_por_texto": 0.083,
+     "seg_p95": 0.116,
+     "prompt_tokens_medio": 859.9,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.968,
+      "medios_pago": 0.935,
+      "pago_rechazado": 0.9,
+      "cobro_doble_o_errado": 0.968,
+      "olvide_pagar": 0.968,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.8,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 0.968,
+      "horario_punto": 0.966,
+      "falla_autopago": 0.929,
+      "falla_equipo": 0.871,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 0.968,
+      "queja_general": 0.929,
+      "hablar_con_persona": 0.857,
+      "empresa_visita_tecnica": 0.935,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.937
+     },
+     "descripcion": "LoRA + caché KV del system prompt",
+     "memoria_pico_gb": 5.38,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 9,
+      "solo_b_acierta": 38,
+      "p": 0.0,
+      "diferencia": 0.045
+     },
+     "etiquetas_peores_que_base": {
+      "pago_rechazado": -0.033,
+      "cobro_doble_o_errado": -0.032,
+      "olvide_pagar": -0.032,
+      "consulta_precio": -0.032,
+      "horario_punto": -0.034
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 14,
+      "solo_b_acierta": 5,
+      "p": 0.0636,
+      "diferencia": -0.014
+     }
+    },
+    "lora_knn": {
+     "n": 645,
+     "aciertos": 611,
+     "exactitud": 0.9473,
+     "ic95": [
+      0.9302,
+      0.9628
+     ],
+     "macro_f1": 0.9495,
+     "recall_fda": 0.8571,
+     "ic95_recall_fda": [
+      0.7667,
+      0.9412
+     ],
+     "seg_por_texto": 0.907,
+     "seg_p95": 1.037,
+     "prompt_tokens_medio": 1371.4,
+     "por_etiqueta": {
+      "saludo": 0.952,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 0.935,
+      "pago_rechazado": 0.933,
+      "cobro_doble_o_errado": 0.935,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.92,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 0.968,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.893,
+      "falla_equipo": 0.871,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.893,
+      "hablar_con_persona": 0.905,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.903,
+      "fuera_de_alcance": 0.857
+     },
+     "descripcion": "LoRA + kNN en el prompt",
+     "memoria_pico_gb": 6.14,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 16,
+      "solo_b_acierta": 45,
+      "p": 0.0003,
+      "diferencia": 0.045
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.048,
+      "cobro_doble_o_errado": -0.065,
+      "queja_general": -0.036,
+      "proveedor_ofrecer_productos": -0.097
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 21,
+      "solo_b_acierta": 12,
+      "p": 0.1628,
+      "diferencia": -0.014
+     }
+    },
+    "lora_s0": {
+     "n": 645,
+     "aciertos": 611,
+     "exactitud": 0.9473,
+     "ic95": [
+      0.9302,
+      0.9643
+     ],
+     "macro_f1": 0.9463,
+     "recall_fda": 0.9365,
+     "ic95_recall_fda": [
+      0.8667,
+      0.9848
+     ],
+     "seg_por_texto": 0.566,
+     "seg_p95": 0.601,
+     "prompt_tokens_medio": 859.9,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.968,
+      "medios_pago": 0.935,
+      "pago_rechazado": 0.9,
+      "cobro_doble_o_errado": 0.968,
+      "olvide_pagar": 0.968,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.8,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 0.968,
+      "horario_punto": 0.966,
+      "falla_autopago": 0.929,
+      "falla_equipo": 0.871,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 0.968,
+      "queja_general": 0.929,
+      "hablar_con_persona": 0.857,
+      "empresa_visita_tecnica": 0.935,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.937
+     },
+     "descripcion": "LoRA (semilla 0)",
+     "memoria_pico_gb": 5.84,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 9,
+      "solo_b_acierta": 38,
+      "p": 0.0,
+      "diferencia": 0.045
+     },
+     "etiquetas_peores_que_base": {
+      "pago_rechazado": -0.033,
+      "cobro_doble_o_errado": -0.032,
+      "olvide_pagar": -0.032,
+      "consulta_precio": -0.032,
+      "horario_punto": -0.034
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 14,
+      "solo_b_acierta": 5,
+      "p": 0.0636,
+      "diferencia": -0.014
+     }
+    },
+    "cascada:lora_haiku@0%": {
+     "n": 645,
+     "aciertos": 611,
+     "exactitud": 0.9473,
+     "ic95": [
+      0.9302,
+      0.9643
+     ],
+     "macro_f1": 0.9463,
+     "recall_fda": 0.9365,
+     "ic95_recall_fda": [
+      0.8667,
+      0.9848
+     ],
+     "seg_por_texto": 0.083,
+     "seg_p95": 0.116,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.968,
+      "medios_pago": 0.935,
+      "pago_rechazado": 0.9,
+      "cobro_doble_o_errado": 0.968,
+      "olvide_pagar": 0.968,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.8,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 0.968,
+      "horario_punto": 0.966,
+      "falla_autopago": 0.929,
+      "falla_equipo": 0.871,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 0.968,
+      "queja_general": 0.929,
+      "hablar_con_persona": 0.857,
+      "empresa_visita_tecnica": 0.935,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.937
+     },
+     "descripcion": "Cascada lora_haiku@0%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "lora_cache",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      1.0,
+      0.0
+     ],
+     "umbrales": [
+      0.0
+     ],
+     "reparto_dev": [
+      1.0,
+      0.0
+     ],
+     "tasa_escalamiento": 0.0,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 9,
+      "solo_b_acierta": 38,
+      "p": 0.0,
+      "diferencia": 0.045
+     },
+     "etiquetas_peores_que_base": {
+      "pago_rechazado": -0.033,
+      "cobro_doble_o_errado": -0.032,
+      "olvide_pagar": -0.032,
+      "consulta_precio": -0.032,
+      "horario_punto": -0.034
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 14,
+      "solo_b_acierta": 5,
+      "p": 0.0636,
+      "diferencia": -0.014
+     }
+    },
+    "cascada:emb_mejor@5%": {
+     "n": 645,
+     "aciertos": 610,
+     "exactitud": 0.9457,
+     "ic95": [
+      0.9287,
+      0.9628
+     ],
+     "macro_f1": 0.9462,
+     "recall_fda": 0.8571,
+     "ic95_recall_fda": [
+      0.7636,
+      0.9365
+     ],
+     "seg_por_texto": 0.91,
+     "seg_p95": 1.116,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.952,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 0.935,
+      "pago_rechazado": 0.933,
+      "cobro_doble_o_errado": 0.935,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.84,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.857,
+      "falla_equipo": 0.903,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.893,
+      "hablar_con_persona": 0.905,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.903,
+      "fuera_de_alcance": 0.857
+     },
+     "descripcion": "Cascada emb_mejor@5%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "emb_logistica",
+      "mejor_prompt",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.27286821705426356,
+      0.6883720930232559,
+      0.03875968992248062
+     ],
+     "umbrales": [
+      0.9983319083252684,
+      0.9590475
+     ],
+     "reparto_dev": [
+      0.25072886297376096,
+      0.7055393586005831,
+      0.043731778425655975
+     ],
+     "tasa_escalamiento": 0.0388,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 16,
+      "solo_b_acierta": 44,
+      "p": 0.0004,
+      "diferencia": 0.0434
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.048,
+      "cobro_doble_o_errado": -0.065,
+      "queja_general": -0.036,
+      "proveedor_ofrecer_productos": -0.097
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 22,
+      "solo_b_acierta": 12,
+      "p": 0.1214,
+      "diferencia": -0.0155
+     }
+    },
+    "cascada:ollama_base_haiku@20%": {
+     "n": 645,
+     "aciertos": 608,
+     "exactitud": 0.9426,
+     "ic95": [
+      0.924,
+      0.9597
+     ],
+     "macro_f1": 0.9424,
+     "recall_fda": 0.873,
+     "ic95_recall_fda": [
+      0.7826,
+      0.9516
+     ],
+     "seg_por_texto": 0.91,
+     "seg_p95": 5.311,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.952,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.968,
+      "medios_pago": 0.903,
+      "pago_rechazado": 0.967,
+      "cobro_doble_o_errado": 0.903,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 0.968,
+      "sugerir_producto": 0.84,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 0.968,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.929,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 0.968,
+      "queja_general": 0.929,
+      "hablar_con_persona": 0.762,
+      "empresa_visita_tecnica": 0.935,
+      "proveedor_ofrecer_productos": 0.935,
+      "fuera_de_alcance": 0.873
+     },
+     "descripcion": "Cascada ollama_base_haiku@20%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "ollama_base",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.8635658914728682,
+      0.13643410852713178
+     ],
+     "umbrales": [
+      0.9997675
+     ],
+     "reparto_dev": [
+      0.8746355685131195,
+      0.12536443148688048
+     ],
+     "tasa_escalamiento": 0.1364,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 14,
+      "solo_b_acierta": 40,
+      "p": 0.0005,
+      "diferencia": 0.0403
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.048,
+      "cobro_doble_o_errado": -0.097,
+      "producto_agotado": -0.032,
+      "hablar_con_persona": -0.048,
+      "proveedor_ofrecer_productos": -0.065
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 24,
+      "solo_b_acierta": 12,
+      "p": 0.0652,
+      "diferencia": -0.0186
+     }
+    },
+    "cascada:ollama_mejor_haiku@5%": {
+     "n": 645,
+     "aciertos": 607,
+     "exactitud": 0.9411,
+     "ic95": [
+      0.9225,
+      0.9581
+     ],
+     "macro_f1": 0.9418,
+     "recall_fda": 0.873,
+     "ic95_recall_fda": [
+      0.7812,
+      0.9483
+     ],
+     "seg_por_texto": 0.72,
+     "seg_p95": 4.227,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.905,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 0.903,
+      "pago_rechazado": 0.9,
+      "cobro_doble_o_errado": 0.903,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 0.968,
+      "sugerir_producto": 0.92,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.893,
+      "falla_equipo": 0.935,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.893,
+      "hablar_con_persona": 0.857,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.871,
+      "fuera_de_alcance": 0.873
+     },
+     "descripcion": "Cascada ollama_mejor_haiku@5%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "ollama_mejor",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.9441860465116279,
+      0.05581395348837209
+     ],
+     "umbrales": [
+      0.96373
+     ],
+     "reparto_dev": [
+      0.956268221574344,
+      0.043731778425655975
+     ],
+     "tasa_escalamiento": 0.0558,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 22,
+      "solo_b_acierta": 47,
+      "p": 0.0035,
+      "diferencia": 0.0388
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.095,
+      "pago_rechazado": -0.033,
+      "cobro_doble_o_errado": -0.097,
+      "producto_agotado": -0.032,
+      "consulta_precio": -0.032,
+      "queja_general": -0.036,
+      "proveedor_ofrecer_productos": -0.129
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 26,
+      "solo_b_acierta": 13,
+      "p": 0.0533,
+      "diferencia": -0.0202
+     }
+    },
+    "cascada:emb_mejor@0%": {
+     "n": 645,
+     "aciertos": 606,
+     "exactitud": 0.9395,
+     "ic95": [
+      0.9209,
+      0.9566
+     ],
+     "macro_f1": 0.9405,
+     "recall_fda": 0.8413,
+     "ic95_recall_fda": [
+      0.746,
+      0.9245
+     ],
+     "seg_por_texto": 0.719,
+     "seg_p95": 1.086,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 0.935,
+      "pago_rechazado": 0.9,
+      "cobro_doble_o_errado": 0.903,
+      "olvide_pagar": 0.968,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.8,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.857,
+      "falla_equipo": 0.903,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.893,
+      "hablar_con_persona": 0.905,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.903,
+      "fuera_de_alcance": 0.841
+     },
+     "descripcion": "Cascada emb_mejor@0%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "emb_logistica",
+      "mejor_prompt",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.27286821705426356,
+      0.7271317829457364,
+      0.0
+     ],
+     "umbrales": [
+      0.9983319083252684,
+      0.0
+     ],
+     "reparto_dev": [
+      0.25072886297376096,
+      0.749271137026239,
+      0.0
+     ],
+     "tasa_escalamiento": 0.0,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 18,
+      "solo_b_acierta": 42,
+      "p": 0.0027,
+      "diferencia": 0.0372
+     },
+     "etiquetas_peores_que_base": {
+      "pago_rechazado": -0.033,
+      "cobro_doble_o_errado": -0.097,
+      "olvide_pagar": -0.032,
+      "queja_general": -0.036,
+      "proveedor_ofrecer_productos": -0.097
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 26,
+      "solo_b_acierta": 12,
+      "p": 0.0336,
+      "diferencia": -0.0217
+     }
+    },
+    "mejor_prompt": {
+     "n": 645,
+     "aciertos": 602,
+     "exactitud": 0.9333,
+     "ic95": [
+      0.9132,
+      0.9519
+     ],
+     "macro_f1": 0.934,
+     "recall_fda": 0.8413,
+     "ic95_recall_fda": [
+      0.746,
+      0.9245
+     ],
+     "seg_por_texto": 0.987,
+     "seg_p95": 1.096,
+     "prompt_tokens_medio": 1871.4,
+     "por_etiqueta": {
+      "saludo": 0.952,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 0.935,
+      "pago_rechazado": 0.9,
+      "cobro_doble_o_errado": 0.903,
+      "olvide_pagar": 0.968,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.8,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.857,
+      "falla_equipo": 0.839,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.893,
+      "hablar_con_persona": 0.905,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.871,
+      "fuera_de_alcance": 0.841
+     },
+     "descripcion": "Mejor prompt elegido en dev",
+     "memoria_pico_gb": 6.17,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 20,
+      "solo_b_acierta": 40,
+      "p": 0.0135,
+      "diferencia": 0.031
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.048,
+      "pago_rechazado": -0.033,
+      "cobro_doble_o_errado": -0.097,
+      "olvide_pagar": -0.032,
+      "queja_general": -0.036,
+      "proveedor_ofrecer_productos": -0.129
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 30,
+      "solo_b_acierta": 12,
+      "p": 0.0079,
+      "diferencia": -0.0279
+     }
+    },
+    "haiku_contrastiva": {
+     "n": 645,
+     "aciertos": 601,
+     "exactitud": 0.9318,
+     "ic95": [
+      0.9116,
+      0.9504
+     ],
+     "macro_f1": 0.9304,
+     "recall_fda": 0.9524,
+     "ic95_recall_fda": [
+      0.8919,
+      1.0
+     ],
+     "seg_por_texto": 4.401,
+     "seg_p95": 5.78,
+     "prompt_tokens_medio": 3073.6,
+     "por_etiqueta": {
+      "saludo": 0.81,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 0.806,
+      "pago_rechazado": 0.933,
+      "cobro_doble_o_errado": 0.935,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 0.968,
+      "sugerir_producto": 0.92,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 0.839,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.964,
+      "falla_equipo": 0.968,
+      "producto_mal_estado": 0.933,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.857,
+      "hablar_con_persona": 0.81,
+      "empresa_visita_tecnica": 0.935,
+      "proveedor_ofrecer_productos": 0.839,
+      "fuera_de_alcance": 0.952
+     },
+     "descripcion": "Haiku 5.5 por API, definiciones contrastivas",
+     "memoria_pico_gb": null,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 31,
+      "solo_b_acierta": 50,
+      "p": 0.0448,
+      "diferencia": 0.0295
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.19,
+      "medios_pago": -0.065,
+      "cobro_doble_o_errado": -0.065,
+      "producto_agotado": -0.032,
+      "precio_no_coincide": -0.064,
+      "producto_mal_estado": -0.067,
+      "queja_general": -0.072,
+      "proveedor_ofrecer_productos": -0.161
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 35,
+      "solo_b_acierta": 16,
+      "p": 0.011,
+      "diferencia": -0.0295
+     }
+    },
+    "lora_corto": {
+     "n": 645,
+     "aciertos": 599,
+     "exactitud": 0.9287,
+     "ic95": [
+      0.9085,
+      0.9488
+     ],
+     "macro_f1": 0.9279,
+     "recall_fda": 0.873,
+     "ic95_recall_fda": [
+      0.7838,
+      0.95
+     ],
+     "seg_por_texto": 0.167,
+     "seg_p95": 0.201,
+     "prompt_tokens_medio": 221.9,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.935,
+      "medios_pago": 0.903,
+      "pago_rechazado": 0.667,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 0.935,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 1.0,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 0.968,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.821,
+      "falla_equipo": 0.968,
+      "producto_mal_estado": 0.967,
+      "solicitar_factura": 0.968,
+      "queja_general": 0.786,
+      "hablar_con_persona": 0.857,
+      "empresa_visita_tecnica": 0.935,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.873
+     },
+     "descripcion": "LoRA con prompt corto (sin definiciones, 1 época)",
+     "memoria_pico_gb": 5.29,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 23,
+      "solo_b_acierta": 40,
+      "p": 0.043,
+      "diferencia": 0.0264
+     },
+     "etiquetas_peores_que_base": {
+      "pago_rechazado": -0.266,
+      "olvide_pagar": -0.065,
+      "consulta_precio": -0.032,
+      "producto_mal_estado": -0.033,
+      "queja_general": -0.143
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 28,
+      "solo_b_acierta": 7,
+      "p": 0.0005,
+      "diferencia": -0.0326
+     }
+    },
+    "ollama_mejor": {
+     "n": 645,
+     "aciertos": 594,
+     "exactitud": 0.9209,
+     "ic95": [
+      0.8992,
+      0.9411
+     ],
+     "macro_f1": 0.9216,
+     "recall_fda": 0.8413,
+     "ic95_recall_fda": [
+      0.7424,
+      0.9259
+     ],
+     "seg_por_texto": 0.441,
+     "seg_p95": 0.533,
+     "prompt_tokens_medio": 1863.4,
+     "por_etiqueta": {
+      "saludo": 0.952,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 0.935,
+      "pago_rechazado": 0.8,
+      "cobro_doble_o_errado": 0.903,
+      "olvide_pagar": 0.935,
+      "producto_agotado": 0.968,
+      "sugerir_producto": 0.8,
+      "consulta_precio": 0.935,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.857,
+      "falla_equipo": 0.871,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.893,
+      "hablar_con_persona": 0.81,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.871,
+      "fuera_de_alcance": 0.841
+     },
+     "descripcion": "Nemotron por Ollama (producción), mejor prompt",
+     "memoria_pico_gb": 17.13,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 28,
+      "solo_b_acierta": 40,
+      "p": 0.1818,
+      "diferencia": 0.0186
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.048,
+      "pago_rechazado": -0.133,
+      "cobro_doble_o_errado": -0.097,
+      "olvide_pagar": -0.065,
+      "producto_agotado": -0.032,
+      "consulta_precio": -0.065,
+      "queja_general": -0.036,
+      "proveedor_ofrecer_productos": -0.129
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 34,
+      "solo_b_acierta": 8,
+      "p": 0.0001,
+      "diferencia": -0.0403
+     }
+    },
+    "cascada:ollama_mejor_haiku@0%": {
+     "n": 645,
+     "aciertos": 594,
+     "exactitud": 0.9209,
+     "ic95": [
+      0.8992,
+      0.9411
+     ],
+     "macro_f1": 0.9216,
+     "recall_fda": 0.8413,
+     "ic95_recall_fda": [
+      0.7424,
+      0.9259
+     ],
+     "seg_por_texto": 0.441,
+     "seg_p95": 0.533,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.952,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 0.935,
+      "pago_rechazado": 0.8,
+      "cobro_doble_o_errado": 0.903,
+      "olvide_pagar": 0.935,
+      "producto_agotado": 0.968,
+      "sugerir_producto": 0.8,
+      "consulta_precio": 0.935,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.857,
+      "falla_equipo": 0.871,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.893,
+      "hablar_con_persona": 0.81,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 0.871,
+      "fuera_de_alcance": 0.841
+     },
+     "descripcion": "Cascada ollama_mejor_haiku@0%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "ollama_mejor",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      1.0,
+      0.0
+     ],
+     "umbrales": [
+      0.0
+     ],
+     "reparto_dev": [
+      1.0,
+      0.0
+     ],
+     "tasa_escalamiento": 0.0,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 28,
+      "solo_b_acierta": 40,
+      "p": 0.1818,
+      "diferencia": 0.0186
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.048,
+      "pago_rechazado": -0.133,
+      "cobro_doble_o_errado": -0.097,
+      "olvide_pagar": -0.065,
+      "producto_agotado": -0.032,
+      "consulta_precio": -0.065,
+      "queja_general": -0.036,
+      "proveedor_ofrecer_productos": -0.129
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 34,
+      "solo_b_acierta": 8,
+      "p": 0.0001,
+      "diferencia": -0.0403
+     }
+    },
+    "cascada:ollama_base_haiku@10%": {
+     "n": 645,
+     "aciertos": 591,
+     "exactitud": 0.9163,
+     "ic95": [
+      0.8946,
+      0.938
+     ],
+     "macro_f1": 0.9158,
+     "recall_fda": 0.746,
+     "ic95_recall_fda": [
+      0.6304,
+      0.8448
+     ],
+     "seg_por_texto": 0.653,
+     "seg_p95": 4.62,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.952,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.968,
+      "medios_pago": 0.871,
+      "pago_rechazado": 0.967,
+      "cobro_doble_o_errado": 0.903,
+      "olvide_pagar": 0.968,
+      "producto_agotado": 0.968,
+      "sugerir_producto": 0.8,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 0.968,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.893,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 0.968,
+      "queja_general": 0.929,
+      "hablar_con_persona": 0.571,
+      "empresa_visita_tecnica": 0.935,
+      "proveedor_ofrecer_productos": 0.935,
+      "fuera_de_alcance": 0.746
+     },
+     "descripcion": "Cascada ollama_base_haiku@10%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "ollama_base",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.9147286821705426,
+      0.08527131782945736
+     ],
+     "umbrales": [
+      0.9969300000000001
+     ],
+     "reparto_dev": [
+      0.9154518950437318,
+      0.08454810495626822
+     ],
+     "tasa_escalamiento": 0.0853,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 23,
+      "solo_b_acierta": 32,
+      "p": 0.2806,
+      "diferencia": 0.014
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.048,
+      "cobro_doble_o_errado": -0.097,
+      "olvide_pagar": -0.032,
+      "producto_agotado": -0.032,
+      "consulta_precio": -0.032,
+      "hablar_con_persona": -0.239,
+      "proveedor_ofrecer_productos": -0.065
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 37,
+      "solo_b_acierta": 8,
+      "p": 0.0,
+      "diferencia": -0.045
+     }
+    },
+    "cascada:ollama_base_haiku@5%": {
+     "n": 645,
+     "aciertos": 585,
+     "exactitud": 0.907,
+     "ic95": [
+      0.8837,
+      0.9287
+     ],
+     "macro_f1": 0.9064,
+     "recall_fda": 0.6825,
+     "ic95_recall_fda": [
+      0.5555,
+      0.7903
+     ],
+     "seg_por_texto": 0.448,
+     "seg_p95": 0.44,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.952,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.968,
+      "medios_pago": 0.871,
+      "pago_rechazado": 0.967,
+      "cobro_doble_o_errado": 0.903,
+      "olvide_pagar": 0.968,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.76,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 0.968,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.821,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 0.968,
+      "queja_general": 0.929,
+      "hablar_con_persona": 0.571,
+      "empresa_visita_tecnica": 0.935,
+      "proveedor_ofrecer_productos": 0.935,
+      "fuera_de_alcance": 0.683
+     },
+     "descripcion": "Cascada ollama_base_haiku@5%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "ollama_base",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.958139534883721,
+      0.04186046511627907
+     ],
+     "umbrales": [
+      0.9692125
+     ],
+     "reparto_dev": [
+      0.956268221574344,
+      0.043731778425655975
+     ],
+     "tasa_escalamiento": 0.0419,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 26,
+      "solo_b_acierta": 29,
+      "p": 0.7877,
+      "diferencia": 0.0047
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.048,
+      "cobro_doble_o_errado": -0.097,
+      "olvide_pagar": -0.032,
+      "consulta_precio": -0.032,
+      "hablar_con_persona": -0.239,
+      "proveedor_ofrecer_productos": -0.065,
+      "fuera_de_alcance": -0.063
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 42,
+      "solo_b_acierta": 7,
+      "p": 0.0,
+      "diferencia": -0.0543
+     }
+    },
+    "base": {
+     "n": 645,
+     "aciertos": 582,
+     "exactitud": 0.9023,
+     "ic95": [
+      0.8791,
+      0.9256
+     ],
+     "macro_f1": 0.8993,
+     "recall_fda": 0.746,
+     "ic95_recall_fda": [
+      0.6379,
+      0.8525
+     ],
+     "seg_por_texto": 0.435,
+     "seg_p95": 0.466,
+     "prompt_tokens_medio": 859.9,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.935,
+      "medios_pago": 0.871,
+      "pago_rechazado": 0.933,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.4,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 0.903,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.786,
+      "falla_equipo": 0.839,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 0.935,
+      "queja_general": 0.929,
+      "hablar_con_persona": 0.81,
+      "empresa_visita_tecnica": 0.935,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.746
+     },
+     "descripcion": "Nemotron, prompt original (base)",
+     "memoria_pico_gb": 5.43,
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 44,
+      "solo_b_acierta": 6,
+      "p": 0.0,
+      "diferencia": -0.0589
+     }
+    },
+    "ollama_base": {
+     "n": 645,
+     "aciertos": 581,
+     "exactitud": 0.9008,
+     "ic95": [
+      0.8775,
+      0.924
+     ],
+     "macro_f1": 0.9009,
+     "recall_fda": 0.619,
+     "ic95_recall_fda": [
+      0.4915,
+      0.7369
+     ],
+     "seg_por_texto": 0.252,
+     "seg_p95": 0.311,
+     "prompt_tokens_medio": 851.9,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.968,
+      "medios_pago": 0.903,
+      "pago_rechazado": 0.967,
+      "cobro_doble_o_errado": 0.871,
+      "olvide_pagar": 0.968,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.76,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.821,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 0.935,
+      "queja_general": 0.929,
+      "hablar_con_persona": 0.524,
+      "empresa_visita_tecnica": 0.935,
+      "proveedor_ofrecer_productos": 0.935,
+      "fuera_de_alcance": 0.619
+     },
+     "descripcion": "Nemotron por Ollama (producción), prompt original",
+     "memoria_pico_gb": 19.46,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 27,
+      "solo_b_acierta": 26,
+      "p": 1.0,
+      "diferencia": -0.0016
+     },
+     "etiquetas_peores_que_base": {
+      "cobro_doble_o_errado": -0.129,
+      "olvide_pagar": -0.032,
+      "consulta_precio": -0.032,
+      "hablar_con_persona": -0.286,
+      "proveedor_ofrecer_productos": -0.065,
+      "fuera_de_alcance": -0.127
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 46,
+      "solo_b_acierta": 7,
+      "p": 0.0,
+      "diferencia": -0.0605
+     }
+    },
+    "cascada:ollama_base_haiku@0%": {
+     "n": 645,
+     "aciertos": 581,
+     "exactitud": 0.9008,
+     "ic95": [
+      0.8775,
+      0.924
+     ],
+     "macro_f1": 0.9009,
+     "recall_fda": 0.619,
+     "ic95_recall_fda": [
+      0.4915,
+      0.7369
+     ],
+     "seg_por_texto": 0.252,
+     "seg_p95": 0.311,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 1.0,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.968,
+      "medios_pago": 0.903,
+      "pago_rechazado": 0.967,
+      "cobro_doble_o_errado": 0.871,
+      "olvide_pagar": 0.968,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.76,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.821,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 0.935,
+      "queja_general": 0.929,
+      "hablar_con_persona": 0.524,
+      "empresa_visita_tecnica": 0.935,
+      "proveedor_ofrecer_productos": 0.935,
+      "fuera_de_alcance": 0.619
+     },
+     "descripcion": "Cascada ollama_base_haiku@0%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "ollama_base",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      1.0,
+      0.0
+     ],
+     "umbrales": [
+      0.0
+     ],
+     "reparto_dev": [
+      1.0,
+      0.0
+     ],
+     "tasa_escalamiento": 0.0,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 27,
+      "solo_b_acierta": 26,
+      "p": 1.0,
+      "diferencia": -0.0016
+     },
+     "etiquetas_peores_que_base": {
+      "cobro_doble_o_errado": -0.129,
+      "olvide_pagar": -0.032,
+      "consulta_precio": -0.032,
+      "hablar_con_persona": -0.286,
+      "proveedor_ofrecer_productos": -0.065,
+      "fuera_de_alcance": -0.127
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 46,
+      "solo_b_acierta": 7,
+      "p": 0.0,
+      "diferencia": -0.0605
+     }
+    },
+    "emb_logistica": {
+     "n": 645,
+     "aciertos": 552,
+     "exactitud": 0.8558,
+     "ic95": [
+      0.8295,
+      0.8822
+     ],
+     "macro_f1": 0.8585,
+     "recall_fda": 0.6032,
+     "ic95_recall_fda": [
+      0.4805,
+      0.7273
+     ],
+     "seg_por_texto": 0.017,
+     "seg_p95": null,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.81,
+      "gracias_despedida": 0.966,
+      "como_funciona_compra": 0.968,
+      "medios_pago": 0.935,
+      "pago_rechazado": 0.667,
+      "cobro_doble_o_errado": 0.806,
+      "olvide_pagar": 0.903,
+      "producto_agotado": 0.935,
+      "sugerir_producto": 0.8,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 0.903,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.857,
+      "falla_equipo": 0.935,
+      "producto_mal_estado": 0.9,
+      "solicitar_factura": 0.968,
+      "queja_general": 0.857,
+      "hablar_con_persona": 0.762,
+      "empresa_visita_tecnica": 0.968,
+      "proveedor_ofrecer_productos": 0.677,
+      "fuera_de_alcance": 0.603
+     },
+     "descripcion": "Embeddings + regresión logística (sin LLM)",
+     "memoria_pico_gb": null,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 67,
+      "solo_b_acierta": 37,
+      "p": 0.0042,
+      "diferencia": -0.0465
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.19,
+      "gracias_despedida": -0.034,
+      "pago_rechazado": -0.266,
+      "cobro_doble_o_errado": -0.194,
+      "olvide_pagar": -0.097,
+      "producto_agotado": -0.065,
+      "consulta_precio": -0.032,
+      "producto_mal_estado": -0.1,
+      "queja_general": -0.072,
+      "hablar_con_persona": -0.048,
+      "proveedor_ofrecer_productos": -0.323,
+      "fuera_de_alcance": -0.143
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 78,
+      "solo_b_acierta": 10,
+      "p": 0.0,
+      "diferencia": -0.1054
+     }
+    },
+    "emb_knn": {
+     "n": 645,
+     "aciertos": 505,
+     "exactitud": 0.7829,
+     "ic95": [
+      0.7504,
+      0.814
+     ],
+     "macro_f1": 0.7858,
+     "recall_fda": 0.127,
+     "ic95_recall_fda": [
+      0.0476,
+      0.2143
+     ],
+     "seg_por_texto": 0.017,
+     "seg_p95": null,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.857,
+      "gracias_despedida": 1.0,
+      "como_funciona_compra": 0.871,
+      "medios_pago": 0.839,
+      "pago_rechazado": 0.7,
+      "cobro_doble_o_errado": 0.677,
+      "olvide_pagar": 0.774,
+      "producto_agotado": 0.903,
+      "sugerir_producto": 0.8,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 0.968,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.821,
+      "falla_equipo": 0.968,
+      "producto_mal_estado": 0.8,
+      "solicitar_factura": 0.935,
+      "queja_general": 0.821,
+      "hablar_con_persona": 0.476,
+      "empresa_visita_tecnica": 0.968,
+      "proveedor_ofrecer_productos": 0.774,
+      "fuera_de_alcance": 0.127
+     },
+     "descripcion": "Embeddings + kNN (sin LLM)",
+     "memoria_pico_gb": null,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 108,
+      "solo_b_acierta": 31,
+      "p": 0.0,
+      "diferencia": -0.1194
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.143,
+      "como_funciona_compra": -0.064,
+      "medios_pago": -0.032,
+      "pago_rechazado": -0.233,
+      "cobro_doble_o_errado": -0.323,
+      "olvide_pagar": -0.226,
+      "producto_agotado": -0.097,
+      "producto_mal_estado": -0.2,
+      "queja_general": -0.108,
+      "hablar_con_persona": -0.334,
+      "proveedor_ofrecer_productos": -0.226,
+      "fuera_de_alcance": -0.619
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 124,
+      "solo_b_acierta": 9,
+      "p": 0.0,
+      "diferencia": -0.1783
+     }
+    },
+    "emb_centroide": {
+     "n": 645,
+     "aciertos": 497,
+     "exactitud": 0.7705,
+     "ic95": [
+      0.738,
+      0.8016
+     ],
+     "macro_f1": 0.781,
+     "recall_fda": 0.2222,
+     "ic95_recall_fda": [
+      0.1269,
+      0.3333
+     ],
+     "seg_por_texto": 0.017,
+     "seg_p95": null,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.81,
+      "gracias_despedida": 0.931,
+      "como_funciona_compra": 0.71,
+      "medios_pago": 0.774,
+      "pago_rechazado": 0.767,
+      "cobro_doble_o_errado": 0.742,
+      "olvide_pagar": 0.839,
+      "producto_agotado": 0.935,
+      "sugerir_producto": 0.76,
+      "consulta_precio": 0.968,
+      "precio_no_coincide": 0.903,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.679,
+      "falla_equipo": 0.935,
+      "producto_mal_estado": 0.8,
+      "solicitar_factura": 0.935,
+      "queja_general": 0.821,
+      "hablar_con_persona": 0.619,
+      "empresa_visita_tecnica": 0.839,
+      "proveedor_ofrecer_productos": 0.742,
+      "fuera_de_alcance": 0.222
+     },
+     "descripcion": "Embeddings + centroide (sin LLM)",
+     "memoria_pico_gb": null,
+     "vs_base": {
+      "n": 645,
+      "solo_a_acierta": 115,
+      "solo_b_acierta": 30,
+      "p": 0.0,
+      "diferencia": -0.1318
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.19,
+      "gracias_despedida": -0.069,
+      "como_funciona_compra": -0.225,
+      "medios_pago": -0.097,
+      "pago_rechazado": -0.166,
+      "cobro_doble_o_errado": -0.258,
+      "olvide_pagar": -0.161,
+      "producto_agotado": -0.065,
+      "consulta_precio": -0.032,
+      "falla_autopago": -0.107,
+      "producto_mal_estado": -0.2,
+      "queja_general": -0.108,
+      "hablar_con_persona": -0.191,
+      "empresa_visita_tecnica": -0.096,
+      "proveedor_ofrecer_productos": -0.258,
+      "fuera_de_alcance": -0.524
+     },
+     "vs_mejor": {
+      "n": 645,
+      "solo_a_acierta": 131,
+      "solo_b_acierta": 8,
+      "p": 0.0,
+      "diferencia": -0.1907
+     }
+    }
+   }
+  },
+  "legado": {
+   "mejor": "haiku_contrastiva",
+   "variantes": {
+    "haiku_contrastiva": {
+     "n": 120,
+     "aciertos": 109,
+     "exactitud": 0.9083,
+     "ic95": [
+      0.85,
+      0.9583
+     ],
+     "macro_f1": 0.9052,
+     "recall_fda": 0.6667,
+     "ic95_recall_fda": [
+      0.4,
+      0.9091
+     ],
+     "seg_por_texto": 4.245,
+     "seg_p95": 5.439,
+     "prompt_tokens_medio": 3101.8,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.333,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.667
+     },
+     "descripcion": "Haiku 5.5 por API, definiciones contrastivas",
+     "memoria_pico_gb": null,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 2,
+      "solo_b_acierta": 7,
+      "p": 0.1797,
+      "diferencia": 0.0417
+     },
+     "etiquetas_peores_que_base": {}
+    },
+    "cascada:ollama_base_haiku@5%": {
+     "n": 120,
+     "aciertos": 109,
+     "exactitud": 0.9083,
+     "ic95": [
+      0.85,
+      0.9583
+     ],
+     "macro_f1": 0.9138,
+     "recall_fda": 0.5333,
+     "ic95_recall_fda": [
+      0.2667,
+      0.7861
+     ],
+     "seg_por_texto": 0.521,
+     "seg_p95": 3.843,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.667,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.533
+     },
+     "descripcion": "Cascada ollama_base_haiku@5%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "ollama_base",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.9416666666666667,
+      0.058333333333333334
+     ],
+     "umbrales": [
+      0.9692125
+     ],
+     "reparto_dev": [
+      0.956268221574344,
+      0.043731778425655975
+     ],
+     "tasa_escalamiento": 0.0583,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 1,
+      "solo_b_acierta": 6,
+      "p": 0.125,
+      "diferencia": 0.0417
+     },
+     "etiquetas_peores_que_base": {},
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 3,
+      "solo_b_acierta": 3,
+      "p": 1.0,
+      "diferencia": 0.0
+     }
+    },
+    "cascada:ollama_base_haiku@100%": {
+     "n": 120,
+     "aciertos": 109,
+     "exactitud": 0.9083,
+     "ic95": [
+      0.85,
+      0.9583
+     ],
+     "macro_f1": 0.912,
+     "recall_fda": 0.6,
+     "ic95_recall_fda": [
+      0.3333,
+      0.8571
+     ],
+     "seg_por_texto": 1.246,
+     "seg_p95": 5.109,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.667,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.6
+     },
+     "descripcion": "Cascada ollama_base_haiku@100%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "ollama_base",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.775,
+      0.225
+     ],
+     "umbrales": [
+      0.99999
+     ],
+     "reparto_dev": [
+      0.793002915451895,
+      0.20699708454810495
+     ],
+     "tasa_escalamiento": 0.225,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 1,
+      "solo_b_acierta": 6,
+      "p": 0.125,
+      "diferencia": 0.0417
+     },
+     "etiquetas_peores_que_base": {},
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 2,
+      "solo_b_acierta": 2,
+      "p": 1.0,
+      "diferencia": 0.0
+     }
+    },
+    "lora_cache": {
+     "n": 120,
+     "aciertos": 108,
+     "exactitud": 0.9,
+     "ic95": [
+      0.8417,
+      0.95
+     ],
+     "macro_f1": 0.8985,
+     "recall_fda": 0.6,
+     "ic95_recall_fda": [
+      0.3333,
+      0.8571
+     ],
+     "seg_por_texto": 0.095,
+     "seg_p95": 0.233,
+     "prompt_tokens_medio": 876.6,
+     "por_etiqueta": {
+      "saludo": 0.6,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.667,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.6
+     },
+     "descripcion": "LoRA + caché KV del system prompt",
+     "memoria_pico_gb": 5.66,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 1,
+      "solo_b_acierta": 5,
+      "p": 0.2188,
+      "diferencia": 0.0333
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.2
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 5,
+      "solo_b_acierta": 4,
+      "p": 1.0,
+      "diferencia": -0.0083
+     }
+    },
+    "lora_s0": {
+     "n": 120,
+     "aciertos": 108,
+     "exactitud": 0.9,
+     "ic95": [
+      0.8417,
+      0.95
+     ],
+     "macro_f1": 0.8985,
+     "recall_fda": 0.6,
+     "ic95_recall_fda": [
+      0.3333,
+      0.8571
+     ],
+     "seg_por_texto": 0.557,
+     "seg_p95": 0.701,
+     "prompt_tokens_medio": 876.6,
+     "por_etiqueta": {
+      "saludo": 0.6,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.667,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.6
+     },
+     "descripcion": "LoRA (semilla 0)",
+     "memoria_pico_gb": 5.85,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 1,
+      "solo_b_acierta": 5,
+      "p": 0.2188,
+      "diferencia": 0.0333
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.2
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 5,
+      "solo_b_acierta": 4,
+      "p": 1.0,
+      "diferencia": -0.0083
+     }
+    },
+    "lora_s1": {
+     "n": 120,
+     "aciertos": 108,
+     "exactitud": 0.9,
+     "ic95": [
+      0.8417,
+      0.95
+     ],
+     "macro_f1": 0.8899,
+     "recall_fda": 0.6,
+     "ic95_recall_fda": [
+      0.3333,
+      0.8571
+     ],
+     "seg_por_texto": 0.56,
+     "seg_p95": 0.699,
+     "prompt_tokens_medio": 876.6,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.0,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.6
+     },
+     "descripcion": "LoRA (semilla 1)",
+     "memoria_pico_gb": 5.85,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 1,
+      "solo_b_acierta": 5,
+      "p": 0.2188,
+      "diferencia": 0.0333
+     },
+     "etiquetas_peores_que_base": {
+      "sugerir_producto": -0.333
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 5,
+      "solo_b_acierta": 4,
+      "p": 1.0,
+      "diferencia": -0.0083
+     }
+    },
+    "cascada:emb_lora_haiku@0%": {
+     "n": 120,
+     "aciertos": 108,
+     "exactitud": 0.9,
+     "ic95": [
+      0.8417,
+      0.95
+     ],
+     "macro_f1": 0.8985,
+     "recall_fda": 0.6,
+     "ic95_recall_fda": [
+      0.3333,
+      0.8571
+     ],
+     "seg_por_texto": 0.074,
+     "seg_p95": 0.233,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.6,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.667,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.6
+     },
+     "descripcion": "Cascada emb_lora_haiku@0%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "emb_logistica",
+      "lora_cache",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.275,
+      0.725,
+      0.0
+     ],
+     "umbrales": [
+      0.9972072212602965,
+      0.0
+     ],
+     "reparto_dev": [
+      0.2915451895043732,
+      0.7084548104956269,
+      0.0
+     ],
+     "tasa_escalamiento": 0.0,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 1,
+      "solo_b_acierta": 5,
+      "p": 0.2188,
+      "diferencia": 0.0333
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.2
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 5,
+      "solo_b_acierta": 4,
+      "p": 1.0,
+      "diferencia": -0.0083
+     }
+    },
+    "cascada:lora_haiku@0%": {
+     "n": 120,
+     "aciertos": 108,
+     "exactitud": 0.9,
+     "ic95": [
+      0.8417,
+      0.95
+     ],
+     "macro_f1": 0.8985,
+     "recall_fda": 0.6,
+     "ic95_recall_fda": [
+      0.3333,
+      0.8571
+     ],
+     "seg_por_texto": 0.095,
+     "seg_p95": 0.233,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.6,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.667,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.6
+     },
+     "descripcion": "Cascada lora_haiku@0%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "lora_cache",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      1.0,
+      0.0
+     ],
+     "umbrales": [
+      0.0
+     ],
+     "reparto_dev": [
+      1.0,
+      0.0
+     ],
+     "tasa_escalamiento": 0.0,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 1,
+      "solo_b_acierta": 5,
+      "p": 0.2188,
+      "diferencia": 0.0333
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.2
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 5,
+      "solo_b_acierta": 4,
+      "p": 1.0,
+      "diferencia": -0.0083
+     }
+    },
+    "cascada:ollama_base_haiku@10%": {
+     "n": 120,
+     "aciertos": 108,
+     "exactitud": 0.9,
+     "ic95": [
+      0.8417,
+      0.95
+     ],
+     "macro_f1": 0.9065,
+     "recall_fda": 0.5333,
+     "ic95_recall_fda": [
+      0.2667,
+      0.7861
+     ],
+     "seg_por_texto": 0.671,
+     "seg_p95": 4.636,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.667,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.533
+     },
+     "descripcion": "Cascada ollama_base_haiku@10%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "ollama_base",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.9083333333333333,
+      0.09166666666666666
+     ],
+     "umbrales": [
+      0.9969300000000001
+     ],
+     "reparto_dev": [
+      0.9154518950437318,
+      0.08454810495626822
+     ],
+     "tasa_escalamiento": 0.0917,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 1,
+      "solo_b_acierta": 5,
+      "p": 0.2188,
+      "diferencia": 0.0333
+     },
+     "etiquetas_peores_que_base": {},
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 3,
+      "solo_b_acierta": 2,
+      "p": 1.0,
+      "diferencia": -0.0083
+     }
+    },
+    "cascada:ollama_base_haiku@20%": {
+     "n": 120,
+     "aciertos": 108,
+     "exactitud": 0.9,
+     "ic95": [
+      0.8417,
+      0.95
+     ],
+     "macro_f1": 0.9065,
+     "recall_fda": 0.5333,
+     "ic95_recall_fda": [
+      0.2667,
+      0.7861
+     ],
+     "seg_por_texto": 0.849,
+     "seg_p95": 4.714,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.667,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.533
+     },
+     "descripcion": "Cascada ollama_base_haiku@20%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "ollama_base",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.8666666666666667,
+      0.13333333333333333
+     ],
+     "umbrales": [
+      0.9997675
+     ],
+     "reparto_dev": [
+      0.8746355685131195,
+      0.12536443148688048
+     ],
+     "tasa_escalamiento": 0.1333,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 1,
+      "solo_b_acierta": 5,
+      "p": 0.2188,
+      "diferencia": 0.0333
+     },
+     "etiquetas_peores_que_base": {},
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 3,
+      "solo_b_acierta": 2,
+      "p": 1.0,
+      "diferencia": -0.0083
+     }
+    },
+    "lora_s2": {
+     "n": 120,
+     "aciertos": 107,
+     "exactitud": 0.8917,
+     "ic95": [
+      0.8333,
+      0.9417
+     ],
+     "macro_f1": 0.8849,
+     "recall_fda": 0.5333,
+     "ic95_recall_fda": [
+      0.2667,
+      0.8
+     ],
+     "seg_por_texto": 0.571,
+     "seg_p95": 0.719,
+     "prompt_tokens_medio": 876.6,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.0,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.533
+     },
+     "descripcion": "LoRA (semilla 2)",
+     "memoria_pico_gb": 5.85,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 1,
+      "solo_b_acierta": 4,
+      "p": 0.375,
+      "diferencia": 0.025
+     },
+     "etiquetas_peores_que_base": {
+      "sugerir_producto": -0.333
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 6,
+      "solo_b_acierta": 4,
+      "p": 0.7539,
+      "diferencia": -0.0167
+     }
+    },
+    "ollama_base": {
+     "n": 120,
+     "aciertos": 106,
+     "exactitud": 0.8833,
+     "ic95": [
+      0.825,
+      0.9417
+     ],
+     "macro_f1": 0.8895,
+     "recall_fda": 0.4,
+     "ic95_recall_fda": [
+      0.1498,
+      0.6667
+     ],
+     "seg_por_texto": 0.246,
+     "seg_p95": 0.377,
+     "prompt_tokens_medio": 868.6,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.667,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.667,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.4
+     },
+     "descripcion": "Nemotron por Ollama (producción), prompt original",
+     "memoria_pico_gb": 18.16,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 2,
+      "solo_b_acierta": 4,
+      "p": 0.6875,
+      "diferencia": 0.0167
+     },
+     "etiquetas_peores_que_base": {
+      "pago_rechazado": -0.333
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 6,
+      "solo_b_acierta": 3,
+      "p": 0.5078,
+      "diferencia": -0.025
+     }
+    },
+    "cascada:emb_lora_haiku@5%": {
+     "n": 120,
+     "aciertos": 106,
+     "exactitud": 0.8833,
+     "ic95": [
+      0.825,
+      0.9333
+     ],
+     "macro_f1": 0.8849,
+     "recall_fda": 0.5333,
+     "ic95_recall_fda": [
+      0.2667,
+      0.7858
+     ],
+     "seg_por_texto": 0.458,
+     "seg_p95": 4.4,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.6,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.333,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.533
+     },
+     "descripcion": "Cascada emb_lora_haiku@5%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "emb_logistica",
+      "lora_cache",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.275,
+      0.6416666666666667,
+      0.08333333333333333
+     ],
+     "umbrales": [
+      0.9972072212602965,
+      0.95082
+     ],
+     "reparto_dev": [
+      0.2915451895043732,
+      0.6705539358600583,
+      0.037900874635568516
+     ],
+     "tasa_escalamiento": 0.0833,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 1,
+      "solo_b_acierta": 3,
+      "p": 0.625,
+      "diferencia": 0.0167
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.2
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 5,
+      "solo_b_acierta": 2,
+      "p": 0.4531,
+      "diferencia": -0.025
+     }
+    },
+    "cascada:emb_mejor@5%": {
+     "n": 120,
+     "aciertos": 106,
+     "exactitud": 0.8833,
+     "ic95": [
+      0.825,
+      0.9333
+     ],
+     "macro_f1": 0.8707,
+     "recall_fda": 0.6,
+     "ic95_recall_fda": [
+      0.3333,
+      0.8462
+     ],
+     "seg_por_texto": 1.203,
+     "seg_p95": 5.548,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.0,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 0.8,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.6
+     },
+     "descripcion": "Cascada emb_mejor@5%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "emb_logistica",
+      "mejor_prompt",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.23333333333333334,
+      0.6666666666666666,
+      0.1
+     ],
+     "umbrales": [
+      0.9983319083252684,
+      0.9590475
+     ],
+     "reparto_dev": [
+      0.25072886297376096,
+      0.7055393586005831,
+      0.043731778425655975
+     ],
+     "tasa_escalamiento": 0.1,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 2,
+      "solo_b_acierta": 4,
+      "p": 0.6875,
+      "diferencia": 0.0167
+     },
+     "etiquetas_peores_que_base": {
+      "sugerir_producto": -0.333,
+      "falla_equipo": -0.2
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 5,
+      "solo_b_acierta": 2,
+      "p": 0.4531,
+      "diferencia": -0.025
+     }
+    },
+    "cascada:lora_haiku@5%": {
+     "n": 120,
+     "aciertos": 106,
+     "exactitud": 0.8833,
+     "ic95": [
+      0.825,
+      0.9333
+     ],
+     "macro_f1": 0.8849,
+     "recall_fda": 0.5333,
+     "ic95_recall_fda": [
+      0.2667,
+      0.7858
+     ],
+     "seg_por_texto": 0.478,
+     "seg_p95": 4.4,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.6,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.333,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.533
+     },
+     "descripcion": "Cascada lora_haiku@5%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "lora_cache",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.9166666666666666,
+      0.08333333333333333
+     ],
+     "umbrales": [
+      0.95082
+     ],
+     "reparto_dev": [
+      0.956268221574344,
+      0.043731778425655975
+     ],
+     "tasa_escalamiento": 0.0833,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 1,
+      "solo_b_acierta": 3,
+      "p": 0.625,
+      "diferencia": 0.0167
+     },
+     "etiquetas_peores_que_base": {
+      "saludo": -0.2
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 5,
+      "solo_b_acierta": 2,
+      "p": 0.4531,
+      "diferencia": -0.025
+     }
+    },
+    "cascada:ollama_base_haiku@0%": {
+     "n": 120,
+     "aciertos": 106,
+     "exactitud": 0.8833,
+     "ic95": [
+      0.825,
+      0.9417
+     ],
+     "macro_f1": 0.8895,
+     "recall_fda": 0.4,
+     "ic95_recall_fda": [
+      0.1498,
+      0.6667
+     ],
+     "seg_por_texto": 0.246,
+     "seg_p95": 0.377,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.667,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.667,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.4
+     },
+     "descripcion": "Cascada ollama_base_haiku@0%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "ollama_base",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      1.0,
+      0.0
+     ],
+     "umbrales": [
+      0.0
+     ],
+     "reparto_dev": [
+      1.0,
+      0.0
+     ],
+     "tasa_escalamiento": 0.0,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 2,
+      "solo_b_acierta": 4,
+      "p": 0.6875,
+      "diferencia": 0.0167
+     },
+     "etiquetas_peores_que_base": {
+      "pago_rechazado": -0.333
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 6,
+      "solo_b_acierta": 3,
+      "p": 0.5078,
+      "diferencia": -0.025
+     }
+    },
+    "cascada:ollama_mejor_haiku@5%": {
+     "n": 120,
+     "aciertos": 106,
+     "exactitud": 0.8833,
+     "ic95": [
+      0.825,
+      0.9333
+     ],
+     "macro_f1": 0.8886,
+     "recall_fda": 0.5333,
+     "ic95_recall_fda": [
+      0.2667,
+      0.7857
+     ],
+     "seg_por_texto": 0.82,
+     "seg_p95": 4.809,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.333,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.889,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.533
+     },
+     "descripcion": "Cascada ollama_mejor_haiku@5%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "ollama_mejor",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.925,
+      0.075
+     ],
+     "umbrales": [
+      0.96373
+     ],
+     "reparto_dev": [
+      0.956268221574344,
+      0.043731778425655975
+     ],
+     "tasa_escalamiento": 0.075,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 2,
+      "solo_b_acierta": 4,
+      "p": 0.6875,
+      "diferencia": 0.0167
+     },
+     "etiquetas_peores_que_base": {
+      "queja_general": -0.111
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 4,
+      "solo_b_acierta": 1,
+      "p": 0.375,
+      "diferencia": -0.025
+     }
+    },
+    "base": {
+     "n": 120,
+     "aciertos": 104,
+     "exactitud": 0.8667,
+     "ic95": [
+      0.8,
+      0.925
+     ],
+     "macro_f1": 0.8693,
+     "recall_fda": 0.4,
+     "ic95_recall_fda": [
+      0.1429,
+      0.6667
+     ],
+     "seg_por_texto": 0.417,
+     "seg_p95": 0.528,
+     "prompt_tokens_medio": 876.6,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.333,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.75,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.4
+     },
+     "descripcion": "Nemotron, prompt original (base)",
+     "memoria_pico_gb": 5.64,
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 7,
+      "solo_b_acierta": 2,
+      "p": 0.1797,
+      "diferencia": -0.0417
+     }
+    },
+    "ollama_mejor": {
+     "n": 120,
+     "aciertos": 104,
+     "exactitud": 0.8667,
+     "ic95": [
+      0.8,
+      0.925
+     ],
+     "macro_f1": 0.879,
+     "recall_fda": 0.4,
+     "ic95_recall_fda": [
+      0.1498,
+      0.6667
+     ],
+     "seg_por_texto": 0.474,
+     "seg_p95": 0.578,
+     "prompt_tokens_medio": 1871.2,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.333,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.889,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.4
+     },
+     "descripcion": "Nemotron por Ollama (producción), mejor prompt",
+     "memoria_pico_gb": 14.07,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 2,
+      "solo_b_acierta": 2,
+      "p": 1.0,
+      "diferencia": 0.0
+     },
+     "etiquetas_peores_que_base": {
+      "queja_general": -0.111
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 6,
+      "solo_b_acierta": 1,
+      "p": 0.125,
+      "diferencia": -0.0417
+     }
+    },
+    "cascada:ollama_mejor_haiku@0%": {
+     "n": 120,
+     "aciertos": 104,
+     "exactitud": 0.8667,
+     "ic95": [
+      0.8,
+      0.925
+     ],
+     "macro_f1": 0.879,
+     "recall_fda": 0.4,
+     "ic95_recall_fda": [
+      0.1498,
+      0.6667
+     ],
+     "seg_por_texto": 0.474,
+     "seg_p95": 0.578,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.333,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 1.0,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.889,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.4
+     },
+     "descripcion": "Cascada ollama_mejor_haiku@0%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "ollama_mejor",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      1.0,
+      0.0
+     ],
+     "umbrales": [
+      0.0
+     ],
+     "reparto_dev": [
+      1.0,
+      0.0
+     ],
+     "tasa_escalamiento": 0.0,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 2,
+      "solo_b_acierta": 2,
+      "p": 1.0,
+      "diferencia": 0.0
+     },
+     "etiquetas_peores_que_base": {
+      "queja_general": -0.111
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 6,
+      "solo_b_acierta": 1,
+      "p": 0.125,
+      "diferencia": -0.0417
+     }
+    },
+    "lora_knn": {
+     "n": 120,
+     "aciertos": 103,
+     "exactitud": 0.8583,
+     "ic95": [
+      0.7917,
+      0.9167
+     ],
+     "macro_f1": 0.844,
+     "recall_fda": 0.4667,
+     "ic95_recall_fda": [
+      0.1997,
+      0.7333
+     ],
+     "seg_por_texto": 0.914,
+     "seg_p95": 1.058,
+     "prompt_tokens_medio": 1379.2,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.333,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 0.8,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 0.8,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 0.5,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.467
+     },
+     "descripcion": "LoRA + kNN en el prompt",
+     "memoria_pico_gb": 6.17,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 3,
+      "solo_b_acierta": 2,
+      "p": 1.0,
+      "diferencia": -0.0083
+     },
+     "etiquetas_peores_que_base": {
+      "precio_no_coincide": -0.2,
+      "falla_equipo": -0.2,
+      "hablar_con_persona": -0.5
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 8,
+      "solo_b_acierta": 2,
+      "p": 0.1094,
+      "diferencia": -0.05
+     }
+    },
+    "cascada:emb_mejor@0%": {
+     "n": 120,
+     "aciertos": 102,
+     "exactitud": 0.85,
+     "ic95": [
+      0.7833,
+      0.9083
+     ],
+     "macro_f1": 0.8187,
+     "recall_fda": 0.5333,
+     "ic95_recall_fda": [
+      0.2667,
+      0.7858
+     ],
+     "seg_por_texto": 0.734,
+     "seg_p95": 1.072,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.0,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 0.8,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 0.5,
+      "empresa_visita_tecnica": 0.571,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.533
+     },
+     "descripcion": "Cascada emb_mejor@0%",
+     "memoria_pico_gb": null,
+     "etapas": [
+      "emb_logistica",
+      "mejor_prompt",
+      "haiku_contrastiva"
+     ],
+     "reparto": [
+      0.23333333333333334,
+      0.7666666666666667,
+      0.0
+     ],
+     "umbrales": [
+      0.9983319083252684,
+      0.0
+     ],
+     "reparto_dev": [
+      0.25072886297376096,
+      0.749271137026239,
+      0.0
+     ],
+     "tasa_escalamiento": 0.0,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 5,
+      "solo_b_acierta": 3,
+      "p": 0.7266,
+      "diferencia": -0.0167
+     },
+     "etiquetas_peores_que_base": {
+      "sugerir_producto": -0.333,
+      "falla_equipo": -0.2,
+      "hablar_con_persona": -0.5,
+      "empresa_visita_tecnica": -0.286
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 9,
+      "solo_b_acierta": 2,
+      "p": 0.0654,
+      "diferencia": -0.0583
+     }
+    },
+    "lora_corto": {
+     "n": 120,
+     "aciertos": 101,
+     "exactitud": 0.8417,
+     "ic95": [
+      0.775,
+      0.9
+     ],
+     "macro_f1": 0.8348,
+     "recall_fda": 0.5333,
+     "ic95_recall_fda": [
+      0.2726,
+      0.8
+     ],
+     "seg_por_texto": 0.18,
+     "seg_p95": 0.306,
+     "prompt_tokens_medio": 238.6,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 0.667,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 0.857,
+      "sugerir_producto": 0.333,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.625,
+      "falla_equipo": 0.8,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 0.889,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 0.857,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.533
+     },
+     "descripcion": "LoRA con prompt corto (sin definiciones, 1 época)",
+     "memoria_pico_gb": 5.64,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 7,
+      "solo_b_acierta": 4,
+      "p": 0.5488,
+      "diferencia": -0.025
+     },
+     "etiquetas_peores_que_base": {
+      "pago_rechazado": -0.333,
+      "producto_agotado": -0.143,
+      "falla_autopago": -0.125,
+      "falla_equipo": -0.2,
+      "queja_general": -0.111
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 10,
+      "solo_b_acierta": 2,
+      "p": 0.0386,
+      "diferencia": -0.0667
+     }
+    },
+    "mejor_prompt": {
+     "n": 120,
+     "aciertos": 101,
+     "exactitud": 0.8417,
+     "ic95": [
+      0.775,
+      0.9
+     ],
+     "macro_f1": 0.8093,
+     "recall_fda": 0.5333,
+     "ic95_recall_fda": [
+      0.2667,
+      0.7858
+     ],
+     "seg_por_texto": 0.949,
+     "seg_p95": 1.107,
+     "prompt_tokens_medio": 1879.2,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.75,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 1.0,
+      "producto_agotado": 1.0,
+      "sugerir_producto": 0.0,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 1.0,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 0.8,
+      "producto_mal_estado": 1.0,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 0.5,
+      "empresa_visita_tecnica": 0.429,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.533
+     },
+     "descripcion": "Mejor prompt elegido en dev",
+     "memoria_pico_gb": 6.36,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 6,
+      "solo_b_acierta": 3,
+      "p": 0.5078,
+      "diferencia": -0.025
+     },
+     "etiquetas_peores_que_base": {
+      "sugerir_producto": -0.333,
+      "falla_equipo": -0.2,
+      "hablar_con_persona": -0.5,
+      "empresa_visita_tecnica": -0.428
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 10,
+      "solo_b_acierta": 2,
+      "p": 0.0386,
+      "diferencia": -0.0667
+     }
+    },
+    "emb_logistica": {
+     "n": 120,
+     "aciertos": 93,
+     "exactitud": 0.775,
+     "ic95": [
+      0.7,
+      0.85
+     ],
+     "macro_f1": 0.791,
+     "recall_fda": 0.3333,
+     "ic95_recall_fda": [
+      0.1,
+      0.5833
+     ],
+     "seg_por_texto": 0.017,
+     "seg_p95": null,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.5,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 0.909,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 0.6,
+      "producto_agotado": 0.857,
+      "sugerir_producto": 0.667,
+      "consulta_precio": 1.0,
+      "precio_no_coincide": 0.8,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 0.4,
+      "producto_mal_estado": 0.333,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.333
+     },
+     "descripcion": "Embeddings + regresión logística (sin LLM)",
+     "memoria_pico_gb": null,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 17,
+      "solo_b_acierta": 6,
+      "p": 0.0347,
+      "diferencia": -0.0917
+     },
+     "etiquetas_peores_que_base": {
+      "gracias_despedida": -0.25,
+      "medios_pago": -0.091,
+      "olvide_pagar": -0.4,
+      "producto_agotado": -0.143,
+      "precio_no_coincide": -0.2,
+      "falla_equipo": -0.6,
+      "producto_mal_estado": -0.667,
+      "fuera_de_alcance": -0.067
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 20,
+      "solo_b_acierta": 4,
+      "p": 0.0015,
+      "diferencia": -0.1333
+     }
+    },
+    "emb_centroide": {
+     "n": 120,
+     "aciertos": 89,
+     "exactitud": 0.7417,
+     "ic95": [
+      0.6583,
+      0.8167
+     ],
+     "macro_f1": 0.7434,
+     "recall_fda": 0.1333,
+     "ic95_recall_fda": [
+      0.0,
+      0.3125
+     ],
+     "seg_por_texto": 0.017,
+     "seg_p95": null,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.5,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 0.8,
+      "producto_agotado": 0.857,
+      "sugerir_producto": 0.0,
+      "consulta_precio": 0.8,
+      "precio_no_coincide": 0.8,
+      "horario_punto": 1.0,
+      "falla_autopago": 0.875,
+      "falla_equipo": 0.4,
+      "producto_mal_estado": 0.333,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.133
+     },
+     "descripcion": "Embeddings + centroide (sin LLM)",
+     "memoria_pico_gb": null,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 18,
+      "solo_b_acierta": 3,
+      "p": 0.0015,
+      "diferencia": -0.125
+     },
+     "etiquetas_peores_que_base": {
+      "gracias_despedida": -0.25,
+      "olvide_pagar": -0.2,
+      "producto_agotado": -0.143,
+      "sugerir_producto": -0.333,
+      "consulta_precio": -0.2,
+      "precio_no_coincide": -0.2,
+      "falla_equipo": -0.6,
+      "producto_mal_estado": -0.667,
+      "fuera_de_alcance": -0.267
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 21,
+      "solo_b_acierta": 1,
+      "p": 0.0,
+      "diferencia": -0.1667
+     }
+    },
+    "emb_knn": {
+     "n": 120,
+     "aciertos": 88,
+     "exactitud": 0.7333,
+     "ic95": [
+      0.65,
+      0.8083
+     ],
+     "macro_f1": 0.7498,
+     "recall_fda": 0.0,
+     "ic95_recall_fda": [
+      0.0,
+      0.0
+     ],
+     "seg_por_texto": 0.017,
+     "seg_p95": null,
+     "prompt_tokens_medio": null,
+     "por_etiqueta": {
+      "saludo": 0.8,
+      "gracias_despedida": 0.5,
+      "como_funciona_compra": 1.0,
+      "medios_pago": 1.0,
+      "pago_rechazado": 1.0,
+      "cobro_doble_o_errado": 1.0,
+      "olvide_pagar": 0.8,
+      "producto_agotado": 0.857,
+      "sugerir_producto": 0.667,
+      "consulta_precio": 0.6,
+      "precio_no_coincide": 0.8,
+      "horario_punto": 0.857,
+      "falla_autopago": 0.875,
+      "falla_equipo": 0.6,
+      "producto_mal_estado": 0.333,
+      "solicitar_factura": 1.0,
+      "queja_general": 1.0,
+      "hablar_con_persona": 1.0,
+      "empresa_visita_tecnica": 1.0,
+      "proveedor_ofrecer_productos": 1.0,
+      "fuera_de_alcance": 0.0
+     },
+     "descripcion": "Embeddings + kNN (sin LLM)",
+     "memoria_pico_gb": null,
+     "vs_base": {
+      "n": 120,
+      "solo_a_acierta": 19,
+      "solo_b_acierta": 3,
+      "p": 0.0009,
+      "diferencia": -0.1333
+     },
+     "etiquetas_peores_que_base": {
+      "gracias_despedida": -0.25,
+      "olvide_pagar": -0.2,
+      "producto_agotado": -0.143,
+      "consulta_precio": -0.4,
+      "precio_no_coincide": -0.2,
+      "horario_punto": -0.143,
+      "falla_equipo": -0.4,
+      "producto_mal_estado": -0.667,
+      "fuera_de_alcance": -0.4
+     },
+     "vs_mejor": {
+      "n": 120,
+      "solo_a_acierta": 23,
+      "solo_b_acierta": 2,
+      "p": 0.0,
+      "diferencia": -0.175
+     }
+    }
+   }
+  }
+ },
+ "metas": {
+  "exactitud": 0.95,
+  "recall_fda": 0.9,
+  "seg_por_texto": 1.0
+ },
+ "lora": {
+  "corto_s0": {
+   "config": {
+    "nombre": "corto_s0",
+    "lr": 5e-05,
+    "rango": 8,
+    "escala": 2.0,
+    "dropout": 0.1,
+    "capas": -1,
+    "lote": 4,
+    "epocas": 1.0,
+    "checkpoints": 6,
+    "semilla": 0,
+    "defs": "ninguna",
+    "k": 0,
+    "por_etiqueta": 0,
+    "limite_dev": 0
+   },
+   "n_train": 1375,
+   "iters": 344,
+   "seg_entrenamiento": 783,
+   "memoria_pico_entreno_gb": 7.396,
+   "curva": [
+    {
+     "iter": 57,
+     "exactitud_dev": 0.8513,
+     "recall_fda_dev": 0.3529,
+     "macro_f1_dev": 0.85,
+     "val_loss": 0.033,
+     "seg_por_texto": 0.178
+    },
+    {
+     "iter": 114,
+     "exactitud_dev": 0.9242,
+     "recall_fda_dev": 0.8529,
+     "macro_f1_dev": 0.9284,
+     "val_loss": 0.013,
+     "seg_por_texto": 0.175
+    },
+    {
+     "iter": 171,
+     "exactitud_dev": 0.9155,
+     "recall_fda_dev": 0.7353,
+     "macro_f1_dev": 0.923,
+     "val_loss": 0.015,
+     "seg_por_texto": 0.177
+    },
+    {
+     "iter": 228,
+     "exactitud_dev": 0.9096,
+     "recall_fda_dev": 0.6176,
+     "macro_f1_dev": 0.9178,
+     "val_loss": 0.016,
+     "seg_por_texto": 0.18
+    },
+    {
+     "iter": 285,
+     "exactitud_dev": 0.9184,
+     "recall_fda_dev": 0.7059,
+     "macro_f1_dev": 0.9248,
+     "val_loss": 0.015,
+     "seg_por_texto": 0.18
+    },
+    {
+     "iter": 342,
+     "exactitud_dev": 0.9155,
+     "recall_fda_dev": 0.6765,
+     "macro_f1_dev": 0.9225,
+     "val_loss": 0.014,
+     "seg_por_texto": 0.177
+    }
+   ],
+   "mejor": {
+    "iter": 114,
+    "exactitud_dev": 0.9242,
+    "recall_fda_dev": 0.8529,
+    "macro_f1_dev": 0.9284,
+    "val_loss": 0.013,
+    "seg_por_texto": 0.175
+   }
+  },
+  "lr1e-4_s0": {
+   "config": {
+    "nombre": "lr1e-4_s0",
+    "lr": 0.0001,
+    "rango": 8,
+    "escala": 2.0,
+    "dropout": 0.1,
+    "capas": -1,
+    "lote": 4,
+    "epocas": 2.0,
+    "checkpoints": 6,
+    "semilla": 0,
+    "defs": "orig",
+    "k": 0,
+    "por_etiqueta": 0,
+    "limite_dev": 0
+   },
+   "n_train": 1375,
+   "iters": 688,
+   "seg_entrenamiento": 5945,
+   "memoria_pico_entreno_gb": 12.36,
+   "curva": [
+    {
+     "iter": 114,
+     "exactitud_dev": 0.9038,
+     "recall_fda_dev": 0.7353,
+     "macro_f1_dev": 0.9026,
+     "val_loss": 0.028,
+     "seg_por_texto": 0.67
+    },
+    {
+     "iter": 228,
+     "exactitud_dev": 0.9504,
+     "recall_fda_dev": 0.8529,
+     "macro_f1_dev": 0.9505,
+     "val_loss": 0.004,
+     "seg_por_texto": 0.672
+    },
+    {
+     "iter": 342,
+     "exactitud_dev": 0.9417,
+     "recall_fda_dev": 0.9118,
+     "macro_f1_dev": 0.9413,
+     "val_loss": 0.003,
+     "seg_por_texto": 0.674
+    },
+    {
+     "iter": 456,
+     "exactitud_dev": 0.9329,
+     "recall_fda_dev": 0.7647,
+     "macro_f1_dev": 0.9352,
+     "val_loss": 0.008,
+     "seg_por_texto": 0.677
+    },
+    {
+     "iter": 570,
+     "exactitud_dev": 0.9417,
+     "recall_fda_dev": 0.8235,
+     "macro_f1_dev": 0.9433,
+     "val_loss": 0.001,
+     "seg_por_texto": 0.679
+    },
+    {
+     "iter": 684,
+     "exactitud_dev": 0.9417,
+     "recall_fda_dev": 0.8235,
+     "macro_f1_dev": 0.9435,
+     "val_loss": 0.001,
+     "seg_por_texto": 0.672
+    }
+   ],
+   "mejor": {
+    "iter": 228,
+    "exactitud_dev": 0.9504,
+    "recall_fda_dev": 0.8529,
+    "macro_f1_dev": 0.9505,
+    "val_loss": 0.004,
+    "seg_por_texto": 0.672
+   }
+  },
+  "lr2e-4_s0": {
+   "config": {
+    "nombre": "lr2e-4_s0",
+    "lr": 0.0002,
+    "rango": 8,
+    "escala": 2.0,
+    "dropout": 0.1,
+    "capas": -1,
+    "lote": 4,
+    "epocas": 2.0,
+    "checkpoints": 6,
+    "semilla": 0,
+    "defs": "orig",
+    "k": 0,
+    "por_etiqueta": 0,
+    "limite_dev": 0
+   },
+   "n_train": 1375,
+   "iters": 688,
+   "seg_entrenamiento": 5305,
+   "memoria_pico_entreno_gb": 12.36,
+   "curva": [
+    {
+     "iter": 114,
+     "exactitud_dev": 0.7609,
+     "recall_fda_dev": 0.6176,
+     "macro_f1_dev": 0.7234,
+     "val_loss": 0.078,
+     "seg_por_texto": 0.573
+    },
+    {
+     "iter": 228,
+     "exactitud_dev": 0.9125,
+     "recall_fda_dev": 0.8235,
+     "macro_f1_dev": 0.916,
+     "val_loss": 0.015,
+     "seg_por_texto": 0.581
+    },
+    {
+     "iter": 342,
+     "exactitud_dev": 0.9096,
+     "recall_fda_dev": 0.8529,
+     "macro_f1_dev": 0.9098,
+     "val_loss": 0.002,
+     "seg_por_texto": 0.585
+    },
+    {
+     "iter": 456,
+     "exactitud_dev": 0.93,
+     "recall_fda_dev": 0.8235,
+     "macro_f1_dev": 0.9348,
+     "val_loss": 0.001,
+     "seg_por_texto": 0.589
+    },
+    {
+     "iter": 570,
+     "exactitud_dev": 0.9271,
+     "recall_fda_dev": 0.8235,
+     "macro_f1_dev": 0.9317,
+     "val_loss": 0.002,
+     "seg_por_texto": 0.591
+    },
+    {
+     "iter": 684,
+     "exactitud_dev": 0.9213,
+     "recall_fda_dev": 0.7941,
+     "macro_f1_dev": 0.9256,
+     "val_loss": 0.001,
+     "seg_por_texto": 0.585
+    }
+   ],
+   "mejor": {
+    "iter": 456,
+    "exactitud_dev": 0.93,
+    "recall_fda_dev": 0.8235,
+    "macro_f1_dev": 0.9348,
+    "val_loss": 0.001,
+    "seg_por_texto": 0.589
+   }
+  },
+  "lr5e-4_s0": {
+   "config": {
+    "nombre": "lr5e-4_s0",
+    "lr": 0.0005,
+    "rango": 8,
+    "escala": 2.0,
+    "dropout": 0.1,
+    "capas": -1,
+    "lote": 4,
+    "epocas": 2.0,
+    "checkpoints": 6,
+    "semilla": 0,
+    "defs": "orig",
+    "k": 0,
+    "por_etiqueta": 0,
+    "limite_dev": 0
+   },
+   "n_train": 1375,
+   "iters": 688,
+   "seg_entrenamiento": 5414,
+   "memoria_pico_entreno_gb": 12.36,
+   "curva": [
+    {
+     "iter": 114,
+     "exactitud_dev": 0.0437,
+     "recall_fda_dev": 0.0,
+     "macro_f1_dev": 0.0044,
+     "val_loss": 0.224,
+     "seg_por_texto": 0.612
+    },
+    {
+     "iter": 228,
+     "exactitud_dev": 0.0408,
+     "recall_fda_dev": 0.0,
+     "macro_f1_dev": 0.0082,
+     "val_loss": 0.199,
+     "seg_por_texto": 0.609
+    },
+    {
+     "iter": 342,
+     "exactitud_dev": 0.0466,
+     "recall_fda_dev": 0.0,
+     "macro_f1_dev": 0.0042,
+     "val_loss": 0.196,
+     "seg_por_texto": 0.616
+    },
+    {
+     "iter": 456,
+     "exactitud_dev": 0.0437,
+     "recall_fda_dev": 0.0,
+     "macro_f1_dev": 0.0041,
+     "val_loss": 0.195,
+     "seg_por_texto": 0.618
+    },
+    {
+     "iter": 570,
+     "exactitud_dev": 0.0466,
+     "recall_fda_dev": 0.0,
+     "macro_f1_dev": 0.0092,
+     "val_loss": 0.196,
+     "seg_por_texto": 0.619
+    },
+    {
+     "iter": 684,
+     "exactitud_dev": 0.0583,
+     "recall_fda_dev": 0.0,
+     "macro_f1_dev": 0.0208,
+     "val_loss": 0.195,
+     "seg_por_texto": 0.625
+    }
+   ],
+   "mejor": {
+    "iter": 684,
+    "exactitud_dev": 0.0583,
+    "recall_fda_dev": 0.0,
+    "macro_f1_dev": 0.0208,
+    "val_loss": 0.195,
+    "seg_por_texto": 0.625
+   }
+  },
+  "lr5e-5_s0": {
+   "config": {
+    "nombre": "lr5e-5_s0",
+    "lr": 5e-05,
+    "rango": 8,
+    "escala": 2.0,
+    "dropout": 0.1,
+    "capas": -1,
+    "lote": 4,
+    "epocas": 2.0,
+    "checkpoints": 6,
+    "semilla": 0,
+    "defs": "orig",
+    "k": 0,
+    "por_etiqueta": 0,
+    "limite_dev": 0
+   },
+   "n_train": 1375,
+   "iters": 688,
+   "seg_entrenamiento": 5860,
+   "memoria_pico_entreno_gb": 12.36,
+   "curva": [
+    {
+     "iter": 114,
+     "exactitud_dev": 0.9592,
+     "recall_fda_dev": 0.9412,
+     "macro_f1_dev": 0.9623,
+     "val_loss": 0.0,
+     "seg_por_texto": 0.579
+    },
+    {
+     "iter": 228,
+     "exactitud_dev": 0.9388,
+     "recall_fda_dev": 0.7059,
+     "macro_f1_dev": 0.9443,
+     "val_loss": 0.008,
+     "seg_por_texto": 0.584
+    },
+    {
+     "iter": 342,
+     "exactitud_dev": 0.9504,
+     "recall_fda_dev": 0.8824,
+     "macro_f1_dev": 0.9532,
+     "val_loss": 0.002,
+     "seg_por_texto": 0.583
+    },
+    {
+     "iter": 456,
+     "exactitud_dev": 0.9504,
+     "recall_fda_dev": 0.8529,
+     "macro_f1_dev": 0.954,
+     "val_loss": 0.003,
+     "seg_por_texto": 0.583
+    },
+    {
+     "iter": 570,
+     "exactitud_dev": 0.9504,
+     "recall_fda_dev": 0.8529,
+     "macro_f1_dev": 0.954,
+     "val_loss": 0.002,
+     "seg_por_texto": 0.583
+    },
+    {
+     "iter": 684,
+     "exactitud_dev": 0.9504,
+     "recall_fda_dev": 0.9118,
+     "macro_f1_dev": 0.953,
+     "val_loss": 0.001,
+     "seg_por_texto": 0.587
+    }
+   ],
+   "mejor": {
+    "iter": 114,
+    "exactitud_dev": 0.9592,
+    "recall_fda_dev": 0.9412,
+    "macro_f1_dev": 0.9623,
+    "val_loss": 0.0,
+    "seg_por_texto": 0.579
+   }
+  },
+  "lr5e-5_s1": {
+   "config": {
+    "nombre": "lr5e-5_s1",
+    "lr": 5e-05,
+    "rango": 8,
+    "escala": 2.0,
+    "dropout": 0.1,
+    "capas": -1,
+    "lote": 4,
+    "epocas": 2.0,
+    "checkpoints": 6,
+    "semilla": 1,
+    "defs": "orig",
+    "k": 0,
+    "por_etiqueta": 0,
+    "limite_dev": 0
+   },
+   "n_train": 1375,
+   "iters": 688,
+   "seg_entrenamiento": 5299,
+   "memoria_pico_entreno_gb": 12.36,
+   "curva": [
+    {
+     "iter": 114,
+     "exactitud_dev": 0.93,
+     "recall_fda_dev": 0.5882,
+     "macro_f1_dev": 0.9378,
+     "val_loss": 0.035,
+     "seg_por_texto": 0.568
+    },
+    {
+     "iter": 228,
+     "exactitud_dev": 0.9417,
+     "recall_fda_dev": 0.7941,
+     "macro_f1_dev": 0.9469,
+     "val_loss": 0.009,
+     "seg_por_texto": 0.571
+    },
+    {
+     "iter": 342,
+     "exactitud_dev": 0.9417,
+     "recall_fda_dev": 0.8529,
+     "macro_f1_dev": 0.947,
+     "val_loss": 0.008,
+     "seg_por_texto": 0.571
+    },
+    {
+     "iter": 456,
+     "exactitud_dev": 0.9504,
+     "recall_fda_dev": 0.8529,
+     "macro_f1_dev": 0.9554,
+     "val_loss": 0.009,
+     "seg_por_texto": 0.571
+    },
+    {
+     "iter": 570,
+     "exactitud_dev": 0.9504,
+     "recall_fda_dev": 0.8529,
+     "macro_f1_dev": 0.9554,
+     "val_loss": 0.012,
+     "seg_por_texto": 0.572
+    },
+    {
+     "iter": 684,
+     "exactitud_dev": 0.9504,
+     "recall_fda_dev": 0.8529,
+     "macro_f1_dev": 0.9554,
+     "val_loss": 0.012,
+     "seg_por_texto": 0.572
+    }
+   ],
+   "mejor": {
+    "iter": 456,
+    "exactitud_dev": 0.9504,
+    "recall_fda_dev": 0.8529,
+    "macro_f1_dev": 0.9554,
+    "val_loss": 0.009,
+    "seg_por_texto": 0.571
+   }
+  },
+  "lr5e-5_s2": {
+   "config": {
+    "nombre": "lr5e-5_s2",
+    "lr": 5e-05,
+    "rango": 8,
+    "escala": 2.0,
+    "dropout": 0.1,
+    "capas": -1,
+    "lote": 4,
+    "epocas": 2.0,
+    "checkpoints": 6,
+    "semilla": 2,
+    "defs": "orig",
+    "k": 0,
+    "por_etiqueta": 0,
+    "limite_dev": 0
+   },
+   "n_train": 1375,
+   "iters": 688,
+   "seg_entrenamiento": 5167,
+   "memoria_pico_entreno_gb": 12.36,
+   "curva": [
+    {
+     "iter": 114,
+     "exactitud_dev": 0.9184,
+     "recall_fda_dev": 0.6765,
+     "macro_f1_dev": 0.9228,
+     "val_loss": 0.02,
+     "seg_por_texto": 0.565
+    },
+    {
+     "iter": 228,
+     "exactitud_dev": 0.9563,
+     "recall_fda_dev": 0.8824,
+     "macro_f1_dev": 0.962,
+     "val_loss": 0.009,
+     "seg_por_texto": 0.569
+    },
+    {
+     "iter": 342,
+     "exactitud_dev": 0.9563,
+     "recall_fda_dev": 0.8824,
+     "macro_f1_dev": 0.9619,
+     "val_loss": 0.013,
+     "seg_por_texto": 0.569
+    },
+    {
+     "iter": 456,
+     "exactitud_dev": 0.9534,
+     "recall_fda_dev": 0.8824,
+     "macro_f1_dev": 0.9583,
+     "val_loss": 0.014,
+     "seg_por_texto": 0.569
+    },
+    {
+     "iter": 570,
+     "exactitud_dev": 0.9359,
+     "recall_fda_dev": 0.7059,
+     "macro_f1_dev": 0.9442,
+     "val_loss": 0.013,
+     "seg_por_texto": 0.57
+    },
+    {
+     "iter": 684,
+     "exactitud_dev": 0.9359,
+     "recall_fda_dev": 0.7059,
+     "macro_f1_dev": 0.9453,
+     "val_loss": 0.013,
+     "seg_por_texto": 0.57
+    }
+   ],
+   "mejor": {
+    "iter": 228,
+    "exactitud_dev": 0.9563,
+    "recall_fda_dev": 0.8824,
+    "macro_f1_dev": 0.962,
+    "val_loss": 0.009,
+    "seg_por_texto": 0.569
+   }
+  }
+ },
+ "latencia_embed": {
+  "n": 100,
+  "seg_medio": 0.0169,
+  "seg_p50": 0.0152,
+  "seg_p95": 0.0212
+ },
+ "tokens": {
+  "claude-haiku-5-5 | haiku-dev": {
+   "llamadas": 343,
+   "prompt": 1054888,
+   "salida": 28770
+  },
+  "claude-haiku-5-5 | haiku-legado": {
+   "llamadas": 120,
+   "prompt": 372212,
+   "salida": 9401
+  },
+  "claude-haiku-5-5 | haiku-test": {
+   "llamadas": 645,
+   "prompt": 1982447,
+   "salida": 54064
+  },
+  "gpt-oss:20b | generar-prueba": {
+   "llamadas": 143,
+   "prompt": 130178,
+   "salida": 48026
+  },
+  "gpt-oss:20b | juez-prueba": {
+   "llamadas": 107,
+   "prompt": 127777,
+   "salida": 115295
+  },
+  "nemotron-3.5-bolt:e4b-ollama | evaluar-dev-ollama_base": {
+   "llamadas": 1,
+   "prompt": 292511,
+   "salida": 4363
+  },
+  "nemotron-3.5-bolt:e4b-ollama | evaluar-dev-ollama_mejor": {
+   "llamadas": 1,
+   "prompt": 640865,
+   "salida": 4362
+  },
+  "nemotron-3.5-bolt:e4b-ollama | evaluar-legado-ollama_base": {
+   "llamadas": 1,
+   "prompt": 104237,
+   "salida": 1470
+  },
+  "nemotron-3.5-bolt:e4b-ollama | evaluar-legado-ollama_mejor": {
+   "llamadas": 1,
+   "prompt": 224546,
+   "salida": 1466
+  },
+  "nemotron-3.5-bolt:e4b-ollama | evaluar-test-ollama_base": {
+   "llamadas": 1,
+   "prompt": 549476,
+   "salida": 8201
+  },
+  "nemotron-3.5-bolt:e4b-ollama | evaluar-test-ollama_mejor": {
+   "llamadas": 1,
+   "prompt": 1201919,
+   "salida": 8250
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-dev-base": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2320
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-dev-contrastiva": {
+   "llamadas": 1,
+   "prompt": 466755,
+   "salida": 2304
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-dev-knn16": {
+   "llamadas": 1,
+   "prompt": 820660,
+   "salida": 2311
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-dev-knn16_bal2": {
+   "llamadas": 1,
+   "prompt": 821655,
+   "salida": 2298
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-dev-knn4": {
+   "llamadas": 1,
+   "prompt": 555734,
+   "salida": 2302
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-dev-knn4_bal2": {
+   "llamadas": 1,
+   "prompt": 554935,
+   "salida": 2305
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-dev-knn8": {
+   "llamadas": 1,
+   "prompt": 643609,
+   "salida": 2313
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-dev-knn8_bal2": {
+   "llamadas": 1,
+   "prompt": 643347,
+   "salida": 2313
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-dev-lora_cache": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2319
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-dev-lora_knn": {
+   "llamadas": 1,
+   "prompt": 472109,
+   "salida": 2308
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-dev-lora_s0": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2319
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-legado-base": {
+   "llamadas": 1,
+   "prompt": 105197,
+   "salida": 743
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-legado-humo": {
+   "llamadas": 1,
+   "prompt": 5052,
+   "salida": 40
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-legado-lora_cache": {
+   "llamadas": 1,
+   "prompt": 105197,
+   "salida": 773
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-legado-lora_corto": {
+   "llamadas": 1,
+   "prompt": 28637,
+   "salida": 768
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-legado-lora_knn": {
+   "llamadas": 1,
+   "prompt": 165506,
+   "salida": 754
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-legado-lora_s0": {
+   "llamadas": 1,
+   "prompt": 105197,
+   "salida": 773
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-legado-lora_s1": {
+   "llamadas": 1,
+   "prompt": 105197,
+   "salida": 771
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-legado-lora_s2": {
+   "llamadas": 1,
+   "prompt": 105197,
+   "salida": 764
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-legado-mejor_prompt": {
+   "llamadas": 1,
+   "prompt": 225506,
+   "salida": 754
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-test-base": {
+   "llamadas": 1,
+   "prompt": 554636,
+   "salida": 4387
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-test-lora_cache": {
+   "llamadas": 1,
+   "prompt": 554636,
+   "salida": 4360
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-test-lora_corto": {
+   "llamadas": 1,
+   "prompt": 143126,
+   "salida": 4350
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-test-lora_knn": {
+   "llamadas": 1,
+   "prompt": 884579,
+   "salida": 4370
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-test-lora_s0": {
+   "llamadas": 1,
+   "prompt": 554636,
+   "salida": 4360
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-test-lora_s1": {
+   "llamadas": 1,
+   "prompt": 554636,
+   "salida": 4355
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-test-lora_s2": {
+   "llamadas": 1,
+   "prompt": 554636,
+   "salida": 4358
+  },
+  "nemotron-e4b-4bit-mlx | evaluar-test-mejor_prompt": {
+   "llamadas": 1,
+   "prompt": 1207079,
+   "salida": 4362
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-corto_s0-it114": {
+   "llamadas": 1,
+   "prompt": 76421,
+   "salida": 2317
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-corto_s0-it171": {
+   "llamadas": 1,
+   "prompt": 76421,
+   "salida": 2315
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-corto_s0-it228": {
+   "llamadas": 1,
+   "prompt": 76421,
+   "salida": 2303
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-corto_s0-it285": {
+   "llamadas": 1,
+   "prompt": 76421,
+   "salida": 2313
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-corto_s0-it342": {
+   "llamadas": 1,
+   "prompt": 76421,
+   "salida": 2311
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-corto_s0-it57": {
+   "llamadas": 1,
+   "prompt": 76421,
+   "salida": 2289
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr1e-4_s0-it114": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2283
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr1e-4_s0-it228": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2297
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr1e-4_s0-it342": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2310
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr1e-4_s0-it456": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2302
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr1e-4_s0-it570": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2303
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr1e-4_s0-it684": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2305
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr2e-4_s0-it114": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2281
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr2e-4_s0-it228": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2318
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr2e-4_s0-it342": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2314
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr2e-4_s0-it456": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2323
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr2e-4_s0-it570": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2320
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr2e-4_s0-it684": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2313
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-4_s0-it114": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 1749
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-4_s0-it228": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 1993
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-4_s0-it342": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2058
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-4_s0-it456": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2058
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-4_s0-it570": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2055
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-4_s0-it684": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2049
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s0-it114": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2319
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s0-it228": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2299
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s0-it342": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2301
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s0-it456": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2304
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s0-it570": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2304
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s0-it684": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2309
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s1-it114": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2311
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s1-it228": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2323
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s1-it342": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2315
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s1-it456": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2315
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s1-it570": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2315
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s1-it684": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2315
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s2-it114": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2291
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s2-it228": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2315
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s2-it342": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2318
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s2-it456": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2317
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s2-it570": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2311
+  },
+  "nemotron-e4b-4bit-mlx+lora | lora-dev-lr5e-5_s2-it684": {
+   "llamadas": 1,
+   "prompt": 295255,
+   "salida": 2313
+  },
+  "qwen3-embedding:0.6b | embed-dev": {
+   "llamadas": 6,
+   "prompt": 26889,
+   "salida": 0
+  },
+  "qwen3-embedding:0.6b | embed-legado": {
+   "llamadas": 2,
+   "prompt": 11599,
+   "salida": 0
+  },
+  "qwen3-embedding:0.6b | embed-preparar": {
+   "llamadas": 40,
+   "prompt": 98565,
+   "salida": 0
+  },
+  "qwen3-embedding:0.6b | embed-test": {
+   "llamadas": 11,
+   "prompt": 49763,
+   "salida": 0
+  },
+  "qwen3-embedding:0.6b | embed-train": {
+   "llamadas": 22,
+   "prompt": 91950,
+   "salida": 0
+  },
+  "qwen3-embedding:0.6b | latencia-embed": {
+   "llamadas": 105,
+   "prompt": 8656,
+   "salida": 0
+  },
+  "qwen3:14b | generar-entrenamiento": {
+   "llamadas": 136,
+   "prompt": 130326,
+   "salida": 57818
+  },
+  "qwen3:14b | juez-entrenamiento": {
+   "llamadas": 162,
+   "prompt": 190943,
+   "salida": 11722
+  },
+  "qwen3:14b | juez-prueba": {
+   "llamadas": 106,
+   "prompt": 136202,
+   "salida": 7705
+  }
+ },
+ "seleccion_en_dev": {
+  "prompt": {
+   "nombre": "knn8",
+   "defs": "contrastiva",
+   "k": 8,
+   "por_etiqueta": 0,
+   "dev": {
+    "exactitud": 0.9446,
+    "ic95": [
+     0.9184,
+     0.9679
+    ],
+    "recall_fda": 0.8235
+   }
+  },
+  "candidatos_prompt": {
+   "base": {
+    "exactitud": 0.9067,
+    "recall_fda": 0.7353,
+    "seg_por_texto": 0.641
+   },
+   "contrastiva": {
+    "exactitud": 0.9388,
+    "recall_fda": 0.8824,
+    "seg_por_texto": 0.945
+   },
+   "knn4": {
+    "exactitud": 0.9359,
+    "recall_fda": 0.9118,
+    "seg_por_texto": 1.128
+   },
+   "knn4_bal2": {
+    "exactitud": 0.9213,
+    "recall_fda": 0.8824,
+    "seg_por_texto": 1.013
+   },
+   "knn8": {
+    "exactitud": 0.9446,
+    "recall_fda": 0.8235,
+    "seg_por_texto": 1.141
+   },
+   "knn8_bal2": {
+    "exactitud": 0.9096,
+    "recall_fda": 0.8824,
+    "seg_por_texto": 1.117
+   },
+   "knn16": {
+    "exactitud": 0.93,
+    "recall_fda": 0.8235,
+    "seg_por_texto": 1.536
+   },
+   "knn16_bal2": {
+    "exactitud": 0.9329,
+    "recall_fda": 0.9118,
+    "seg_por_texto": 1.607
+   }
+  },
+  "lora": {
+   "nombre": "lr5e-5_s0",
+   "lr": 5e-05,
+   "iter": 114,
+   "dev": {
+    "iter": 114,
+    "exactitud_dev": 0.9592,
+    "recall_fda_dev": 0.9412,
+    "macro_f1_dev": 0.9623,
+    "val_loss": 0.0,
+    "seg_por_texto": 0.579
+   }
+  },
+  "candidatos_lora": {
+   "lr1e-4_s0": {
+    "iter": 228,
+    "exactitud_dev": 0.9504,
+    "recall_fda_dev": 0.8529,
+    "macro_f1_dev": 0.9505,
+    "val_loss": 0.004,
+    "seg_por_texto": 0.672
+   },
+   "lr2e-4_s0": {
+    "iter": 456,
+    "exactitud_dev": 0.93,
+    "recall_fda_dev": 0.8235,
+    "macro_f1_dev": 0.9348,
+    "val_loss": 0.001,
+    "seg_por_texto": 0.589
+   },
+   "lr5e-4_s0": {
+    "iter": 684,
+    "exactitud_dev": 0.0583,
+    "recall_fda_dev": 0.0,
+    "macro_f1_dev": 0.0208,
+    "val_loss": 0.195,
+    "seg_por_texto": 0.625
+   },
+   "lr5e-5_s0": {
+    "iter": 114,
+    "exactitud_dev": 0.9592,
+    "recall_fda_dev": 0.9412,
+    "macro_f1_dev": 0.9623,
+    "val_loss": 0.0,
+    "seg_por_texto": 0.579
+   }
+  }
+ },
+ "metas_test": {
+  "lora_s1": {
+   "exactitud_95": true,
+   "ic_inferior_95": false,
+   "recall_fda_90": true,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "cascada:emb_lora_haiku@5%": {
+   "exactitud_95": true,
+   "ic_inferior_95": false,
+   "recall_fda_90": true,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "cascada:lora_haiku@5%": {
+   "exactitud_95": true,
+   "ic_inferior_95": false,
+   "recall_fda_90": true,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "lora_s2": {
+   "exactitud_95": true,
+   "ic_inferior_95": false,
+   "recall_fda_90": true,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "cascada:emb_lora_haiku@0%": {
+   "exactitud_95": true,
+   "ic_inferior_95": false,
+   "recall_fda_90": true,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "cascada:ollama_base_haiku@100%": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": true,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": false
+  },
+  "lora_cache": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": true,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "lora_knn": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "lora_s0": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": true,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "cascada:lora_haiku@0%": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": true,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "cascada:emb_mejor@5%": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "cascada:ollama_base_haiku@20%": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "cascada:ollama_mejor_haiku@5%": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "cascada:emb_mejor@0%": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "mejor_prompt": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "haiku_contrastiva": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": true,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": false
+  },
+  "lora_corto": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "ollama_mejor": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "cascada:ollama_mejor_haiku@0%": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "cascada:ollama_base_haiku@10%": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "cascada:ollama_base_haiku@5%": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "base": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": true,
+   "latencia_1s": true
+  },
+  "ollama_base": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "cascada:ollama_base_haiku@0%": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "emb_logistica": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "emb_knn": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  },
+  "emb_centroide": {
+   "exactitud_95": false,
+   "ic_inferior_95": false,
+   "recall_fda_90": false,
+   "ninguna_etiqueta_peor": false,
+   "latencia_1s": true
+  }
+ }
+}

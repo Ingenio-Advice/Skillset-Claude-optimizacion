@@ -1,0 +1,23 @@
+{
+ "saludo": "SOLO saluda o abre la conversación (hola, buenas, ¿estás ahí?, el nombre de Nati) y no dice nada más. Si además del saludo pide o cuenta cualquier cosa, la etiqueta es esa otra cosa, no saludo.",
+ "gracias_despedida": "Agradece, se despide, dice ok/listo o confirma que ya quedó resuelto. No es saludo: cierra la conversación en vez de abrirla.",
+ "como_funciona_compra": "Pregunta cómo se compra en el minimercado de autoservicio (escoger, escanear en la pantalla, pagar sin cajero, cómo entrar). Si pregunta solo con qué medio pagar, es medios_pago.",
+ "medios_pago": "Pregunta con qué se puede pagar (tarjeta débito o crédito, PSE, Nequi, Daviplata, QR) o si recibe efectivo. Es una pregunta antes de pagar; si ya intentó pagar y falló, es pago_rechazado.",
+ "pago_rechazado": "Intentó pagar en NATIVO y el pago no pasó, fue rechazado, dio error o no sabe si se le cobró. Si le cobraron pero el monto está mal o se repitió, es cobro_doble_o_errado; si la pantalla o el datáfono ni siquiera prende o está congelado, es falla_autopago.",
+ "cobro_doble_o_errado": "El pago sí salió, pero le cobraron dos veces, de más o algo que no llevó; reclama o pide devolución. Si el problema es que el precio de la pantalla no coincide con el de la repisa, es precio_no_coincide.",
+ "olvide_pagar": "El cliente admite que se llevó algo sin pagar o que olvidó escanear un producto, y quiere pagarlo o arreglarlo.",
+ "producto_agotado": "Un producto que NATIVO normalmente vende se acabó o no lo encuentra en el punto; pregunta cuándo llega. Si es un producto que nunca han vendido, es sugerir_producto.",
+ "sugerir_producto": "Pide o sugiere que NATIVO empiece a vender un producto que hoy no tiene en el punto. Si el que lo ofrece es un proveedor que quiere venderlo, es proveedor_ofrecer_productos.",
+ "consulta_precio": "Pregunta cuánto vale un producto en NATIVO, sin reclamar. Si reclama porque cobró distinto o porque está caro, es precio_no_coincide.",
+ "precio_no_coincide": "Reclama por un precio: el de la pantalla no coincide con el de la repisa, o dice que está caro o que subió.",
+ "horario_punto": "Pregunta a qué hora abre o cierra el punto NATIVO o si abre fines de semana o festivos.",
+ "falla_autopago": "La pantalla de autopago, el lector de códigos o el datáfono de NATIVO no funciona, está apagado, congelado o no lee. Otros equipos (nevera, cafetera, luz, puerta) son falla_equipo.",
+ "falla_equipo": "Falla un equipo del punto NATIVO distinto al autopago: nevera que no enfría, cafetera, microondas, luz, puerta, aire.",
+ "producto_mal_estado": "Compró o vio en NATIVO un producto vencido, dañado, abierto, podrido o en mal estado. Si la queja es por el punto en general (sucio, desordenado), es queja_general.",
+ "solicitar_factura": "Pide factura electrónica, comprobante o recibo de una compra en NATIVO.",
+ "queja_general": "Queja sobre el punto NATIVO que no encaja en otra etiqueta: desorden, suciedad, mal surtido, mala atención, mala experiencia. Si la queja es de pago, precio, equipo o producto dañado, usa esa etiqueta.",
+ "hablar_con_persona": "Pide hablar con una persona, un asesor o un humano, o dice que el bot no le entiende. Si pide persona por un problema concreto pero lo principal es que lo atienda un humano, es esta etiqueta.",
+ "empresa_visita_tecnica": "Una empresa, conjunto u oficina quiere tener un NATIVO en su sede, pide información comercial o agendar una visita técnica. Si quiere venderle productos a NATIVO, es proveedor_ofrecer_productos.",
+ "proveedor_ofrecer_productos": "Un proveedor, marca o productor quiere vender o surtir sus productos en los puntos NATIVO.",
+ "fuera_de_alcance": "El mensaje no trata de comprar en un minimercado NATIVO ni de ninguna de las etiquetas anteriores, aunque venga con saludo o mencione pagos, apps, bancos o tiendas. Por ejemplo: otro supermercado o un domicilio de restaurante; un problema con Nequi, el banco o el celular que no pasó en una compra en NATIVO; pedir empleo; clima, fútbol, recetas o tareas; cadenas o spam; un mensaje que iba para otra persona. Si pide algo que Nati no atiende, es fuera_de_alcance aunque empiece saludando."
+}

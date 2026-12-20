@@ -1,0 +1,4804 @@
+[
+ {
+  "id": "p30-1",
+  "texto": "Quiero reclamar porque el cajón de la caja registradora me cobró 2,000 pesos extra por un paquete de galletas que no pagué. No veo razón, necesita aclararlo.",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "claro",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "cobro_doble_o_errado",
+   "qwen3": "cobro_doble_o_errado"
+  }
+ },
+ {
+  "id": "p35-1",
+  "texto": "El monto es alto, no lo necesito",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "corto",
+  "persona": "estudiante universitario",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "gracias_despedida"
+  }
+ },
+ {
+  "id": "p35-4",
+  "texto": "Cobraron dos cafés pero solo pedí uno",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "corto",
+  "persona": "estudiante universitario",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "cobro_doble_o_errado",
+   "qwen3": "cobro_doble_o_errado"
+  }
+ },
+ {
+  "id": "p30-0",
+  "texto": "¡Hola Nati! Revisé el recibo y veo que me cobraron una vez más el mismo producto; el precio está duplicado. ¿Podrías ayudarme a reembolsar la diferencia?",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "claro",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "cobro_doble_o_errado",
+   "qwen3": "cobro_doble_o_errado"
+  }
+ },
+ {
+  "id": "p32-4",
+  "texto": "oh Nati esta es un caso de mi hijo, la caja de leche me la cobraron dos veces, primero con el código QR y luego con la tarjeta, la pantalla no me muestra bien la segunda vez, necesito su ayuda",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "voz",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "cobro_doble_o_errado",
+   "qwen3": "cobro_doble_o_errado"
+  }
+ },
+ {
+  "id": "p32-7",
+  "texto": "Nati me hizo un cobro de más con la cámara de seguridad cuando yo salí del punto, no recuerdo haber hecho un segundo pago pero en el app aparece dos cargos por la misma compra, quiero que me devuelvan el sobrante",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "voz",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "cobro_doble_o_errado",
+   "qwen3": "cobro_doble_o_errado"
+  }
+ },
+ {
+  "id": "p31-6",
+  "texto": "nati, veo que el precio que se muestra en la pantalla de auto paga es mayor al de la etiqueta; el cobro fue de 50 pesos más. ¿cómo recupero esos 50?",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "ortografia",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p31-4",
+  "texto": "nati, me dieron la factura del mismo producto dos veces, el total suma 200 pesos. ¿puedo solicitar el reembolso del segundo cargo?",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "ortografia",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "cobro_doble_o_errado",
+   "qwen3": "cobro_doble_o_errado"
+  }
+ },
+ {
+  "id": "p30-7",
+  "texto": "¡Que onda! En la compra que hice hoy, la pantalla cobró 2 veces el mismo precio de la sopa. El monto extra está en el total y no lo sé si se realizó. Por favor, ajusta el cobro.",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "claro",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "cobro_doble_o_errado",
+   "qwen3": "cobro_doble_o_errado"
+  }
+ },
+ {
+  "id": "p33-4",
+  "texto": "Quedo con la duda parce, después de pagar con mi tarjeta, el punto me cobró el precio normal y más el de una cajita de yogurt que no estaba en la lista; me aparece dos cobros por lo mismo. ¿Me ayuda con eso?",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "jerga",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "cobro_doble_o_errado",
+   "qwen3": "cobro_doble_o_errado"
+  }
+ },
+ {
+  "id": "p34-4",
+  "texto": "Nati, al llegar al punto de la Universidad del Pacífico en la tarde, vi que la pantalla había descontado 12.60 por un paquete de galletas que no compré. Me di cuenta de que la pantalla mostró 12.60 y mi banco confirmó dos cargos de 6.30 cada uno, pero el artículo no estaba en mi carrito. También, ¿pueden decirme si el punto sigue con el horario normal de apertura el fin de semana?",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "cobro_doble_o_errado",
+   "qwen3": "cobro_doble_o_errado"
+  }
+ },
+ {
+  "id": "p34-7",
+  "texto": "¡Saludos! Hoy compré una bolsa de cereales en la sucursal de la Universidad de Caldas y la pantalla me cobró 10.00, pero en mi banco aparece el pago de 20.00, como si hubieran duplicado el cargo. No compré nada más. Necesito que revisen y me hagan el reembolso. Además, me preguntaba si el punto tiene un horario extendido para estudiantes que trabajan por la tarde.",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "cobro_doble_o_errado",
+   "qwen3": "cobro_doble_o_errado"
+  }
+ },
+ {
+  "id": "p34-6",
+  "texto": "Buenas noches, Nati. Estuve en el punto de la sede de mi universidad y noté un cargo doble de 4.40 por un paquete de galletas de 150g, pero el monto total que se mostró en la pantalla fue 8.80, lo cual no concuerda con mi consumo. No recuerdo haber comprado nada que sumara esa cantidad. A otra orden, ¿el punto tiene un servicio de entrega a domicilio para la zona de Pereira? Me interesa saberlo.",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "cobro_doble_o_errado",
+   "qwen3": "cobro_doble_o_errado"
+  }
+ },
+ {
+  "id": "p30-5",
+  "texto": "Oye, al pagar mi compra me apareció un extra en la pantalla y no entiendo por qué. El cajón de la caja sumó 5,000 pesos más de lo que debía. ¿Puedes revisar?",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "claro",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "cobro_doble_o_errado",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p34-2",
+  "texto": "Buenas tardes, Nati. Me pasó algo curioso en el punto de la sede de mi empresa en Pereira: después de pagar mi compra de harina y azúcar, la pantalla me mostró dos cargos de 7.50 cada uno, sumando 15.00. No recuerdo haber comprado algo por ese valor. Quisiera saber si el sistema lo registró correctamente o si hubo un fallo. A propósito, mi equipo tiene una nueva cafetera que necesita refrigeración, ¿pueden verificar si su nevera está funcionando bien? Gracias.",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "cobro_doble_o_errado",
+   "qwen3": "cobro_doble_o_errado"
+  }
+ },
+ {
+  "id": "p31-3",
+  "texto": "cita: compré un paquete de galletas, pero el sistema me cobró dos veces la misma cantidad, la pantalla no me avisó. nati, ayúdame con el reembolso.",
+  "verdadera": "cobro_doble_o_errado",
+  "estilo": "ortografia",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "cobro_doble_o_errado",
+   "qwen3": "cobro_doble_o_errado"
+  }
+ },
+ {
+  "id": "p13-0",
+  "texto": "hola nati, ¿puedes explicarme pa cómo saco productos y pago en tu minimercado? 🤔",
+  "verdadera": "como_funciona_compra",
+  "estilo": "ortografia",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p12-7",
+  "texto": "Ayúdame a entender cómo realizo una compra en el punto de autoservicio: selecciono el artículo, lo escaneo y pago sin cajero.",
+  "verdadera": "como_funciona_compra",
+  "estilo": "claro",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p15-6",
+  "texto": "¿Qué onda, parce? Yo quiero entender cómo funciona la compra: escoger productos, escanear, y hacer el pago sin cajero, ¿todo en la misma pantalla?",
+  "verdadera": "como_funciona_compra",
+  "estilo": "jerga",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p16-5",
+  "texto": "Nati, me están preguntando cómo funciona el proceso de compra en el minimercado cuando vienen los grupos de la tarde. Por favor explícame con detalle: desde la selección de productos, la lectura de su código en la pantalla y el pago sin intervención humana. Por cierto, ¿hay algún sistema de recompensas integrado para empleados que compran frecuentemente en el punto?",
+  "verdadera": "como_funciona_compra",
+  "estilo": "mixto",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p14-3",
+  "texto": "ey Nati te hablo que me pasa el negocio, yo necesito saber si paso el producto, lo escaneo en la pantalla y luego se me carga la factura en la caja o me dejan pagar con mi móvil, porque no quiero pasar por un cajero",
+  "verdadera": "como_funciona_compra",
+  "estilo": "voz",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p13-3",
+  "texto": "q me dices pa cómo el auto pago funciona? tengo productos en el carrito y no sé si ya me cobro. 🤷",
+  "verdadera": "como_funciona_compra",
+  "estilo": "ortografia",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p15-2",
+  "texto": "Mijo, antes de llegar, quiero saber cuál es el proceso: selecciono lo que quiero, lo escaneo, y ya me lo cobra la pantalla o le debo ir a otro lugar?",
+  "verdadera": "como_funciona_compra",
+  "estilo": "jerga",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p17-5",
+  "texto": "Pasos para la compra en el punto?",
+  "verdadera": "como_funciona_compra",
+  "estilo": "corto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p16-2",
+  "texto": "Hola Nati, estoy al frente del punto de autoservicio en la entrada del parque de la universidad. La mañana pasada un estudiante se quedó sin saber si podía usar su móvil para escanear el código. Por eso quiero confirmar el método exacto: ¿se escanea en la pantalla, se paga con la tarjeta o hay opción de QR? Además, me gustaría saber si el sistema acepta pago con la app de Nequi para poder ofrecer esa alternativa a los usuarios.",
+  "verdadera": "como_funciona_compra",
+  "estilo": "mixto",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p13-5",
+  "texto": "hey nati, no entiendo si el lector lee los códigos de mis productos, como se hace la compra? 🤨",
+  "verdadera": "como_funciona_compra",
+  "estilo": "ortografia",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p16-7",
+  "texto": "Buenas tardes, Nati. Quería consultar cómo se realiza la compra dentro del minimercado. En mi turno de noche, he visto a varios usuarios levantar paquetes de pan y refrescos y no saben cómo proceder. ¿Qué pasos siguen: escoger, escanear en la pantalla y pagar sin cajero? Además, me pregunto si la máquina de autopago permite guardar el recibo en PDF directamente en el celular.",
+  "verdadera": "como_funciona_compra",
+  "estilo": "mixto",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p14-2",
+  "texto": "mire, yo solo quiero saber si es que saco el producto, lo escaneo en la pantalla, y se abre el cajón para pagar o me dan el código y me toca el celular, me explica?",
+  "verdadera": "como_funciona_compra",
+  "estilo": "voz",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p17-4",
+  "texto": "¿Necesito escanear antes de pagar?",
+  "verdadera": "como_funciona_compra",
+  "estilo": "corto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p15-3",
+  "texto": "Qué más pues, ¿cómo me hago el pago en el punto de autoservicio? Me confunde si se escanean todos o solo los que van a terminar el carrito.",
+  "verdadera": "como_funciona_compra",
+  "estilo": "jerga",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p12-1",
+  "texto": "Me llegó el correo de la nueva sucursal, pero no sé cuál es el proceso para elegir productos, escanearlos y efectuar el pago con la pantalla. ¿Me lo aclaras?",
+  "verdadera": "como_funciona_compra",
+  "estilo": "claro",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p17-3",
+  "texto": "¿Qué hago para registrar un producto?",
+  "verdadera": "como_funciona_compra",
+  "estilo": "corto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p56-0",
+  "texto": "eh hola Nati como voy a saber cuanto vale la botella de jugo de guayaba que tiene en la góndola de la derecha o sea no sé si es 9.99 o 10 o sea me puedes decir el precio exacto",
+  "verdadera": "consulta_precio",
+  "estilo": "voz",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "consulta_precio"
+  }
+ },
+ {
+  "id": "p55-4",
+  "texto": "cual es el precio del paquete de 1kg de arroz?",
+  "verdadera": "consulta_precio",
+  "estilo": "ortografia",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "consulta_precio"
+  }
+ },
+ {
+  "id": "p57-6",
+  "texto": "¿Qué pena con usted, Nati? Necesito el valor de la barra de chocolate de 70% cacao que se ve en la góndola 3, ¿puede decirme cuántos pesos lleva?",
+  "verdadera": "consulta_precio",
+  "estilo": "jerga",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "consulta_precio"
+  }
+ },
+ {
+  "id": "p59-1",
+  "texto": "👀 precio del queso cheddar?",
+  "verdadera": "consulta_precio",
+  "estilo": "corto",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "consulta_precio"
+  }
+ },
+ {
+  "id": "p58-7",
+  "texto": "Nati, en el punto de la zona de la catedral vi una botella de agua con electrolitos, pero la etiqueta no tiene precio. ¿Cuánto cuesta una botella de 500 ml? Además, quisiera saber si el punto tiene estacionamiento gratuito cerca, porque voy con auto y quiero planear la visita.",
+  "verdadera": "consulta_precio",
+  "estilo": "mixto",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "consulta_precio"
+  }
+ },
+ {
+  "id": "p57-5",
+  "texto": "Ome, quiero saber el precio de la lata de 200 ml de jugo de mango que está en la sección de bebidas, ¿cuánta me sale?",
+  "verdadera": "consulta_precio",
+  "estilo": "jerga",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "consulta_precio"
+  }
+ },
+ {
+  "id": "p59-4",
+  "texto": "😱 precio del chocolate?",
+  "verdadera": "consulta_precio",
+  "estilo": "corto",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "consulta_precio"
+  }
+ },
+ {
+  "id": "p58-2",
+  "texto": "Ayy, Nati, me quedé buscando la leche sin lactosa en el refrigerador del punto de la universidad. No vi el precio en la placa y la pantalla no me lo muestra. ¿Me dices cuánto cuesta ese litro? Por cierto, también me gustaría saber si el punto sirve de lunes a viernes, porque la otra semana voy a la zona de la empresa y quiero planearlo.",
+  "verdadera": "consulta_precio",
+  "estilo": "mixto",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "consulta_precio"
+  }
+ },
+ {
+  "id": "p57-1",
+  "texto": "Oye Nati, mijo, regáleme el precio del paquete de 2 kilos de carne de res que viste en la góndola 7, ¿cuánto suelta?",
+  "verdadera": "consulta_precio",
+  "estilo": "jerga",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "consulta_precio"
+  }
+ },
+ {
+  "id": "p58-0",
+  "texto": "¡Oye, Nati! Estoy en la sede del campus y vi que hay una nueva línea de cereales sin gluten, ¿cuánto cuesta la bolsa de 500 gramos? Ah, y también quería saber si me pueden entregar un café instantáneo en el punto del comedor porque la máquina está sin agua.",
+  "verdadera": "consulta_precio",
+  "estilo": "mixto",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p59-6",
+  "texto": "🤑 cuánto vale la barra de pan?",
+  "verdadera": "consulta_precio",
+  "estilo": "corto",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "consulta_precio"
+  }
+ },
+ {
+  "id": "p54-1",
+  "texto": "¡Buenas! Quisiera conocer el precio de la leche descremada de 1 litro. Gracias.",
+  "verdadera": "consulta_precio",
+  "estilo": "claro",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "consulta_precio"
+  }
+ },
+ {
+  "id": "p58-6",
+  "texto": "Hola Nati, en el punto de la zona 20 me vi un paquete de yogur griego de 2 porciones. Necesito saber su precio. También quiero preguntar si el punto tiene una promoción de café de la mañana, porque voy a la zona temprano y me encantaría aprovechar.",
+  "verdadera": "consulta_precio",
+  "estilo": "mixto",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "consulta_precio"
+  }
+ },
+ {
+  "id": "p57-0",
+  "texto": "Parce, ¿cuánto me cuelta una caja de 12 litros de leche condensada?",
+  "verdadera": "consulta_precio",
+  "estilo": "jerga",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "consulta_precio"
+  }
+ },
+ {
+  "id": "p54-0",
+  "texto": "¿Cuánto sale el paquete de queso feta 200g? Me gustaría saberlo antes de comprarlo.",
+  "verdadera": "consulta_precio",
+  "estilo": "claro",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "consulta_precio"
+  }
+ },
+ {
+  "id": "p54-7",
+  "texto": "¿Cuánto tiene el paquete de arroz para 10 personas, 1kg? Necesito el valor exacto.",
+  "verdadera": "consulta_precio",
+  "estilo": "claro",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "consulta_precio"
+  }
+ },
+ {
+  "id": "p112-7",
+  "texto": "Buenas tardes, soy el guardia del edificio donde la compañía que solicita un NATIVO tiene su oficina. Queremos saber los costos, el tamaño que ocupa y la fecha estimada de instalación. También necesitamos programar una visita técnica para revisar las instalaciones eléctricas. Por cierto, el patio del edificio necesita una nueva señalización, pero eso no está relacionado con la solicitud.",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "mixto",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p110-2",
+  "texto": "o sea Nati necesito ayuda con la empresa que quiero instalar un NATIVO en el parque de oficinas de mi compañía. ¿qué tipo de reunión técnica tienen para hablar de logística y precios? porque en la última llamada me dijeron que el proceso puede ser rápido pero no me dieron los detalles de lo que se necesita, de los permisos, de los técnicos. quiero saber cuántas visitas se requieren y cuánto tiempo tarda una instalación completa y el precio mensual del servicio en un contrato a largo plazo",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "voz",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p110-0",
+  "texto": "eh mira Nati no soy cliente, mi empresa quiere colocar un NATIVO en la sede de la oficina central y necesito saber el proceso de instalación y precios de sus servicios de autoservicio que se ofrece para empresas o grupos corporativos con varios puntos al día para empleados y visitas o al fin de semana también quisi saber si tiene algún tipo de paquete corporativo con soporte técnico y garantía ¿puedes pasarme la información comercial que venden para ese tipo de contratos para poder evaluar con mi área de compras?",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "voz",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p109-1",
+  "texto": "queremos instalar un NATIVO en la planta de producción, como se programa la apertura y cierre del punto?",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p112-0",
+  "texto": "¡Saludos! Me desempeño como la persona encargada de la vigilancia en el edificio y estoy revisando el flujo de las empresas que instalan NATIVO en sus oficinas. Estamos considerando agregar un minimercado a las instalaciones y me preguntaba si podrías enviarnos una cotización detallada del espacio que ocuparía, así como las opciones de personalización que ofrecen. Por otro lado, también hemos tenido algunos problemas con la señal de Wi‑Fi en el corredor del piso 10, pero eso no afecta la solicitud de información. Gracias y quedo atento a tu respuesta.",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "mixto",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p109-6",
+  "texto": "en la empresa somos 300, buscamos 2 minimecados, me gustaria saber que modelo usan y cuales son los pasos para la visita?",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p109-3",
+  "texto": "o sea, quiero que un técnico venga a ver la zona del edificio y nos explique si es factible instalar ese minimercado, agendan?",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p110-4",
+  "texto": "hola Nati quiero saber si las empresas pueden tener un NATIVO en sus instalaciones y si hay algún tipo de soporte técnico que se brinda a los puntos de autoservicio, ¿tiene alguna cotización que pueda revisar y también si pueden agendar una visita técnica con un ingeniero de su equipo para que nos explique el proceso de instalación y mantenimiento del punto en nuestra empresa de la zona norte de Cali y ver si se adapta a nuestro espacio de 400 metros cuadrados?",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "voz",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p111-0",
+  "texto": "Oye Nati, mi empresa está buscando instalar un NATIVO en nuestra sede y me encantaría agendar una visita técnica para ver cómo funciona. ¿Qué pasos seguimos?",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "jerga",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p112-1",
+  "texto": "Buenas tardes. Soy el responsable de seguridad en el complejo, y estamos pensando en incorporar un punto NATIVO dentro de nuestro centro de atención al cliente. Necesitaría programar una visita técnica para evaluar el espacio y las instalaciones. Me gustaría saber también si existen acuerdos de servicio para la limpieza del punto. Mientras tanto, he observado que algunos trabajadores tienen dificultades con la identificación de códigos QR en los productos, pero la prioridad es la reunión con ustedes.",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "mixto",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p111-3",
+  "texto": "Nati, parcero, necesitamos un minimercado en nuestro edificio corporativo. ¿Me envías los planes de precios y un calendario de visitas técnicas disponibles? Soy de Medellín, me haces el favor.",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "jerga",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p113-2",
+  "texto": "Necesito una demo de NATIVO.🏢",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "corto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p109-2",
+  "texto": "cualquier idea de presupuesto si queremos un punto en la zona de la oficina de marketing, que me envian detalles y costos?",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p111-2",
+  "texto": "Buen día Nati, me interesó un NATIVO para la oficina central de la compañía. ¿Podrías decirme qué opciones de pago tienen y si se requiere alguna infraestructura especial? También quiero agendar una demo.",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "jerga",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p111-6",
+  "texto": "¡Qué pena con usted, Nati! Mi empresa quiere un NATIVO en nuestra sede. ¿Me dice qué documentos necesitamos y cuando puedo programar la visita técnica? Me hace el favor de enviarme los detalles.",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "jerga",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p111-7",
+  "texto": "¡Omi, Nati! Quiero montar un minimercado en nuestra empresa. Necesito conocer el costo y la disponibilidad de fechas para una visita técnica. También me gustaría saber si ofrecen paquetes de promoción.",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "jerga",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "empresa_visita_tecnica"
+  }
+ },
+ {
+  "id": "p109-0",
+  "texto": "hola, la empresa que tengo en la oficina necesita un minimercado a la vista y quise saber como funciona ese punto de autoservicio en la sede, podrias darme info?",
+  "verdadera": "empresa_visita_tecnica",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "empresa_visita_tecnica",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p75-4",
+  "texto": "Veci, la máquina de autopago me dio un error de sistema y no pude completar la compra del café. ¿Cómo lo puedo cobrar?",
+  "verdadera": "falla_autopago",
+  "estilo": "jerga",
+  "persona": "empleado de oficina en una sede empresarial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_autopago",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p75-5",
+  "texto": "Regáleme, el lector de códigos no lee el producto de la barra de cereales. Se quedó sin escanear, ¿qué hago?",
+  "verdadera": "falla_autopago",
+  "estilo": "jerga",
+  "persona": "empleado de oficina en una sede empresarial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_autopago",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p76-0",
+  "texto": "Estoy en la sala de descanso, cuando llegué al punto de autoservicio me di cuenta de que la pantalla estaba negra y el lector de códigos no respondía. Los productos que quería comprar se quedaron allí y no sé si ya se hicieron cargo. Ah, por cierto, me preguntaba si hoy hay alguna promoción de jugo de mango que se acaba el lunes.",
+  "verdadera": "falla_autopago",
+  "estilo": "mixto",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_autopago",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p72-2",
+  "texto": "¿Pueden ayudarme? Cuando llego a la caja, la pantalla no responde y el lector no lee mi carrito. El cajero no parece saber cómo activar el autopago.",
+  "verdadera": "falla_autopago",
+  "estilo": "claro",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_autopago",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p77-7",
+  "texto": "Error al escanear, no funciona",
+  "verdadera": "falla_autopago",
+  "estilo": "corto",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_autopago",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p72-6",
+  "texto": "Saludos, el autopago no está funcionando en el puesto de la cafetería. Los códigos se escanean bien en el móvil, pero la pantalla no muestra el monto y el cajero no acepta el pago. Quiero saber cómo puedo completar la compra.",
+  "verdadera": "falla_autopago",
+  "estilo": "claro",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_autopago",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p77-1",
+  "texto": "El lector no escanea nada",
+  "verdadera": "falla_autopago",
+  "estilo": "corto",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_autopago",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p75-0",
+  "texto": "Parce, la pantalla de autopago se quedó congelada cuando intentaba escanear la caja de té, ¿qué me recomiendas?",
+  "verdadera": "falla_autopago",
+  "estilo": "jerga",
+  "persona": "empleado de oficina en una sede empresarial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_autopago",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p74-1",
+  "texto": "Este, eh, la máquina de escanear no lee mi código de barras ni el que está en la caja de los productos la pantalla dice error 404 o sea no avanza y yo ya casi termino mi compra",
+  "verdadera": "falla_autopago",
+  "estilo": "voz",
+  "persona": "persona apurada y molesta",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_autopago",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p75-2",
+  "texto": "Ome, ya pasé 10 minutos tratando de pagar y el datáfono no responde. Quisiera saber si hay otro punto cercano.",
+  "verdadera": "falla_autopago",
+  "estilo": "jerga",
+  "persona": "empleado de oficina en una sede empresarial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_autopago",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p72-1",
+  "texto": "Buenas tardes, acabo de notar que el lector de códigos no está detectando ninguno de los productos. Los cajones de papelería están vacíos y el datáfono está apagado. Necesito saber cómo continuar la compra.",
+  "verdadera": "falla_autopago",
+  "estilo": "claro",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_autopago",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p72-7",
+  "texto": "Hola, mi hijo está tratando de pagar el arroz que compró y la pantalla se quedó congelada después de escanear el código. No hay ningún mensaje de error y el cajero no ha iniciado el proceso de pago.",
+  "verdadera": "falla_autopago",
+  "estilo": "claro",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_autopago",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p75-1",
+  "texto": "Mijo, el lector de códigos no reconoce ni el código QR ni la barra del pastel, parece que está apagado. ¿Cómo pago?",
+  "verdadera": "falla_autopago",
+  "estilo": "jerga",
+  "persona": "empleado de oficina en una sede empresarial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "falla_autopago",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p74-7",
+  "texto": "O sea Nati que pasa mi pantalla no funciona la pantalla se queda en negro y no se reconoce mi lectura de QR o mi tarjeta y no sé si ya pagué o no",
+  "verdadera": "falla_autopago",
+  "estilo": "voz",
+  "persona": "persona apurada y molesta",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_autopago",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p74-4",
+  "texto": "Mire Nati yo ya leí mi ticket y la pantalla me indica que no hubo pago la pantalla está congelada y no quiero pagar en efectivo porque no me aceptan tarjeta",
+  "verdadera": "falla_autopago",
+  "estilo": "voz",
+  "persona": "persona apurada y molesta",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "falla_autopago",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p79-4",
+  "texto": "el punto de la oficina tiene una nevera que no da frío, se ha puesto una bandeja con carne que se va a echar a perder",
+  "verdadera": "falla_equipo",
+  "estilo": "ortografia",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p82-7",
+  "texto": "Hola, les escribo para indicar que la nevera del punto en la sección de carnes está inoperativa, lo que está generando problemas de conservación. Además, la luz en la zona de frutas está apagada, por lo que la visibilidad es insuficiente para los clientes.",
+  "verdadera": "falla_equipo",
+  "estilo": "mixto",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p83-2",
+  "texto": "Microondas no enciende, porfa",
+  "verdadera": "falla_equipo",
+  "estilo": "corto",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p79-6",
+  "texto": "el ventilador que está en el estante de helados no funciona y la temperatura sube",
+  "verdadera": "falla_equipo",
+  "estilo": "ortografia",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p83-7",
+  "texto": "Cámara de seguridad no detecta",
+  "verdadera": "falla_equipo",
+  "estilo": "corto",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p81-7",
+  "texto": "Hey, la luz de la zona de snacks se apagó justo cuando quería ver el menú. No me ilumina y está todo oscuro.\n\n¿Me puede dar una idea de cuándo la arreglarán?",
+  "verdadera": "falla_equipo",
+  "estilo": "jerga",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p79-3",
+  "texto": "no me deja usar la microondas, no enciende cuando la aproximo",
+  "verdadera": "falla_equipo",
+  "estilo": "ortografia",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p78-1",
+  "texto": "¡Ey! Acabo de pasar por el punto y el microondas está marcando 'error' cada vez que intento usarlo. ¿Qué puedo hacer?",
+  "verdadera": "falla_equipo",
+  "estilo": "claro",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p83-5",
+  "texto": "El dispensador de agua no da",
+  "verdadera": "falla_equipo",
+  "estilo": "corto",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p80-1",
+  "texto": "Hola la cafetera de la esquina no suena, hace ruidos de chispa y cuando la prendo se queda en blanco, ya no hace café, ¿qué me recomiendas?",
+  "verdadera": "falla_equipo",
+  "estilo": "voz",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p81-4",
+  "texto": "Oye, el ventilador de aire acondicionado del punto no va, ni siquiera vibra. Se siente como si la zona se quedara pegada.\n\nQuisiera que se arregle pronto.",
+  "verdadera": "falla_equipo",
+  "estilo": "jerga",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p83-1",
+  "texto": "Nunca frío en la nevera, ahuep",
+  "verdadera": "falla_equipo",
+  "estilo": "corto",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p79-7",
+  "texto": "el refrigerador en el punto del edificio ya no enfría, no se puede guardar leche ni jugos",
+  "verdadera": "falla_equipo",
+  "estilo": "ortografia",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p80-0",
+  "texto": "Oye Nati eh mira la nevera de los postres no enfría nada, la fruta está todo blanda, esto no me parece normal",
+  "verdadera": "falla_equipo",
+  "estilo": "voz",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p78-3",
+  "texto": "Hola, quería comentar que la lámpara del pasillo del punto está parpadeando constantemente y a veces se va por completo, creando un ambiente inseguro. ¿Se puede arreglar?",
+  "verdadera": "falla_equipo",
+  "estilo": "claro",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p82-2",
+  "texto": "Buen día, me veo en la necesidad de comunicar que el congelador de la sección de postres está roto y no mantiene los helados a la temperatura adecuada, lo que ha generado que el cliente más cercano haya decidido irse sin comprar. Mientras tanto, el refrigerador de la zona de carnes también presenta la misma falta de refrigeración, creando una situación de riesgo sanitario.",
+  "verdadera": "falla_equipo",
+  "estilo": "mixto",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "falla_equipo"
+  }
+ },
+ {
+  "id": "p126-6",
+  "texto": "Nati hola el precio de mi última factura de luz está con un número de precio que no coincide con lo que tengo en el contrato, me dan una tasa nueva sin previo aviso y me están cobrando de más con la tarifa de pico, me gustaría saber si eso es correcto y si puedo solicitar una factura electrónica para ver los detalles, gracias",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "voz",
+  "persona": "trabajador de turno nocturno",
+  "tema": "factura de servicios públicos (agua, luz, gas) o la empresa de energía",
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p126-2",
+  "texto": "Buenos días Nati o sea que necesito tu ayuda, la factura del agua está con un número de referencia que no existe en mi banco y no sé si estoy usando la tarjeta correcta, me sale error en la pantalla de pago de la compañía de agua, no sé si la cobran en efectivo o si aceptan Nequi, me confunde porque el sitio web dice lo contrario, dime por favor",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "voz",
+  "persona": "trabajador de turno nocturno",
+  "tema": "factura de servicios públicos (agua, luz, gas) o la empresa de energía",
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p122-5",
+  "texto": "Quiero saber quién va a hacer las reparaciones del ascensor si la empresa de mantenimiento tiene que pagar la hora de trabajo no es un punto de venta",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "voz",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p133-6",
+  "texto": "¿Quién reembolsó el cobro duplicado de la pensión?",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "corto",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": "reclamos a su empleador: nómina, casino del trabajo, turnos",
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "cobro_doble_o_errado",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p128-3",
+  "texto": "cuando abren la plaza de estacionamiento de mi edificio? ya pagué la tarjeta y no me devuelven el vuelto.",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "ortografia",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": "transporte: bus, taxi, Uber, parqueadero",
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p131-7",
+  "texto": "Eh Nati no sé si la factura del alquiler de mi casa tiene la marca de agua de la póliza de seguros, y si la puedo pagar con la tarjeta de crédito o con efectivo, porque el cajero de la oficina está fuera de servicio.",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "voz",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": "bromas, coqueteo o preguntas personales a la asistente",
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p120-3",
+  "texto": "¿Alguien puede enviarme una foto del logo de la nueva edición de la consola PlayStation? Quiero saber si es la correcta. 🎮",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "claro",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p126-5",
+  "texto": "Hola Nati me tiene que explicar por qué mi factura de agua se está enviando a mi correo con el número 100000 y yo no la reconozco, el cliente servicio me dijo que la empresa de energía se estaba cambiando el formato de la factura y que me debía un reembolso, no quiero pagar una factura que no comprendo, ¿me puedes confirmar si está bien el proceso?",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "voz",
+  "persona": "trabajador de turno nocturno",
+  "tema": "factura de servicios públicos (agua, luz, gas) o la empresa de energía",
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p127-0",
+  "texto": "Oye Nati, mi tarjeta no se recarga para la cita médica q tengo mañana 😕",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "ortografia",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": "citas médicas, la EPS o medicamentos de farmacia",
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p125-5",
+  "texto": "Tengo un problema con mi celular Samsung.",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "corto",
+  "persona": "persona de Bogotá (rolo)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p133-5",
+  "texto": "La factura de mi préstamo no aparece en la app.",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "corto",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": "reclamos a su empleador: nómina, casino del trabajo, turnos",
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p120-6",
+  "texto": "¿Alguien conoce una buena opción de alojamiento económico en la zona de Bogotá para esta próxima semana? Estoy buscando un hostal barato. 🏨",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "claro",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p124-7",
+  "texto": "¡Buen día! Necesito información sobre la normativa de residuos electrónicos en la región para poder reciclar adecuadamente los gadgets que ya no usamos. También, me gustaría saber si las empresas de energía renovable ofrecen incentivos para instalar paneles solares en hogares residenciales.",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "mixto",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p130-4",
+  "texto": "¿Podrían explicarme, ya que me preocupa que la oficina de la compañía no me permita emitir el recibo de la factura de 25 euros que pagué en la última compra de suministros, que el pago se hizo con la tarjeta de crédito? Tengo que presentarlo a la contabilidad antes del viernes. Y por cierto, me interesa saber si la rifa de la nueva serie de videojuegos se realizará el próximo sábado a las 12:00, porque si no, me la pierdo.",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "mixto",
+  "persona": "persona apurada y molesta",
+  "tema": "ofrecer una rifa, un préstamo o una inversión",
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p128-1",
+  "texto": "quien me ayuda pa pagar la factura del metro? creo que ya me cobro dos veces.",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "ortografia",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": "transporte: bus, taxi, Uber, parqueadero",
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "cobro_doble_o_errado"
+  }
+ },
+ {
+  "id": "p125-7",
+  "texto": "¿Cuál es el horario de la empresa para trabajar?",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "corto",
+  "persona": "persona de Bogotá (rolo)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p120-5",
+  "texto": "Me dijeron que podía registrar mi vehículo en línea. ¿Cómo hago la inscripción del auto en la Dirección Nacional de Tránsito? 🏁",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "claro",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p123-4",
+  "texto": "Yo me encantaría saber cómo registrar mi casa en la comunidad, ¿pasa algo con la nueva asociación?",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "jerga",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p124-5",
+  "texto": "Saludos cordiales, me gustaría saber si el centro comercial ofrece estacionamiento gratuito para compras de más de $500.00. Además, me interesa saber si tienen un cajero automático cercano donde pueda retirar efectivo.",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "mixto",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p131-3",
+  "texto": "Mire Nati qué precio tiene la mantequilla de la marca que me dijeron que la tiene el súper de la calle 34, ya que quiero compararla con la de la competencia y el precio parece de más, me da una duda.",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "voz",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": "bromas, coqueteo o preguntas personales a la asistente",
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "consulta_precio",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p122-3",
+  "texto": "¿Eh la piscina va a cerrar temprano el próximo día domingo? el tema es el mantenimiento del edificio y no tiene que ver con compra",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "voz",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p123-2",
+  "texto": "Nati, ¿cuál es el horario de la oficina del banco Santander en la zona? Me gustaría hacer un retiro.",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "jerga",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p124-2",
+  "texto": "Quisiera consultar el horario de apertura de la sucursal de la oficina de correos en el centro de la ciudad, ya que tengo que enviar un paquete importante a mi hermano en el extranjero. También, me gustaría saber si ofrecen embalaje de seguro para paquetes frágiles.",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "mixto",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p126-7",
+  "texto": "Nati buen día, necesito saber si la empresa de energía está aceptando pagos con tarjeta de débito en la app móvil porque cada vez que trato de pagar la factura me da un error de pantalla, me confundo con el sistema de los minimercados y no sé si el sistema de energía me está cobrando bien o no, quiero evitar pagar de más, gracias",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "voz",
+  "persona": "trabajador de turno nocturno",
+  "tema": "factura de servicios públicos (agua, luz, gas) o la empresa de energía",
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p124-6",
+  "texto": "Estimado equipo, estoy planeando comprar un coche híbrido para mi familia y me gustaría conocer las opciones de financiamiento de la marca Hyundai. Además, me interesaría saber si ofrecen algún tipo de descuento para familias con hijos menores de 12 años.",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "mixto",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p130-3",
+  "texto": "Hace un par de días me inscribí al concurso de la casa de campo que promocionan en su página y ya me están enviando los tickets de entrada, pero el cobro de mi tarjeta se me sigue mostrando como pendiente en el app. ¿Hay alguna manera de cancelar el pago y no perder el premio? Además, ¿la tienda del centro comercial abre a las 8 o es diferente el horario?",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "mixto",
+  "persona": "persona apurada y molesta",
+  "tema": "ofrecer una rifa, un préstamo o una inversión",
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p128-6",
+  "texto": "tengo un error de tarifa de Uber y no veo cómo pagar con tarjeta, el QR no funciona. necesito una persona.",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "ortografia",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": "transporte: bus, taxi, Uber, parqueadero",
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p131-0",
+  "texto": "Eh mira Nati no sé si es que... no sé si el pago con tarjeta es posible en la caja de la gasolinera que está a dos cuadras del centro, o si hay cajero automático con PIN de las dos?",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "voz",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": "bromas, coqueteo o preguntas personales a la asistente",
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p121-0",
+  "texto": "whey al día con el plan de estudios de la universidad, la materia es física cuántica y no me queda claro el concepto de superposición. me puedes explicar?",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "ortografia",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p123-6",
+  "texto": "¿Puedes hacerme una cita con el dentista del centro de la ciudad? Necesito una limpieza.",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "jerga",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p120-4",
+  "texto": "¿Dónde encuentro el número de la sucursal de la casa de empeño más cercana para vender un colgante que no me hace feliz? 🛍️",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "claro",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p132-5",
+  "texto": "Hola, el servicio de atención al cliente de la app de Merqueo no responde. Quería hablar con un representante humano para resolver un problema de facturación.\n\nGracias.\n\nLuis",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "claro",
+  "persona": "residente de un conjunto residencial",
+  "tema": "una compra en otra tienda o app de autopago o de domicilios (Rappi, Merqueo, OXXO)",
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p122-2",
+  "texto": "Mire me gustaría saber si la comunidad puede contratar un seguro de hogar para los residentes no está relacionado con NATIVO",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "voz",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p130-7",
+  "texto": "Para poder pagar la cuota de mi préstamo de vivienda con tarjeta de débito, necesito saber si el sistema de la plataforma bancaria abre a las 10 a.m. y si aceptan el pago en línea. Si no, tengo que esperar hasta el próximo día hábil. Por cierto, quiero confirmar si la rifa de la nueva colección de relojes tiene un límite de participantes y cómo se garantiza la legalidad del sorteo.",
+  "verdadera": "fuera_de_alcance",
+  "estilo": "mixto",
+  "persona": "persona apurada y molesta",
+  "tema": "ofrecer una rifa, un préstamo o una inversión",
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p7-0",
+  "texto": "gracias pa la ayuda, ya lo solucionó, nos vemos.",
+  "verdadera": "gracias_despedida",
+  "estilo": "ortografia",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "gracias_despedida",
+   "qwen3": "gracias_despedida"
+  }
+ },
+ {
+  "id": "p10-1",
+  "texto": "Ha sido un placer hablar contigo, Nati. La pantalla de autopago volvió a responder, por lo que el cobro se realizó sin inconvenientes. Quiero agradecer la atención y decirte que también me ayudaste con la duda sobre el horario del punto, que abre a las 6 a.m. como me comentaste. Que tengas un buen día.",
+  "verdadera": "gracias_despedida",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "gracias_despedida",
+   "qwen3": "gracias_despedida"
+  }
+ },
+ {
+  "id": "p10-3",
+  "texto": "¡Gracias por la información, la cajera se quedó sin inventario de yogures de frutas! La pantalla de autopago ya está operativa y pude verificar que se realizó el cargo sin problemas. He quedado satisfecho con el servicio, por eso me despido.",
+  "verdadera": "gracias_despedida",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "gracias_despedida",
+   "qwen3": "gracias_despedida"
+  }
+ },
+ {
+  "id": "p10-0",
+  "texto": "Me ha quedado todo en regla con la compra del café recién molido y la heladera de la oficina, ¡gracias por la rápida respuesta! Puedo confirmar que el pago se hizo correctamente y el cajón de los refrigeradores está funcionando. Ya me despido, ¡adiós!",
+  "verdadera": "gracias_despedida",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "gracias_despedida",
+   "qwen3": "gracias_despedida"
+  }
+ },
+ {
+  "id": "p8-6",
+  "texto": "o sea me despido pues ya se realizó la compra con tarjeta y todo se completó sin problema gracias",
+  "verdadera": "gracias_despedida",
+  "estilo": "voz",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "gracias_despedida",
+   "qwen3": "gracias_despedida"
+  }
+ },
+ {
+  "id": "p9-5",
+  "texto": "Ome, ya está todo ordenado. \n\n¡Gracias, que siga la fiesta!",
+  "verdadera": "gracias_despedida",
+  "estilo": "jerga",
+  "persona": "persona de Bogotá (rolo)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "gracias_despedida",
+   "qwen3": "gracias_despedida"
+  }
+ },
+ {
+  "id": "p6-7",
+  "texto": "Agradezco mucho tu ayuda, ya no hay problema. Nos vemos.",
+  "verdadera": "gracias_despedida",
+  "estilo": "claro",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "gracias_despedida",
+   "qwen3": "gracias_despedida"
+  }
+ },
+ {
+  "id": "p9-1",
+  "texto": "Mijo, ya pagué todo y la pantalla se apagó. ¡Thanks!\n\n¡Hasta luego!",
+  "verdadera": "gracias_despedida",
+  "estilo": "jerga",
+  "persona": "persona de Bogotá (rolo)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "gracias_despedida",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p11-5",
+  "texto": "Gracias por la ayuda.👋",
+  "verdadera": "gracias_despedida",
+  "estilo": "corto",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "gracias_despedida",
+   "qwen3": "gracias_despedida"
+  }
+ },
+ {
+  "id": "p6-0",
+  "texto": "Muchas gracias por la atención, todo quedó perfecto 😊. ¡Hasta luego!",
+  "verdadera": "gracias_despedida",
+  "estilo": "claro",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "gracias_despedida",
+   "qwen3": "gracias_despedida"
+  }
+ },
+ {
+  "id": "p8-0",
+  "texto": "eh nada más quier decir que ya todo se resuelto gracias y nos vemos en el punto next time",
+  "verdadera": "gracias_despedida",
+  "estilo": "voz",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "gracias_despedida",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p7-3",
+  "texto": "gracias, ya pagué, no más problemas. Saludos.",
+  "verdadera": "gracias_despedida",
+  "estilo": "ortografia",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "gracias_despedida",
+   "qwen3": "gracias_despedida"
+  }
+ },
+ {
+  "id": "p9-6",
+  "texto": "Quería decírtelo: ya terminé mi compra sin problema. \n\n¡Agradecido, gracias!",
+  "verdadera": "gracias_despedida",
+  "estilo": "jerga",
+  "persona": "persona de Bogotá (rolo)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "gracias_despedida",
+   "qwen3": "gracias_despedida"
+  }
+ },
+ {
+  "id": "p9-2",
+  "texto": "Che, nada de más, ya confirmo que todo estuvo bien. \n\nMuchas gracias, bro.",
+  "verdadera": "gracias_despedida",
+  "estilo": "jerga",
+  "persona": "persona de Bogotá (rolo)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "gracias_despedida",
+   "qwen3": "gracias_despedida"
+  }
+ },
+ {
+  "id": "p8-3",
+  "texto": "quiero decir que ya pagué sin error me lo pagó con nequi sin problema gracias y me despido amigo",
+  "verdadera": "gracias_despedida",
+  "estilo": "voz",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "gracias_despedida",
+   "qwen3": "gracias_despedida"
+  }
+ },
+ {
+  "id": "p107-1",
+  "texto": "Necesito hablar con un humano 🙏",
+  "verdadera": "hablar_con_persona",
+  "estilo": "corto",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "hablar_con_persona",
+   "qwen3": "hablar_con_persona"
+  }
+ },
+ {
+  "id": "p104-1",
+  "texto": "estoy en el conjunto y me dijeron que el punto Nati tiene un cajero pero no se si está operativo ¿puedes pasarme a una persona de soporte porque yo no me entiende el auto pago y también quiero saber si el cajero esta en el local, y si alguien puede atenderme con un experto para ver si me están cobrando bien?",
+  "verdadera": "hablar_con_persona",
+  "estilo": "voz",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "hablar_con_persona",
+   "qwen3": "hablar_con_persona"
+  }
+ },
+ {
+  "id": "p107-4",
+  "texto": "¿Alguien me puede ayudar?",
+  "verdadera": "hablar_con_persona",
+  "estilo": "corto",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "hablar_con_persona",
+   "qwen3": "hablar_con_persona"
+  }
+ },
+ {
+  "id": "p105-7",
+  "texto": "De una, mi mamá me pasó una foto del recibo y no la veo reflejada en mi app, no entiendo si ya se cobró, quiero contactar a un asistente para aclarar esta duda. 📱",
+  "verdadera": "hablar_con_persona",
+  "estilo": "jerga",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "hablar_con_persona",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p106-4",
+  "texto": "Tengo que saber el horario de apertura del punto de la oficina, porque hoy necesito ir en la mañana y no quiero quedarme sin productos. Mientras tanto, quiero preguntar si el punto ofrece algún servicio de entrega a domicilio o si hay algún tipo de suscripción semanal que pueda contratar. Por favor, hable con un representante.",
+  "verdadera": "hablar_con_persona",
+  "estilo": "mixto",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "hablar_con_persona",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p104-7",
+  "texto": "no me entiende la pantalla de Nati la autopago no lee el código, y además mi producto se parece a otro que tiene la misma etiqueta, me dicen que puedo pagar con Nequi pero no lo entiendo, quiero hablar con un humano real para que me explique lo que pasa y que me ayude a resolverlo",
+  "verdadera": "hablar_con_persona",
+  "estilo": "voz",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "hablar_con_persona",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p103-6",
+  "texto": "el cajón no abre y no entiendo la respuesta, necesito hablar con una persona real.",
+  "verdadera": "hablar_con_persona",
+  "estilo": "ortografia",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "hablar_con_persona",
+   "qwen3": "hablar_con_persona"
+  }
+ },
+ {
+  "id": "p105-3",
+  "texto": "Mijo, el sistema se coló cuando intenté pagar con Nequi, no me pasó, y la pantalla se quedó congelada. ¿A quién le puedo pedir que revise mi transacción? 🙏",
+  "verdadera": "hablar_con_persona",
+  "estilo": "jerga",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p103-7",
+  "texto": "el pago falló y el bot no me explica, dime si hablo con un vendedor.",
+  "verdadera": "hablar_con_persona",
+  "estilo": "ortografia",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "hablar_con_persona"
+  }
+ },
+ {
+  "id": "p107-5",
+  "texto": "No funciona, necesito atención",
+  "verdadera": "hablar_con_persona",
+  "estilo": "corto",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "hablar_con_persona",
+   "qwen3": "hablar_con_persona"
+  }
+ },
+ {
+  "id": "p105-5",
+  "texto": "Ome, la última vez que fui, el autoespejo del café no mostró el menú y yo no pude pagar. Ahora quiero que un humano me explique cómo solucionar este error. ☕️",
+  "verdadera": "hablar_con_persona",
+  "estilo": "jerga",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "hablar_con_persona",
+   "qwen3": "falla_autopago"
+  }
+ },
+ {
+  "id": "p102-5",
+  "texto": "Hola, ¿hay alguien disponible para hablar? He estado tratando de usar el sistema de autopago y la pantalla se quedó congelada; necesito asistencia presencial.",
+  "verdadera": "hablar_con_persona",
+  "estilo": "claro",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "hablar_con_persona",
+   "qwen3": "hablar_con_persona"
+  }
+ },
+ {
+  "id": "p70-2",
+  "texto": "Muy apreciada Nati, deseo confirmar antes de llegar el horario de atención del punto situado en el bloque B de nuestro complejo residencial. También me preguntaba si el sistema permite pagos con tarjeta de crédito, pues el cliente no tiene móvil en ese momento.\n\nA la espera de su respuesta.\n\nSaludos.",
+  "verdadera": "horario_punto",
+  "estilo": "mixto",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p71-6",
+  "texto": "📅 ¿Cierre?",
+  "verdadera": "horario_punto",
+  "estilo": "corto",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p67-0",
+  "texto": "¡Buenas tardes! quiero saber si el punto de la oficina de lunes a viernes abre a las 8am, y si también lo tienen abierto los sábados.",
+  "verdadera": "horario_punto",
+  "estilo": "ortografia",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p70-7",
+  "texto": "Hola Nati, ¿podrías indicarme el horario de apertura del punto de autoservicio que está dentro del complejo de apartamentos Villas del Río? Quiero preparar una visita de fin de semana y me interesa saber si abre los sábados. Además, quisiera confirmar si el punto ofrece el servicio de recarga de telefonía móvil.\n\nSaludos.",
+  "verdadera": "horario_punto",
+  "estilo": "mixto",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p68-4",
+  "texto": "hola Nati este mensaje es del portero de la unidad 5 y me preguntan si el mini punto abre el domingo y a que hora si abren o no y cuando cierre el martes a las 10 de la noche",
+  "verdadera": "horario_punto",
+  "estilo": "voz",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p67-2",
+  "texto": "Buenos días. ¿Cuál es el horario de apertura del punto en el edificio La Torre? Si abre tarde, ¿es posible visitarlo a las 3pm?",
+  "verdadera": "horario_punto",
+  "estilo": "ortografia",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p70-0",
+  "texto": "Estimada Nati, quisiera saber las horas de apertura del minimercado en la sede de la Universidad de los Andes, ya que tendré una reunión de fin de tarde y quiero planear mi compra antes de que cierren. Además, me preguntaba si el punto ofrece opción de pago con Nequi, porque he usado esa app frecuentemente.\n\nAgradeceré su pronta respuesta.\n\nSaludos cordiales.",
+  "verdadera": "horario_punto",
+  "estilo": "mixto",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p67-6",
+  "texto": "Buen día, quisiera conocer si el minimercado de la sede norte abre los festivos. ¿Hay alguna diferencia en los horarios?",
+  "verdadera": "horario_punto",
+  "estilo": "ortografia",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p70-6",
+  "texto": "Saludos Nati, quisiera conocer la hora de cierre del punto ubicado en la zona comercial del centro de convenciones, puesto que mi evento termina a las 22:00. También, me gustaría saber si el minimercado tiene opciones de compra en línea para entregas a domicilio.\n\nAgradecido.",
+  "verdadera": "horario_punto",
+  "estilo": "mixto",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p66-3",
+  "texto": "Quisiera conocer las horas exactas de apertura y cierre para planificar mi compra en la comunidad. ¿Podrías indicarme?",
+  "verdadera": "horario_punto",
+  "estilo": "claro",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p68-0",
+  "texto": "eh hola Nati como va te esta pasando es que hoy voy a entrar en la casa de los inquilinos y quiero saber si la mini tienda abre temprano por si alguien quiere algo antes de salir la noche es decir el horario de apertura del punto en este caso",
+  "verdadera": "horario_punto",
+  "estilo": "voz",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p71-1",
+  "texto": "¿Cierra el sábado?",
+  "verdadera": "horario_punto",
+  "estilo": "corto",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p69-0",
+  "texto": "Qué hora abre el punto en mi oficina de la mañana, parce? Me chifla saberlo para sacar mi comida sin pasar la tarde.",
+  "verdadera": "horario_punto",
+  "estilo": "jerga",
+  "persona": "persona de Bogotá (rolo)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p69-3",
+  "texto": "Mira, ¿el punto de la zona de la universidad sale con hora de apertura? Porque lo que es la última hora de mi turno y no quiero quedarme sin algo. Vesi, esto es importante.",
+  "verdadera": "horario_punto",
+  "estilo": "jerga",
+  "persona": "persona de Bogotá (rolo)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p68-5",
+  "texto": "hey Nati escucha que si vas a pasar a comprar algo para el desayuno ¿sabes que horas abre el mini en el edificio ¿me puedes confirmar el horario de apertura y cierre los días de la semana y si hay un horario especial en feriados",
+  "verdadera": "horario_punto",
+  "estilo": "voz",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p66-2",
+  "texto": "¿El minimercado está operativo durante los fines de semana? Me interesa saber si puedo pasar el sábado por la tarde.",
+  "verdadera": "horario_punto",
+  "estilo": "claro",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "horario_punto",
+   "qwen3": "horario_punto"
+  }
+ },
+ {
+  "id": "p19-6",
+  "texto": "hola, quiero pagar con PSE pero no veo la opción en el mostrador, ¿qué hago?",
+  "verdadera": "medios_pago",
+  "estilo": "ortografia",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p19-7",
+  "texto": "Nati, tengo app de nequi y quiero pagar con ella, ¿funciona acá?",
+  "verdadera": "medios_pago",
+  "estilo": "ortografia",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p18-3",
+  "texto": "¿Qué pasa si uso PSE, el auto‑pago lo procesa sin problema?",
+  "verdadera": "medios_pago",
+  "estilo": "claro",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p19-3",
+  "texto": "buena tardes, ¿puedo usar un QR de Daviplata para comprar leche?",
+  "verdadera": "medios_pago",
+  "estilo": "ortografia",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p20-1",
+  "texto": "este es otro punto que tiene, ¿tienen opción de pagar con tarjeta de crédito o solo débito? quiero usar la corporativa del trabajo",
+  "verdadera": "medios_pago",
+  "estilo": "voz",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p22-5",
+  "texto": "🎈 Hola Nati, quiero hacer una compra de una crema hidratante y un set de maquillaje. ¿Aceptas pagar con tarjeta de crédito o solo con PSE, Nequi, y el pago por QR? Aparte, me pregunto si hay un cupón disponible si pago con mi débito. 🤓",
+  "verdadera": "medios_pago",
+  "estilo": "mixto",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p18-1",
+  "texto": "No sé si en el punto de la Universidad puedo pagar con Daviplata, ¿es una opción?",
+  "verdadera": "medios_pago",
+  "estilo": "claro",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p20-6",
+  "texto": "hola Nati, ya casi termino mi compra y me pregunta la pantalla si puedo pagar con efectivo, la verdad me pregunto porque la vista en la caja no dice nada",
+  "verdadera": "medios_pago",
+  "estilo": "voz",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p20-4",
+  "texto": "eh que tal mi amigo, me dijeron que en el nuevo punto de la universidad solo se aceptan pagos con PSE y nequi ¿es eso cierto o me equivoco?",
+  "verdadera": "medios_pago",
+  "estilo": "voz",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p21-7",
+  "texto": "¿El punto tiene opción de pagar con tarjeta de crédito y débito, o solo una de las dos? Yo no quiero perder tiempo buscando la forma adecuada.",
+  "verdadera": "medios_pago",
+  "estilo": "jerga",
+  "persona": "estudiante universitario",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p18-6",
+  "texto": "Si llego con una tarjeta de crédito, ¿puedo usar el mismo terminal para pagar, o tiene que ser la nueva tarjeta de débito?",
+  "verdadera": "medios_pago",
+  "estilo": "claro",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p21-4",
+  "texto": "¿Se puede pagar con Daviplata en los NATIVO? Yo soy de Bogotá y uso ese app con frecuencia. Me ayuda la info para la próxima vez que lo necesite.",
+  "verdadera": "medios_pago",
+  "estilo": "jerga",
+  "persona": "estudiante universitario",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p23-7",
+  "texto": "Efectivo permitido?",
+  "verdadera": "medios_pago",
+  "estilo": "corto",
+  "persona": "estudiante universitario",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p23-2",
+  "texto": "Solo con QR?",
+  "verdadera": "medios_pago",
+  "estilo": "corto",
+  "persona": "estudiante universitario",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p22-6",
+  "texto": "🎲 ¡Hola! Me acerqué al minimercado y me preguntaba si aceptan pagos en efectivo, ya que mi tarjeta está en proceso de renovación y no quiero quedarme sin opciones. Además, me interesa saber si aceptan pagos con tarjeta de crédito, porque planeo comprar un regalo para mi familia. 🎁",
+  "verdadera": "medios_pago",
+  "estilo": "mixto",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p22-0",
+  "texto": "🎉 ¡Hey Nati! Me pasé a tu minimercado justo antes de terminar el examen y quiero saber si puedo pagar con mi tarjeta de crédito o con la app PSE, porque mi tarjeta de débito está bloqueada por un cheque no hecho 😅. Además, ¿tienes el paquete de galletas de avena que pedí anoche? 🤔",
+  "verdadera": "medios_pago",
+  "estilo": "mixto",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p19-2",
+  "texto": "Nati, quiero usar nequi, pero ¿funciona en este punto? solo quiero que la compra se pague con la app",
+  "verdadera": "medios_pago",
+  "estilo": "ortografia",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "medios_pago"
+  }
+ },
+ {
+  "id": "p39-0",
+  "texto": "Qué más pues, Nati, estuve hasta la hora de la cena y me fui al minimercado, ¡me quedó una botella de cerveza de 0,5 l sin pasarla en la pantalla! Quisiera saber cómo pago eso ya que no tengo mi tarjeta a mano, ¿qué hago?",
+  "verdadera": "olvide_pagar",
+  "estilo": "jerga",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "olvide_pagar",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p38-6",
+  "texto": "mi amigo y yo terminamos de comprar en el punto y el cajón automático no marcó el pago del chocolate que está en la sección de snacks  me parece que no se hizo la operación  quiero saber si debo pagar ahora  por favor",
+  "verdadera": "olvide_pagar",
+  "estilo": "voz",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p38-0",
+  "texto": "hola nati eh no me acuerdo si ya pagué el pan recién ahorita creo sí no no se, mi móvil se quedó sin señal en la fila de autopago y pensé que lo había hecho ya pero no me aparece la transacción  mi caja chica está sin efectivo pero quiero pagar la tortilla que me llevé, gracias por la ayuda",
+  "verdadera": "olvide_pagar",
+  "estilo": "voz",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p41-4",
+  "texto": "Pagué otra cosa, falta la canasta",
+  "verdadera": "olvide_pagar",
+  "estilo": "corto",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "olvide_pagar",
+   "qwen3": "cobro_doble_o_errado"
+  }
+ },
+ {
+  "id": "p41-6",
+  "texto": "Saco un empanada sin escanear",
+  "verdadera": "olvide_pagar",
+  "estilo": "corto",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "olvide_pagar",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p40-1",
+  "texto": "Me encontré con una pequeña confusión al salir de la cafeteria del centro de formación. Me fui con un paquete de leche descremada que no lo vi pasar por la pantalla; el cajón de la máquina estaba un poco sucio y me pareció que no estaba bien cerrada. Necesito saber si puedo pagar esta leche después y, por cierto, ¿tienen alguna oferta de yogur en la sección de postres?",
+  "verdadera": "olvide_pagar",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "olvide_pagar",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p37-0",
+  "texto": "hola Nati, me acabo de dar cuenta q dejé una caja de chocolate sin escanear en la pantalla, ¿cómo puedo pagar ahora?",
+  "verdadera": "olvide_pagar",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "olvide_pagar",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p40-0",
+  "texto": "Quisiera contarte que ayer fui al punto de venta en la oficina de la Secretaría de Desarrollo Empresarial y, al final de la fila, me di cuenta de que me llevé un pack de galletas de chocolate sin haber escaneado. ¿Cómo puedo abonar este artículo ahora? Mientras tanto, me preguntaba si tienen disponible la nueva bebida de café descafeinado.",
+  "verdadera": "olvide_pagar",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "olvide_pagar",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p38-3",
+  "texto": "Nati disculpa el ruido  se me olvidó escanear la botella de agua de 250ml porque mi celular estaba en modo avión y me desconectó del sistema  ya salí del punto  sin pagar  quiero completar la compra sin problema",
+  "verdadera": "olvide_pagar",
+  "estilo": "voz",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "olvide_pagar",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p41-5",
+  "texto": "¿Cómo pago el sándwich que me llevé?",
+  "verdadera": "olvide_pagar",
+  "estilo": "corto",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p39-2",
+  "texto": "Hola, Nati. En el punto me llevé la bolsa de plátanos que estaba en la fila, pero no lo escaneé, ¿puedes guardar el ítem y que me lo cobren al salir? Me apetece mucho la fruta.",
+  "verdadera": "olvide_pagar",
+  "estilo": "jerga",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "olvide_pagar",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p36-7",
+  "texto": "¿Qué tal Nati? Estuve con una bolsa de café sin escanear, pero no quiero olvidar pagar. ¿Hay opción de pagar más tarde?",
+  "verdadera": "olvide_pagar",
+  "estilo": "claro",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "olvide_pagar",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p37-5",
+  "texto": "se me escapó la lata de sopa y no se le cobró, quiero pagar con nequi ahora que ya estoy en casa, cómo hago?",
+  "verdadera": "olvide_pagar",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "olvide_pagar",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p37-6",
+  "texto": "no sé si te entendi, me fui sin escanear el cereal que estaba en la estantería, ya en casa quiero pagar, ¿qué paso?",
+  "verdadera": "olvide_pagar",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "olvide_pagar",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p41-1",
+  "texto": "No escaneé la barra de chocolate",
+  "verdadera": "olvide_pagar",
+  "estilo": "corto",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "olvide_pagar",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p37-4",
+  "texto": "acabo de salir, mi celular suena y me acuerdo que la fruta del día no estaba pagada, ¿puedo hacerlo después?",
+  "verdadera": "olvide_pagar",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "olvide_pagar",
+   "qwen3": "olvide_pagar"
+  }
+ },
+ {
+  "id": "p28-4",
+  "texto": "¡Hola Nati! 🤗 Este fin de semana fui al punto de la universidad para comprar una ensalada y un jugo, pero la pantalla me respondió “transacción fallida” y no me dio ningún recibo. No sé si se cobró, pero mi tarjeta no tiene saldo. Además, la ensalada estaba un poco arrugada en el estante, no sé si era la versión vegana o normal. Por favor, revisa el cobro y dime si el producto estaba bien.",
+  "verdadera": "pago_rechazado",
+  "estilo": "mixto",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p24-5",
+  "texto": "El equipo de autoservicio me mostró que el producto estaba listo para pagar, pero la pantalla se bloqueó y no se hizo el cargo. ¿Me revisan si se hizo el cobro?",
+  "verdadera": "pago_rechazado",
+  "estilo": "claro",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p26-2",
+  "texto": "Hola Nati no me funcionó el pago, la pantalla se congeló y luego me la volvieron a activar, pero ahora no me reconoce la tarjeta y no sé si me cobró o no",
+  "verdadera": "pago_rechazado",
+  "estilo": "voz",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p29-4",
+  "texto": "Mi tarjeta fue negada al pagar",
+  "verdadera": "pago_rechazado",
+  "estilo": "corto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p24-3",
+  "texto": "El cajón automático no aceptó mi tarjeta; me mostraba un mensaje de error y mi cuenta no se debió. No sé si el pago se realizó o no.",
+  "verdadera": "pago_rechazado",
+  "estilo": "claro",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p28-1",
+  "texto": "¡Hola! 😎 En la mañana este sábado estuve en el punto de la empresa para comprar un paquete de galletitas y una botella de agua, pero la pantalla me dijo que el pago fue rechazado y me dio un mensaje de “error inesperado”. No veo ningún cargo en mi app de banco, pero el cajón de la caja está cerrado. También noté que las galletitas estaban vencidas por la fecha que aparece en el estante, un detalle que me preocupa. ¿Puedes ayudar con el pago y el stock?",
+  "verdadera": "pago_rechazado",
+  "estilo": "mixto",
+  "persona": "joven que escribe con muchos emojis",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p27-4",
+  "texto": "Mire, la caja no aceptó mi tarjeta de débito, me dio error y ya no veo si me retiraron el dinero. No sé si debo ir al banco. Porfa, regáleme.",
+  "verdadera": "pago_rechazado",
+  "estilo": "jerga",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p25-2",
+  "texto": "no hubo cobro, pero la pantalla se apagó, quiero saber si ya se cobró o no",
+  "verdadera": "pago_rechazado",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p25-3",
+  "texto": "el cajón se quedó en azul, no aceptó mi débito, ya no tengo tiempo",
+  "verdadera": "pago_rechazado",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "medios_pago",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p25-7",
+  "texto": "pago rechazado por la máquina, no se muestra nada, y el buzón de tickets no salió",
+  "verdadera": "pago_rechazado",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p29-5",
+  "texto": "¡Error! No se aceptó la compra",
+  "verdadera": "pago_rechazado",
+  "estilo": "corto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p27-7",
+  "texto": "¡Qué más pues! Me rechazaron el pago, la pantalla se quedó en rojo y no me mostró el recibo. ¿Tiene que ver con la tarjeta o con el punto?",
+  "verdadera": "pago_rechazado",
+  "estilo": "jerga",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p29-3",
+  "texto": "Rechazado, ¿hay otro método?",
+  "verdadera": "pago_rechazado",
+  "estilo": "corto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p26-5",
+  "texto": "Nati escané la leche y la pantalla me dio que no se pudo el pago y luego me la vuelvo a activar, pero no reconozco la tarjeta, no sé si se cobro",
+  "verdadera": "pago_rechazado",
+  "estilo": "voz",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p24-1",
+  "texto": "Quedé con mi hijo sin pagar la bebida, la pantalla me dio un mensaje de error y mi tarjeta no se aceptó. No veo que el monto se haya cobrado.",
+  "verdadera": "pago_rechazado",
+  "estilo": "claro",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p25-1",
+  "texto": "mi pago se bloqueó sin avisar, y mi app dice que sigue pendiente",
+  "verdadera": "pago_rechazado",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "pago_rechazado",
+   "qwen3": "pago_rechazado"
+  }
+ },
+ {
+  "id": "p62-7",
+  "texto": "el precio en la pantalla es veinte pesos pero en la señalización en la estante dice diez me pare que esta muy caro o qué",
+  "verdadera": "precio_no_coincide",
+  "estilo": "voz",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p64-2",
+  "texto": "Quería contarte que cuando estaba en la zona universitaria, escaneé mi snack de 200 g de arroz con pollo y la pantalla me cobró 3.800 pesos, sin embargo, el precio impreso en la góndola dice 2.900. No pienso reclamar un reembolso, pero sí me gustaría saber si hay una política de ajustes de precios que explique esa diferencia. También he escuchado que hay un servicio de entrega de compras al campus, ¿podrían confirmar si funciona los fines de semana?",
+  "verdadera": "precio_no_coincide",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p61-5",
+  "texto": "Nati, en la sección de snacks el valor de los chips está 25, la pantalla me cobró 30.  no sé si es error",
+  "verdadera": "precio_no_coincide",
+  "estilo": "ortografia",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p61-0",
+  "texto": "hey Nati, el precio de la galleta de chocolate es 30 pero la pantalla dijo 50 k?",
+  "verdadera": "precio_no_coincide",
+  "estilo": "ortografia",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p65-6",
+  "texto": "La sopa tiene precio extra",
+  "verdadera": "precio_no_coincide",
+  "estilo": "corto",
+  "persona": "empleado de oficina en una sede empresarial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p61-4",
+  "texto": "El precio de la leche de vaca está 35, la pantalla cobró 45. es el mismo precio?",
+  "verdadera": "precio_no_coincide",
+  "estilo": "ortografia",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p61-6",
+  "texto": "Nati, el precio de la bebida de 1.5l es 65, pero me cobró 70. parece un sobreprecio",
+  "verdadera": "precio_no_coincide",
+  "estilo": "ortografia",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p63-2",
+  "texto": "Che Nati, al momento de pagar, la pantalla me mostró 6.500 por el café en bolsa, pero el etiquetón dice 5.000. No sé si me equivocaron o si el producto subió. ¿Puedes confirmarlo?",
+  "verdadera": "precio_no_coincide",
+  "estilo": "jerga",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p64-6",
+  "texto": "¡Saludos! Recuerdo que en el punto de la planta donde trabajo, la pantalla me cobró 8.000 pesos por una caja de papel de filtro de café de 200 g, pero el precio impreso en el estante es de 6.500. Creo que hay un error. Además, he observado que la cafetera de la cafetería en la planta superior está muy caliente al tocarla, lo que me preocupa la seguridad. Me gustaría saber si esto se puede revisar.",
+  "verdadera": "precio_no_coincide",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p61-2",
+  "texto": "Nati, vi que la lata de atún estaba 80 pesos, pero la pantalla me cobró 120. que pasa?",
+  "verdadera": "precio_no_coincide",
+  "estilo": "ortografia",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p65-0",
+  "texto": "El precio del jugo es distinto que el indicado",
+  "verdadera": "precio_no_coincide",
+  "estilo": "corto",
+  "persona": "empleado de oficina en una sede empresarial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p62-2",
+  "texto": "la pantalla le dijo cien pesos el producto está a setenta y cinco en la caja me parece que es una sobrecarga pero no sé",
+  "verdadera": "precio_no_coincide",
+  "estilo": "voz",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p64-0",
+  "texto": "¡Buenas tardes! Estaba en el minimercado de la zona de Berrío y noté que el precio que aparece en la pantalla de autopago para la leche de UHT 1L es de 9.500 pesos, pero el precio impreso en la góndola dice 8.300. No sé si hubo un ajuste de última hora o un error de la máquina. Además, me preguntaba si en ese mismo punto ofrece algún tipo de cupón digital por compras superiores a 20.000 pesos, porque quería aprovecharlo.",
+  "verdadera": "precio_no_coincide",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p62-1",
+  "texto": "estoy en el punto y el precio que muestra es cuarenta y cinco pero el letrero en la estantería dice treinta y cinco mire o sea eso parece error",
+  "verdadera": "precio_no_coincide",
+  "estilo": "voz",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p61-7",
+  "texto": "Nati, el precio del tomate en repisa es 40, pero la pantalla me dio 55. me explicas?",
+  "verdadera": "precio_no_coincide",
+  "estilo": "ortografia",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p65-1",
+  "texto": "¿Por qué el cereal cuesta más?",
+  "verdadera": "precio_no_coincide",
+  "estilo": "corto",
+  "persona": "empleado de oficina en una sede empresarial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "precio_no_coincide"
+  }
+ },
+ {
+  "id": "p44-4",
+  "texto": "hey  Nati  el aceite de oliva  que tenía  no lo veo  ya se acabó  me lo podrías confirmar  y cuando volverá  si no me dices me quedo sin comprar  eh",
+  "verdadera": "producto_agotado",
+  "estilo": "voz",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p46-2",
+  "texto": "Estoy en la sala de espera del gimnasio y me pareció que el producto de galletas de chocolate que suelo comprar ya no estaba en las estanterías. ¿Podría decirme cuándo volverán a surtirlo? También vi que la máquina de café está sin taza de servir, quizá se pueda colocar una nueva?",
+  "verdadera": "producto_agotado",
+  "estilo": "mixto",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p46-7",
+  "texto": "Al llegar al minimercado de la residencia, noté que la botella de jugo de naranja que me gusta no estaba en la estantería. ¿Pueden decirme si habrá reposición pronto? Por cierto, el área de estacionamiento para bicicletas está bastante sucia, ¿hay planes para limpiarlo?",
+  "verdadera": "producto_agotado",
+  "estilo": "mixto",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p42-3",
+  "texto": "Me parece que el polvo de hornear ha desaparecido. ¿En qué día la restablecerán?",
+  "verdadera": "producto_agotado",
+  "estilo": "claro",
+  "persona": "persona apurada y molesta",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p46-6",
+  "texto": "Estaba a punto de ir a comprar un paquete de arroz integral, pero al mirar el estante me di cuenta de que ya estaba vacío. ¿Tienen alguna fecha de reposición y cómo lo gestionan? Además, mi compañero comentó que el mostrador de la zona de panadero también estaba sin los panes típicos que usamos.",
+  "verdadera": "producto_agotado",
+  "estilo": "mixto",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p43-7",
+  "texto": "el producto de chocolate caliente 500g se acabó, ¿me avisan de la llegada?",
+  "verdadera": "producto_agotado",
+  "estilo": "ortografia",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p45-6",
+  "texto": "De una, ya no veo la caja de té Oloroso, ¿pueden avisar si viene la próxima ronda?",
+  "verdadera": "producto_agotado",
+  "estilo": "jerga",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p44-2",
+  "texto": "este es otro tema  el refresco de guanadina  se agotó en la máquina  no lo encuentro  dime cuando vuelve  o sea no sé  lo que me gustaría  ah ah",
+  "verdadera": "producto_agotado",
+  "estilo": "voz",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p43-0",
+  "texto": "pqd la caja de chocos de 2 kilos ya no esta, va a volver pronto?",
+  "verdadera": "producto_agotado",
+  "estilo": "ortografia",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p45-1",
+  "texto": "¿Qué más pues, ya no encuentro la cerveza de origen de Colombia, me puedes decir cuándo regresan al punto?",
+  "verdadera": "producto_agotado",
+  "estilo": "jerga",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p47-4",
+  "texto": "¿Cuándo vuelve el cacao?",
+  "verdadera": "producto_agotado",
+  "estilo": "corto",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p42-2",
+  "texto": "Hola Nati, ¿quedó sin la avena integral de 500 g? No la encuentro. Me pueden avisar cuando llegue?",
+  "verdadera": "producto_agotado",
+  "estilo": "claro",
+  "persona": "persona apurada y molesta",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p43-6",
+  "texto": "ya se agotaron las papas fritas en la zona de snacks, cuando se vuelven?",
+  "verdadera": "producto_agotado",
+  "estilo": "ortografia",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p46-1",
+  "texto": "Ayer en mi camino al trabajo encontré el minimercado y quería preparar una ensalada con la lechuga iceberg, pero parecía que se había agotado completamente. No vi ninguna reorden pendiente, así que me preguntaba si se repone los jueves en la tarde. Además, mi compañero me habló de que la caja de cereales de nuestra zona también está casi vacía, quizá deberíamos verificar ese stock.",
+  "verdadera": "producto_agotado",
+  "estilo": "mixto",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p46-3",
+  "texto": "Quería comprar una botella de agua mineral de 1.5 litros para la fiesta de cumpleaños del hijo de mi vecino, pero al acercarme al estante no había ninguna disponible. ¿Cuándo esperan que vuelva a haberlo? Mientras tanto, el mostrador de la caja está bastante desorganizado, ¿alguna idea de cómo mejorar?",
+  "verdadera": "producto_agotado",
+  "estilo": "mixto",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p43-4",
+  "texto": "no veo el paquete de agua de 1.5l, se agotó, ¿cuándo se repone?",
+  "verdadera": "producto_agotado",
+  "estilo": "ortografia",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p42-0",
+  "texto": "Lo siento, pero ya no hay más de la leche deslactosada de 1 litro en este punto, ¿podrían decirme cuando la volverán a tener?",
+  "verdadera": "producto_agotado",
+  "estilo": "claro",
+  "persona": "persona apurada y molesta",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p87-5",
+  "texto": "Veci: “Hola, la comida que me llevé, la empanada, está cruda, no se cocina bien, la vejez del paquete me da pena con usted.”",
+  "verdadera": "producto_mal_estado",
+  "estilo": "jerga",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p84-1",
+  "texto": "¡Hola! En la última visita vi un paquete de leche en el refrigerador que parecía muy maduro y el sello estaba rotado. No sé si debo devolverlo. ¡Gracias!",
+  "verdadera": "producto_mal_estado",
+  "estilo": "claro",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p88-1",
+  "texto": "¡Buenas! Este fin de semana fui al mini mercado del edificio donde trabajo para comprar una bandeja de jamón embutido y el empaque estaba roto, con el sello abierto y la carne expuesta a aire, claramente no estaba sellado ni estaba en buenas condiciones. No solo me preocupa la calidad, sino también la seguridad alimentaria. También quería saber si el punto sigue abierto para la próxima mañana, ya que necesito comprar algunas botellas de agua.\n\nQuedo a la espera de tu ayuda. Gracias.\n\nCordialmente, Maria (Eje Cafetero)",
+  "verdadera": "producto_mal_estado",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p86-2",
+  "texto": "mire Nati me llego una lata de atún de la misma marca que siempre compro la lata no tiene el sello de seguridad y ya se ve la lata doblada y con un olor extraño es evidente que el producto no está en buen estado",
+  "verdadera": "producto_mal_estado",
+  "estilo": "voz",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p89-3",
+  "texto": "Cereal con fecha pasada",
+  "verdadera": "producto_mal_estado",
+  "estilo": "corto",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p87-6",
+  "texto": "Mujer mayor: “Ome, la botella de aceite que compré está muy turbia y tiene un olor raro. Me hace el favor de cambiarla.”",
+  "verdadera": "producto_mal_estado",
+  "estilo": "jerga",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p86-5",
+  "texto": "mire Nati compré una caja de yogur la tapa no cerró bien y dentro el yogur se ve que se ha separó en capas con un olor a rancio por el día de la compra el envase está rota no parece buen estado",
+  "verdadera": "producto_mal_estado",
+  "estilo": "voz",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p85-2",
+  "texto": "la botella de agua que compré tiene la etiqueta rota y el líquido está turbio, ¿qué hago?",
+  "verdadera": "producto_mal_estado",
+  "estilo": "ortografia",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p89-0",
+  "texto": "Producto de lácteos abierto",
+  "verdadera": "producto_mal_estado",
+  "estilo": "corto",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p88-3",
+  "texto": "Buenas, Nati. Me entró una caja de galletitas de mantequilla y al abrirla vi que varias piezas estaban rotas y la cobertura se desmoronó, parece que no se guardó bien y puede que esté en mal estado. Lo compré después de mi clase de yoga en la universidad. Además, ¿me recuerdas cuál es el número de teléfono de atención al cliente de la empresa que tiene el punto?\n\nQuedo atento a tu respuesta.\n\nSaludos, Ana (Eje Cafetero)",
+  "verdadera": "producto_mal_estado",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p86-0",
+  "texto": "hola Nati que está pasando este producto de leche esa marca la tapa no está bien cerrada y el frialito está caliente este leche ya ha abierto la caja y se ve que hay un líquido verde es un problema de vencimiento",
+  "verdadera": "producto_mal_estado",
+  "estilo": "voz",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p84-7",
+  "texto": "Hola Nati, me pareció que la lata de sopa que compré estaba abierta y con líquido derramado dentro. No sé si aceptan devolución de productos dañados.",
+  "verdadera": "producto_mal_estado",
+  "estilo": "claro",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p86-6",
+  "texto": "hola Nati me compré un paquete de espinacas la envoltura está desgarrada y en el interior ya hay manchas de humedad con un olor a putrefacción me preocupa que haya vencido la fecha de caducidad",
+  "verdadera": "producto_mal_estado",
+  "estilo": "voz",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p87-3",
+  "texto": "Cita: “Qué más pues, mi compra de jugo de mango me llegó con la botella rota y el líquido se derramó. Lo que sea, me hacen el favor de cambiarlo.”",
+  "verdadera": "producto_mal_estado",
+  "estilo": "jerga",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p84-6",
+  "texto": "Buenas, al verificar el precio del producto en la pantalla se veía un precio bajo, pero el recibo me indicó otro más alto. Además, la caja de verduras estaba algo marchita y con manchas. Quisiera saber cómo proceder.",
+  "verdadera": "producto_mal_estado",
+  "estilo": "claro",
+  "persona": "persona muy amable y formal",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "precio_no_coincide",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p87-7",
+  "texto": "Senior: “Hola Nati, la leche que compré está muy gorda, tiene espuma y el empaque está agrietado, ¿qué hago con eso?”",
+  "verdadera": "producto_mal_estado",
+  "estilo": "jerga",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "producto_mal_estado"
+  }
+ },
+ {
+  "id": "p114-2",
+  "texto": "¿Qué tal? Soy la encargada de un negocio de snacks saludables. Necesito info para proponerles colocar nuestra marca en los kioscos de NATIVO. ¿Cuáles son los pasos?",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "claro",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "proveedor_ofrecer_productos"
+  }
+ },
+ {
+  "id": "p114-6",
+  "texto": "¡Hola! Mi empresa vende té de hierbas premium. Quisiera saber si aceptan nuevos proveedores y cómo enviarles nuestras muestras. Gracias.",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "claro",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "proveedor_ofrecer_productos"
+  }
+ },
+ {
+  "id": "p117-2",
+  "texto": "Hola Nati, mi marca ofrece snack de yuca, ¿qué proceso me sigue para incluirlo en los carriles de sus locales?",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "jerga",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "proveedor_ofrecer_productos"
+  }
+ },
+ {
+  "id": "p119-4",
+  "texto": "Vendedor de snacks caseros aquí",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "corto",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "proveedor_ofrecer_productos"
+  }
+ },
+ {
+  "id": "p115-2",
+  "texto": "Nati, tengo una empresa de confites artesanales y quiero colocarlos en tus tiendas de autoservicio.",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "ortografia",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "proveedor_ofrecer_productos"
+  }
+ },
+ {
+  "id": "p115-6",
+  "texto": "Hola Nati, soy la directora de un pequeño negocio de snacks saludables y quiero que se vendan en tus puntos.",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "ortografia",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "proveedor_ofrecer_productos"
+  }
+ },
+ {
+  "id": "p119-6",
+  "texto": "¿Requisitos para llevar fruta?",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "corto",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "fuera_de_alcance"
+  }
+ },
+ {
+  "id": "p118-1",
+  "texto": "A mi nombre es Marcela, represento a “Dulces Cañonazos”, pasteles con sabor a chocolate de la región montesa. Estamos pensando en distribuir nuestras novedades en los puntos NATIVO que operan en los campus universitarios de la Universidad del Valle. Por cierto, me gustaría saber si aceptan promociones de temporada para incluirlos en la campaña de primavera de la universidad.\n\nSaludos cordiales.",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "mixto",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "proveedor_ofrecer_productos"
+  }
+ },
+ {
+  "id": "p117-6",
+  "texto": "Veci, tengo un surtido de chocolates de cacao puro. ¿Cómo firmo un convenio con NATIVO para distribuirlos en sus puntos?",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "jerga",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "proveedor_ofrecer_productos"
+  }
+ },
+ {
+  "id": "p114-7",
+  "texto": "¿Qué onda Nati? Somos un pequeño fabricante de condimentos y queremos incluirlos en los minimercados de NATIVO. ¿Hay algún formulario o contacto directo para la propuesta?",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "claro",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "proveedor_ofrecer_productos"
+  }
+ },
+ {
+  "id": "p119-0",
+  "texto": "Quiero vender yogur en Nativo",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "corto",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "proveedor_ofrecer_productos"
+  }
+ },
+ {
+  "id": "p115-4",
+  "texto": "Quiero ofrecer café molido de mi molino en sus autoservicios, me mandas contacto comercial?",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "ortografia",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "proveedor_ofrecer_productos"
+  }
+ },
+ {
+  "id": "p114-3",
+  "texto": "Buenas tardes, somos un productor de café de altura y nos interesa distribuir nuestras cápsulas en los minimercados. ¿Hay algún proceso de selección y cuáles son los criterios?",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "claro",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "proveedor_ofrecer_productos"
+  }
+ },
+ {
+  "id": "p119-5",
+  "texto": "Oferta: queso artesanal para Nativo",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "corto",
+  "persona": "trabajador de turno nocturno",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "proveedor_ofrecer_productos"
+  }
+ },
+ {
+  "id": "p118-3",
+  "texto": "Buenas días, mi nombre es Luz María, soy la encargada de la cadena de “Tortillerías La Paz”, que produce tortillas de maíz integral. Estamos buscando expandir nuestra presencia en puntos NATIVO, especialmente en los centros comerciales de Cali. Aprovecho para preguntar si el sistema de autopago ofrece un reportaje de ventas que pueda ayudar a analizar la rotación de nuestros productos.\n\nAtentamente.",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "mixto",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "proveedor_ofrecer_productos"
+  }
+ },
+ {
+  "id": "p118-6",
+  "texto": "Buen día, Nati. Mi nombre es Diego y represento a “Frutas Exóticas”, una empresa que cultiva mangos y guanaberries en la región de Nariño. Nos gustaría integrar nuestra línea de jugos en los puntos NATIVO de los hoteles de la zona cafetera de Cali. También quería preguntar si las máquinas de autopago ofrecen una opción de “pago por transferencia móvil” para facilitar la compra a los empleados.\n\nGracias.",
+  "verdadera": "proveedor_ofrecer_productos",
+  "estilo": "mixto",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "proveedor_ofrecer_productos",
+   "qwen3": "proveedor_ofrecer_productos"
+  }
+ },
+ {
+  "id": "p96-0",
+  "texto": "Buenas tardes Nati, me llegó a la zona de productos frescos con un montón de verduras derribadas y hojas blanquecinas, está un desastre, ¿qué harán al respecto?",
+  "verdadera": "queja_general",
+  "estilo": "claro",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "producto_mal_estado",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p97-6",
+  "texto": "la zona de entrada esta sucia con restos de comida, no hay papel toalla en el dispensador y la gente se va a ver",
+  "verdadera": "queja_general",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "queja_general",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p99-7",
+  "texto": "Mijo, llegué al punto y todo estaba una caótica escena, sin productos donde debería haberlos y los que había, estaban sucios y fuera de lugar, no puedo entender por qué esto sigue ocurriendo. Me hace sentir incómodo y no me gusta la idea de ir a comprar allí de nuevo.",
+  "verdadera": "queja_general",
+  "estilo": "jerga",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "queja_general",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p97-7",
+  "texto": "el lugar esta con mucho desorden, los estantes están al revés, me frustra la falta de organización y la limpieza",
+  "verdadera": "queja_general",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "queja_general",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p96-1",
+  "texto": "¡Qué chamba! Acabo de pasar por la sección de snacks y todo estaba suelto, con los paquetes rotos y los botellas vacías tirados por los lados. Necesito saber si van a reorganizarlo.",
+  "verdadera": "queja_general",
+  "estilo": "claro",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "queja_general",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p97-0",
+  "texto": "el minimercado esta en un completo desastre, hay basura en los pasillos y la ropa de cama no está limpia, no quiero volver",
+  "verdadera": "queja_general",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "queja_general",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p100-2",
+  "texto": "El punto del campus del Eje Cafetero tiene una falta total de organización. El área de productos de higiene estaba vacía y sin etiquetas, con las estanterías en la misma posición de antes, lo que hizo que el cliente tuviera que buscar de forma exhaustiva. El cajón de autopago también estaba desorganizado y no se encontraba la zona de pagos. En contraste, la sección de refrescos tenía una línea clara y la zona de alimentos frescos estaba sin problemas.",
+  "verdadera": "queja_general",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "queja_general",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p100-3",
+  "texto": "Quiero comentar que el punto de minimercado en la zona comercial de Pereira tiene un problema de limpieza y organización. Hay paquetes de cereales y productos de snack en el suelo y con la caja de autopago en el suelo no se ve la zona de pagos. También el refrigerador de bebidas no está a la altura de la zona de autopago, aunque la zona de productos de panadería está totalmente surtida.",
+  "verdadera": "queja_general",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "queja_general",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p99-6",
+  "texto": "Parque el auto y me encontré con que la zona de productos frescos estaba casi vacía y el aire acondicionado no trabajaba, la suciedad estaba de eso de la zona, me quedó una sensación muy mala, me gustaría saber si ya tienen planes para corregir eso y dar una mejor experiencia.",
+  "verdadera": "queja_general",
+  "estilo": "jerga",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "queja_general",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p97-4",
+  "texto": "el personal del punto no ayuda, cuando pregunto por un producto me miran y me dicen que no existe, pero estaba en la foto",
+  "verdadera": "queja_general",
+  "estilo": "ortografia",
+  "persona": "residente de un conjunto residencial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "queja_general",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p99-2",
+  "texto": "Parquea a mi bicicleta, lo que me llamó la atención fue que la sección de snacks estaba a medio vacío, casi no había nada en las estanterías y la gente que estaba mirando estaba tomando selfies, no se ven ni los productos, pues ya me estoy cansando de ir. ¿Tienen algún plan de reorganizar?",
+  "verdadera": "queja_general",
+  "estilo": "jerga",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "queja_general",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p96-2",
+  "texto": "Oye, al llegar al punto de venta encontré las estanterías con la mayoría de los productos derramados, había una pila de frutas caídas, es muy inseguro para el personal y para los usuarios.",
+  "verdadera": "queja_general",
+  "estilo": "claro",
+  "persona": "persona de la costa Caribe (costeño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "queja_general",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p100-5",
+  "texto": "El punto de minimercado en la zona de salud del Eje Cafetero está muy desordenado. Los estantes de productos de uso diario están desorganizados y la zona de autopago no funciona en este momento, con la pantalla en blanco y los lectores de códigos en modo de mantenimiento, aunque la sección de bebidas se encuentra perfectamente surtida y con precios claros.",
+  "verdadera": "queja_general",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "queja_general",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p100-0",
+  "texto": "El punto de minimercado en la sede de la universidad me dejó bastante decepcionado. La sección de productos frescos estaba desordenada y la mayoría de los alimentos ya no tenían la fecha de caducidad visible. Además, la zona de snacks parecía un caos, con paquetes desordenados y sin rotulación clara. También encontré una pila de carteles promocionales pegados al suelo, lo que resultó incómodo para los demás usuarios. Por cierto, noté que el cajón del refrigerador está a mitad de su capacidad, aunque el inventario de bebidas está completo, lo que me hace pensar en una mala gestión de stock.",
+  "verdadera": "queja_general",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "queja_general",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p101-0",
+  "texto": "¡El lugar está desordenado!",
+  "verdadera": "queja_general",
+  "estilo": "corto",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "queja_general",
+   "qwen3": "queja_general"
+  }
+ },
+ {
+  "id": "p0-3",
+  "texto": "¡Hola! Estaba revisando la seguridad del edificio.",
+  "verdadera": "saludo",
+  "estilo": "claro",
+  "persona": "vigilante o portero del edificio",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "fuera_de_alcance",
+   "qwen3": "como_funciona_compra"
+  }
+ },
+ {
+  "id": "p3-6",
+  "texto": "¡Qué más, bro? Pa’ lo que sea, dime.",
+  "verdadera": "saludo",
+  "estilo": "jerga",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "saludo",
+   "qwen3": "saludo"
+  }
+ },
+ {
+  "id": "p3-5",
+  "texto": "¡Ey! ¿Qué tal, Nati?",
+  "verdadera": "saludo",
+  "estilo": "jerga",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "saludo",
+   "qwen3": "saludo"
+  }
+ },
+ {
+  "id": "p1-3",
+  "texto": "coucou!",
+  "verdadera": "saludo",
+  "estilo": "ortografia",
+  "persona": "persona de Bogotá (rolo)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "saludo",
+   "qwen3": "saludo"
+  }
+ },
+ {
+  "id": "p5-7",
+  "texto": "Nati, hola",
+  "verdadera": "saludo",
+  "estilo": "corto",
+  "persona": "empleado de oficina en una sede empresarial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "saludo",
+   "qwen3": "saludo"
+  }
+ },
+ {
+  "id": "p2-0",
+  "texto": "eh hola Nati ¿cómo va todo esto aquí el punto donde se vendé cosas o sea estoy pensando en comprar algo o sea algo rapido o no sé",
+  "verdadera": "saludo",
+  "estilo": "voz",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "como_funciona_compra",
+   "qwen3": "saludo"
+  }
+ },
+ {
+  "id": "p1-4",
+  "texto": "hey, Nati!",
+  "verdadera": "saludo",
+  "estilo": "ortografia",
+  "persona": "persona de Bogotá (rolo)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "saludo",
+   "qwen3": "saludo"
+  }
+ },
+ {
+  "id": "p1-1",
+  "texto": "Hola Nati, cómo andas?",
+  "verdadera": "saludo",
+  "estilo": "ortografia",
+  "persona": "persona de Bogotá (rolo)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "saludo",
+   "qwen3": "saludo"
+  }
+ },
+ {
+  "id": "p3-4",
+  "texto": "¡Hola Nati! Pa’ la mañana, ¿todo bien?",
+  "verdadera": "saludo",
+  "estilo": "jerga",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "saludo",
+   "qwen3": "saludo"
+  }
+ },
+ {
+  "id": "p5-1",
+  "texto": "Hola Nati 👋",
+  "verdadera": "saludo",
+  "estilo": "corto",
+  "persona": "empleado de oficina en una sede empresarial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "saludo",
+   "qwen3": "saludo"
+  }
+ },
+ {
+  "id": "p5-2",
+  "texto": "¡Saludos!",
+  "verdadera": "saludo",
+  "estilo": "corto",
+  "persona": "empleado de oficina en una sede empresarial",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "saludo",
+   "qwen3": "saludo"
+  }
+ },
+ {
+  "id": "p90-2",
+  "texto": "Buenas. Hoy hice una compra de leche y queso. Solo quiero que me envíen la factura electrónica al número de correo que tengo registrado. Muchas gracias.",
+  "verdadera": "solicitar_factura",
+  "estilo": "claro",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p94-4",
+  "texto": "¡Hola! La última vez que compré leche entera y un paquete de arroz en el punto de la empresa me pidió un recibo y me entregó una boleta. Me gustaría que me enviaran la factura electrónica al correo, para llevarla al despacho contable. También me pregunto si el punto ofrece descuentos por compras al por mayor, ya que la semana pasada compré una caja de papas en grandes cantidades.",
+  "verdadera": "solicitar_factura",
+  "estilo": "mixto",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p92-4",
+  "texto": "hey Nati te cuento que yo compré un paquete de jugo y un queso y ya me dio error en la pantalla, creo que la transacción sí se hizo pero no recibí la factura en mi email, ¿cómo la obtengo?",
+  "verdadera": "solicitar_factura",
+  "estilo": "voz",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p91-0",
+  "texto": "hey Nati, ayer compré leche y pan, me puedes mandar la factura por correo?",
+  "verdadera": "solicitar_factura",
+  "estilo": "ortografia",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p95-3",
+  "texto": "¿Puedes enviar mi recibo?",
+  "verdadera": "solicitar_factura",
+  "estilo": "corto",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p93-5",
+  "texto": "Hey, Nati. Compré una bolsa de galletas y un refresco y me pidió la factura, pero no la recibí en la caja. ¿Tú podrías mandármela por correo electrónico?",
+  "verdadera": "solicitar_factura",
+  "estilo": "jerga",
+  "persona": "estudiante universitario",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p90-1",
+  "texto": "Mi nombre es María y ayer compré un paquete de café. No recibí el comprobante de compra y necesito la factura para mi declaración de impuestos. ¿Me pueden ayudar?",
+  "verdadera": "solicitar_factura",
+  "estilo": "claro",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p93-2",
+  "texto": "Hola, Nati, después de escanear todo en el punto, me dieron la caja pero no llegó la factura electrónica. ¿Puedes enviarla al correo que tengo registrado?",
+  "verdadera": "solicitar_factura",
+  "estilo": "jerga",
+  "persona": "estudiante universitario",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p93-0",
+  "texto": "¡Ey, Nati! Cualquier cosa me dio un problema la noche pasada y todavía no recibí la factura de mi compra del minimercado, ¿pudés mandarla?",
+  "verdadera": "solicitar_factura",
+  "estilo": "jerga",
+  "persona": "estudiante universitario",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p90-0",
+  "texto": "¡Buenas tardes! Compré una caja de galletas y un jugo de naranja esta mañana. Me gustaría que me envíen la factura electrónica por correo, por favor.",
+  "verdadera": "solicitar_factura",
+  "estilo": "claro",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p95-0",
+  "texto": "¿Me envías la factura?",
+  "verdadera": "solicitar_factura",
+  "estilo": "corto",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p94-3",
+  "texto": "Nati, soy la madre de tres niños y ayer tomé el auto pago para comprar una caja de cereal y un bloque de chocolate. Necesito que me envíes la factura electrónica al email que tengo vinculado a la cuenta para poder facturarlo en la oficina. Por cierto, ¿qué hacen el punto con los desechos de plástico generados por las bolsas de compra?",
+  "verdadera": "solicitar_factura",
+  "estilo": "mixto",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p92-1",
+  "texto": "hola Nati me compré una fruta y un paquete de galletas y quiero la factura electrónica para el recibo de mi hijo, no la recibí del momento de pagar",
+  "verdadera": "solicitar_factura",
+  "estilo": "voz",
+  "persona": "padre o madre comprando para sus hijos",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p90-3",
+  "texto": "¡Hola Nati! Hoy compré una botella de agua y un paquete de cereales. Necesito la factura electrónica para llevarla al trabajo, ¿cómo lo hago?",
+  "verdadera": "solicitar_factura",
+  "estilo": "claro",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p95-2",
+  "texto": "Factura de la compra ya?",
+  "verdadera": "solicitar_factura",
+  "estilo": "corto",
+  "persona": "persona de Cali (caleño)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p90-7",
+  "texto": "Señorita, hoy hice una compra de una caja de jugos y un paquete de galletitas. No me dieron la factura y necesito el comprobante para mi control de gastos. Me envía la factura electrónica, por favor.",
+  "verdadera": "solicitar_factura",
+  "estilo": "claro",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "solicitar_factura",
+   "qwen3": "solicitar_factura"
+  }
+ },
+ {
+  "id": "p53-0",
+  "texto": "¿Puedo pedir que vendan helado de fresa?",
+  "verdadera": "sugerir_producto",
+  "estilo": "corto",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "sugerir_producto",
+   "qwen3": "sugerir_producto"
+  }
+ },
+ {
+  "id": "p49-0",
+  "texto": "hola nati que pasa, vi que no tienen helado de mango en la libreta, me encantaría que lo incluyes en la próxima tanda",
+  "verdadera": "sugerir_producto",
+  "estilo": "ortografia",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "sugerir_producto",
+   "qwen3": "sugerir_producto"
+  }
+ },
+ {
+  "id": "p49-6",
+  "texto": "nati, no veo el paquete de té oolong, me gustaría que lo incluyeran en la próxima reposición",
+  "verdadera": "sugerir_producto",
+  "estilo": "ortografia",
+  "persona": "persona de Medellín (paisa)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "sugerir_producto",
+   "qwen3": "sugerir_producto"
+  }
+ },
+ {
+  "id": "p52-0",
+  "texto": "¡Qué día tan largo en el campo! Acabo de regresar a mi casa en Pereira y me encontré con un nuevo tipo de café instantáneo que me encantó: mezcla de Robusta con un toque de cacao. No sé si lo tienen aquí en el punto, pero me encantaría que lo introdujeran. Ah, y otra cosa, el refrigerador del punto parece no estar enfriando bien la leche. ¿Podrían revisar eso?",
+  "verdadera": "sugerir_producto",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "falla_equipo",
+   "qwen3": "sugerir_producto"
+  }
+ },
+ {
+  "id": "p53-6",
+  "texto": "¿Cualquier vez venden aceitunas verdes?",
+  "verdadera": "sugerir_producto",
+  "estilo": "corto",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "sugerir_producto",
+   "qwen3": "sugerir_producto"
+  }
+ },
+ {
+  "id": "p53-2",
+  "texto": "Tal vez necesiten jamón serrano",
+  "verdadera": "sugerir_producto",
+  "estilo": "corto",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "sugerir_producto",
+   "qwen3": "sugerir_producto"
+  }
+ },
+ {
+  "id": "p51-0",
+  "texto": "Mijo, yo ya no encuentro la proteína en polvo que necesito para el gimnasio, ¿pueden traerla? Me va a romper el plan de entrenamiento.",
+  "verdadera": "sugerir_producto",
+  "estilo": "jerga",
+  "persona": "persona apurada y molesta",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "sugerir_producto",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p53-1",
+  "texto": "Quiero que tengan tortillas recién horneadas",
+  "verdadera": "sugerir_producto",
+  "estilo": "corto",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "sugerir_producto",
+   "qwen3": "sugerir_producto"
+  }
+ },
+ {
+  "id": "p52-7",
+  "texto": "Mientras estaba en la zona de Quindío, mi hermano me habló de un tipo de queso fresco que no se vende en el punto de Nariño. Creo que sería un excelente complemento para nuestros desayunos. ¿Podrían incluirlo? También me gustaría saber si el aire acondicionado del punto está funcionando bien, porque he sentido un aire muy frío en la tarde.",
+  "verdadera": "sugerir_producto",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "sugerir_producto",
+   "qwen3": "sugerir_producto"
+  }
+ },
+ {
+  "id": "p52-4",
+  "texto": "Yo, de Calarcá, me detuve a observar que no ofrecen helado de mango sin azúcar. Es un sabor que mucha gente del área ama y me pregunto si podrían considerarlo. Y como extra, noté que el cajón de la nevera que guarda las bebidas frías parece estar descalibrado y no enfría adecuadamente.",
+  "verdadera": "sugerir_producto",
+  "estilo": "mixto",
+  "persona": "persona de Pereira o el Eje Cafetero",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "sugerir_producto",
+   "qwen3": "producto_agotado"
+  }
+ },
+ {
+  "id": "p48-2",
+  "texto": "Hey, ¿cuántos días antes se puede solicitar un nuevo artículo? Me interesa que haya yogur de mango sin lácteos, pero no aparece en la lista actual.",
+  "verdadera": "sugerir_producto",
+  "estilo": "claro",
+  "persona": "persona de Bogotá (rolo)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "sugerir_producto",
+   "qwen3": "sugerir_producto"
+  }
+ },
+ {
+  "id": "p51-3",
+  "texto": "¡Parque! Necesito algo de leche de almendras sin azúcar, nunca la ven. ¿Se pueden incluir ese tipo de productos?",
+  "verdadera": "sugerir_producto",
+  "estilo": "jerga",
+  "persona": "persona apurada y molesta",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "sugerir_producto",
+   "qwen3": "sugerir_producto"
+  }
+ },
+ {
+  "id": "p53-4",
+  "texto": "Necesito que vendan té helado",
+  "verdadera": "sugerir_producto",
+  "estilo": "corto",
+  "persona": "señora mayor poco acostumbrada a la tecnología",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": false,
+  "jueces": {
+   "gpt-oss": "sugerir_producto",
+   "qwen3": "sugerir_producto"
+  }
+ },
+ {
+  "id": "p48-0",
+  "texto": "¡Buenas tardes! En la pasillo de snacks vi que no tienen los chips de calabacita. ¿Sería posible agregarlos la próxima semana?",
+  "verdadera": "sugerir_producto",
+  "estilo": "claro",
+  "persona": "persona de Bogotá (rolo)",
+  "tema": null,
+  "origen": "gpt-oss:20b",
+  "disputado": true,
+  "jueces": {
+   "gpt-oss": "producto_agotado",
+   "qwen3": "sugerir_producto"
+  }
+ }
+]

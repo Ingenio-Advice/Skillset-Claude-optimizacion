@@ -1,0 +1,5858 @@
+{
+ "resumen": {
+  "n": 645,
+  "aciertos": 611,
+  "exactitud": 0.9473,
+  "ic95": [
+   0.9302,
+   0.9643
+  ],
+  "macro_f1": 0.9495,
+  "recall_fda": 0.8571,
+  "seg_por_texto": 0.907,
+  "prompt_tokens_medio": 1371.4,
+  "por_etiqueta": {
+   "saludo": 0.952,
+   "gracias_despedida": 1.0,
+   "como_funciona_compra": 1.0,
+   "medios_pago": 0.935,
+   "pago_rechazado": 0.933,
+   "cobro_doble_o_errado": 0.935,
+   "olvide_pagar": 1.0,
+   "producto_agotado": 1.0,
+   "sugerir_producto": 0.92,
+   "consulta_precio": 1.0,
+   "precio_no_coincide": 0.968,
+   "horario_punto": 1.0,
+   "falla_autopago": 0.893,
+   "falla_equipo": 0.871,
+   "producto_mal_estado": 1.0,
+   "solicitar_factura": 1.0,
+   "queja_general": 0.893,
+   "hablar_con_persona": 0.905,
+   "empresa_visita_tecnica": 1.0,
+   "proveedor_ofrecer_productos": 0.903,
+   "fuera_de_alcance": 0.857
+  },
+  "variante": {
+   "conjunto": "test",
+   "nombre": "lora_knn",
+   "defs": "orig",
+   "k": 8,
+   "por_etiqueta": 0,
+   "adaptador": "adaptadores/lr5e-5_s0/mejor",
+   "limite": 0,
+   "motor": "mlx",
+   "cache_prefijo": false
+  },
+  "segundos": 585.0,
+  "memoria_pico_gb": 6.14
+ },
+ "predicciones": {
+  "p32-5": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.952,
+   "prompt_tokens": 1464,
+   "gen_tokens": 11
+  },
+  "p33-3": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.939,
+   "prompt_tokens": 1473,
+   "gen_tokens": 11
+  },
+  "p31-7": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.925,
+   "prompt_tokens": 1469,
+   "gen_tokens": 11
+  },
+  "p31-2": {
+   "p": "precio_no_coincide",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.99506,
+   "margen": 0.99015,
+   "seg": 0.918,
+   "prompt_tokens": 1468,
+   "gen_tokens": 8
+  },
+  "p34-5": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.99997,
+   "margen": 0.99997,
+   "seg": 1.029,
+   "prompt_tokens": 1600,
+   "gen_tokens": 11
+  },
+  "p30-3": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 1.41,
+   "prompt_tokens": 1416,
+   "gen_tokens": 11
+  },
+  "p31-1": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.11,
+   "prompt_tokens": 1402,
+   "gen_tokens": 11
+  },
+  "p30-4": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.98,
+   "prompt_tokens": 1503,
+   "gen_tokens": 11
+  },
+  "p35-7": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.809,
+   "prompt_tokens": 1248,
+   "gen_tokens": 11
+  },
+  "p33-5": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.99995,
+   "margen": 0.99991,
+   "seg": 1.028,
+   "prompt_tokens": 1541,
+   "gen_tokens": 11
+  },
+  "p35-6": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.903,
+   "prompt_tokens": 1389,
+   "gen_tokens": 11
+  },
+  "p32-1": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.9999,
+   "margen": 0.99986,
+   "seg": 0.879,
+   "prompt_tokens": 1404,
+   "gen_tokens": 11
+  },
+  "p35-3": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.99995,
+   "margen": 0.9999,
+   "seg": 0.795,
+   "prompt_tokens": 1276,
+   "gen_tokens": 11
+  },
+  "p34-1": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.99817,
+   "margen": 0.99714,
+   "seg": 1.136,
+   "prompt_tokens": 1784,
+   "gen_tokens": 11
+  },
+  "p34-0": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.99957,
+   "margen": 0.99919,
+   "seg": 0.944,
+   "prompt_tokens": 1484,
+   "gen_tokens": 11
+  },
+  "p30-6": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.955,
+   "prompt_tokens": 1505,
+   "gen_tokens": 11
+  },
+  "p35-2": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.929,
+   "prompt_tokens": 1460,
+   "gen_tokens": 11
+  },
+  "p32-2": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.943,
+   "prompt_tokens": 1437,
+   "gen_tokens": 11
+  },
+  "p31-0": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.99996,
+   "margen": 0.99994,
+   "seg": 0.992,
+   "prompt_tokens": 1492,
+   "gen_tokens": 11
+  },
+  "p34-3": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.99954,
+   "margen": 0.99931,
+   "seg": 1.124,
+   "prompt_tokens": 1675,
+   "gen_tokens": 11
+  },
+  "p31-5": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.969,
+   "prompt_tokens": 1461,
+   "gen_tokens": 11
+  },
+  "p32-6": {
+   "p": "precio_no_coincide",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.99695,
+   "margen": 0.99415,
+   "seg": 1.08,
+   "prompt_tokens": 1634,
+   "gen_tokens": 8
+  },
+  "p33-6": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.902,
+   "prompt_tokens": 1352,
+   "gen_tokens": 11
+  },
+  "p32-3": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.999,
+   "prompt_tokens": 1514,
+   "gen_tokens": 11
+  },
+  "p33-1": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.99996,
+   "margen": 0.99994,
+   "seg": 0.96,
+   "prompt_tokens": 1472,
+   "gen_tokens": 11
+  },
+  "p33-7": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.003,
+   "prompt_tokens": 1525,
+   "gen_tokens": 11
+  },
+  "p35-0": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.944,
+   "prompt_tokens": 1419,
+   "gen_tokens": 11
+  },
+  "p32-0": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.897,
+   "prompt_tokens": 1359,
+   "gen_tokens": 11
+  },
+  "p30-2": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.024,
+   "prompt_tokens": 1540,
+   "gen_tokens": 11
+  },
+  "p33-2": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 1.054,
+   "prompt_tokens": 1595,
+   "gen_tokens": 11
+  },
+  "p33-0": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.046,
+   "prompt_tokens": 1584,
+   "gen_tokens": 11
+  },
+  "p14-6": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.002,
+   "prompt_tokens": 1531,
+   "gen_tokens": 8
+  },
+  "p12-6": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.988,
+   "prompt_tokens": 1489,
+   "gen_tokens": 8
+  },
+  "p17-6": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.815,
+   "prompt_tokens": 1242,
+   "gen_tokens": 8
+  },
+  "p16-4": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 0.83548,
+   "margen": 0.67096,
+   "seg": 0.914,
+   "prompt_tokens": 1401,
+   "gen_tokens": 8
+  },
+  "p14-7": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.859,
+   "prompt_tokens": 1308,
+   "gen_tokens": 8
+  },
+  "p16-6": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 0.9997,
+   "margen": 0.99941,
+   "seg": 0.993,
+   "prompt_tokens": 1509,
+   "gen_tokens": 8
+  },
+  "p15-0": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.915,
+   "prompt_tokens": 1380,
+   "gen_tokens": 8
+  },
+  "p14-1": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.001,
+   "prompt_tokens": 1533,
+   "gen_tokens": 8
+  },
+  "p17-1": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.81,
+   "prompt_tokens": 1232,
+   "gen_tokens": 8
+  },
+  "p12-3": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.912,
+   "prompt_tokens": 1405,
+   "gen_tokens": 8
+  },
+  "p17-2": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 0.99993,
+   "margen": 0.9999,
+   "seg": 0.851,
+   "prompt_tokens": 1287,
+   "gen_tokens": 8
+  },
+  "p14-0": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.981,
+   "prompt_tokens": 1486,
+   "gen_tokens": 8
+  },
+  "p13-2": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 0.98875,
+   "margen": 0.97905,
+   "seg": 0.911,
+   "prompt_tokens": 1395,
+   "gen_tokens": 8
+  },
+  "p15-7": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.9,
+   "prompt_tokens": 1371,
+   "gen_tokens": 8
+  },
+  "p12-2": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 0.99409,
+   "margen": 0.98817,
+   "seg": 0.945,
+   "prompt_tokens": 1437,
+   "gen_tokens": 8
+  },
+  "p15-5": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.981,
+   "prompt_tokens": 1481,
+   "gen_tokens": 8
+  },
+  "p13-1": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 0.99997,
+   "margen": 0.99994,
+   "seg": 0.869,
+   "prompt_tokens": 1318,
+   "gen_tokens": 8
+  },
+  "p17-7": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.857,
+   "prompt_tokens": 1302,
+   "gen_tokens": 8
+  },
+  "p13-6": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 0.857,
+   "prompt_tokens": 1305,
+   "gen_tokens": 8
+  },
+  "p13-4": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.952,
+   "prompt_tokens": 1450,
+   "gen_tokens": 8
+  },
+  "p12-4": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.944,
+   "prompt_tokens": 1429,
+   "gen_tokens": 8
+  },
+  "p14-4": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 0.99989,
+   "margen": 0.99978,
+   "seg": 0.893,
+   "prompt_tokens": 1359,
+   "gen_tokens": 8
+  },
+  "p13-7": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.951,
+   "prompt_tokens": 1443,
+   "gen_tokens": 8
+  },
+  "p14-5": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.985,
+   "prompt_tokens": 1486,
+   "gen_tokens": 8
+  },
+  "p17-0": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.79,
+   "prompt_tokens": 1211,
+   "gen_tokens": 8
+  },
+  "p16-0": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.994,
+   "prompt_tokens": 1510,
+   "gen_tokens": 8
+  },
+  "p12-0": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.953,
+   "prompt_tokens": 1446,
+   "gen_tokens": 8
+  },
+  "p16-1": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.96,
+   "prompt_tokens": 1460,
+   "gen_tokens": 8
+  },
+  "p16-3": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 0.996,
+   "prompt_tokens": 1511,
+   "gen_tokens": 8
+  },
+  "p15-1": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.946,
+   "prompt_tokens": 1432,
+   "gen_tokens": 8
+  },
+  "p12-5": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.915,
+   "prompt_tokens": 1407,
+   "gen_tokens": 8
+  },
+  "p54-6": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.816,
+   "prompt_tokens": 1253,
+   "gen_tokens": 4
+  },
+  "p59-0": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.799,
+   "prompt_tokens": 1219,
+   "gen_tokens": 4
+  },
+  "p57-4": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.845,
+   "prompt_tokens": 1292,
+   "gen_tokens": 4
+  },
+  "p54-3": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.776,
+   "prompt_tokens": 1199,
+   "gen_tokens": 4
+  },
+  "p56-3": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.844,
+   "prompt_tokens": 1282,
+   "gen_tokens": 4
+  },
+  "p55-2": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.777,
+   "prompt_tokens": 1185,
+   "gen_tokens": 4
+  },
+  "p58-1": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.895,
+   "prompt_tokens": 1366,
+   "gen_tokens": 4
+  },
+  "p55-3": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.821,
+   "prompt_tokens": 1268,
+   "gen_tokens": 4
+  },
+  "p56-7": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.826,
+   "prompt_tokens": 1279,
+   "gen_tokens": 4
+  },
+  "p56-4": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.862,
+   "prompt_tokens": 1315,
+   "gen_tokens": 4
+  },
+  "p56-6": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.859,
+   "prompt_tokens": 1316,
+   "gen_tokens": 4
+  },
+  "p59-7": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.777,
+   "prompt_tokens": 1190,
+   "gen_tokens": 4
+  },
+  "p55-6": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.761,
+   "prompt_tokens": 1184,
+   "gen_tokens": 4
+  },
+  "p58-3": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.903,
+   "prompt_tokens": 1389,
+   "gen_tokens": 4
+  },
+  "p56-2": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.866,
+   "prompt_tokens": 1328,
+   "gen_tokens": 4
+  },
+  "p57-3": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.847,
+   "prompt_tokens": 1294,
+   "gen_tokens": 4
+  },
+  "p55-5": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.761,
+   "prompt_tokens": 1154,
+   "gen_tokens": 4
+  },
+  "p55-7": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.821,
+   "prompt_tokens": 1259,
+   "gen_tokens": 4
+  },
+  "p59-5": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.761,
+   "prompt_tokens": 1163,
+   "gen_tokens": 4
+  },
+  "p56-1": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.888,
+   "prompt_tokens": 1376,
+   "gen_tokens": 4
+  },
+  "p59-2": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.782,
+   "prompt_tokens": 1207,
+   "gen_tokens": 4
+  },
+  "p57-2": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.822,
+   "prompt_tokens": 1272,
+   "gen_tokens": 4
+  },
+  "p59-3": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.764,
+   "prompt_tokens": 1168,
+   "gen_tokens": 4
+  },
+  "p58-5": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 0.9962,
+   "margen": 0.99261,
+   "seg": 0.954,
+   "prompt_tokens": 1462,
+   "gen_tokens": 4
+  },
+  "p54-2": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.804,
+   "prompt_tokens": 1232,
+   "gen_tokens": 4
+  },
+  "p55-1": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.767,
+   "prompt_tokens": 1181,
+   "gen_tokens": 4
+  },
+  "p55-0": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.818,
+   "prompt_tokens": 1272,
+   "gen_tokens": 4
+  },
+  "p58-4": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 0.99998,
+   "margen": 0.99996,
+   "seg": 0.952,
+   "prompt_tokens": 1458,
+   "gen_tokens": 4
+  },
+  "p54-5": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.784,
+   "prompt_tokens": 1215,
+   "gen_tokens": 4
+  },
+  "p54-4": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.776,
+   "prompt_tokens": 1200,
+   "gen_tokens": 4
+  },
+  "p57-7": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.852,
+   "prompt_tokens": 1306,
+   "gen_tokens": 4
+  },
+  "p112-3": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 1.12,
+   "prompt_tokens": 1673,
+   "gen_tokens": 9
+  },
+  "p109-5": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99914,
+   "margen": 0.99834,
+   "seg": 0.923,
+   "prompt_tokens": 1401,
+   "gen_tokens": 9
+  },
+  "p110-1": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99998,
+   "margen": 0.99996,
+   "seg": 1.052,
+   "prompt_tokens": 1593,
+   "gen_tokens": 9
+  },
+  "p111-5": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.086,
+   "prompt_tokens": 1622,
+   "gen_tokens": 9
+  },
+  "p110-5": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 1.044,
+   "prompt_tokens": 1580,
+   "gen_tokens": 9
+  },
+  "p113-1": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.857,
+   "prompt_tokens": 1288,
+   "gen_tokens": 9
+  },
+  "p111-4": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.04,
+   "prompt_tokens": 1573,
+   "gen_tokens": 9
+  },
+  "p109-7": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 1.034,
+   "prompt_tokens": 1564,
+   "gen_tokens": 9
+  },
+  "p108-3": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.014,
+   "prompt_tokens": 1491,
+   "gen_tokens": 9
+  },
+  "p110-6": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99997,
+   "margen": 0.99995,
+   "seg": 1.054,
+   "prompt_tokens": 1575,
+   "gen_tokens": 9
+  },
+  "p113-4": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.52048,
+   "margen": 0.06116,
+   "seg": 0.869,
+   "prompt_tokens": 1320,
+   "gen_tokens": 9
+  },
+  "p108-6": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99995,
+   "margen": 0.99991,
+   "seg": 1.079,
+   "prompt_tokens": 1635,
+   "gen_tokens": 9
+  },
+  "p108-0": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.047,
+   "prompt_tokens": 1569,
+   "gen_tokens": 9
+  },
+  "p110-3": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.988,
+   "prompt_tokens": 1469,
+   "gen_tokens": 9
+  },
+  "p113-7": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99982,
+   "margen": 0.99964,
+   "seg": 0.859,
+   "prompt_tokens": 1312,
+   "gen_tokens": 9
+  },
+  "p112-5": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99939,
+   "margen": 0.99901,
+   "seg": 1.121,
+   "prompt_tokens": 1685,
+   "gen_tokens": 9
+  },
+  "p110-7": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 1.093,
+   "prompt_tokens": 1653,
+   "gen_tokens": 9
+  },
+  "p108-5": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.012,
+   "prompt_tokens": 1535,
+   "gen_tokens": 9
+  },
+  "p111-1": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.967,
+   "prompt_tokens": 1444,
+   "gen_tokens": 9
+  },
+  "p113-5": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.948,
+   "prompt_tokens": 1437,
+   "gen_tokens": 9
+  },
+  "p113-6": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99978,
+   "margen": 0.99958,
+   "seg": 0.909,
+   "prompt_tokens": 1377,
+   "gen_tokens": 9
+  },
+  "p113-3": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99828,
+   "margen": 0.99658,
+   "seg": 0.949,
+   "prompt_tokens": 1439,
+   "gen_tokens": 9
+  },
+  "p109-4": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99318,
+   "margen": 0.98728,
+   "seg": 1.027,
+   "prompt_tokens": 1552,
+   "gen_tokens": 9
+  },
+  "p108-7": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.964,
+   "prompt_tokens": 1446,
+   "gen_tokens": 9
+  },
+  "p108-1": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 1.002,
+   "prompt_tokens": 1521,
+   "gen_tokens": 9
+  },
+  "p108-4": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 1.047,
+   "prompt_tokens": 1590,
+   "gen_tokens": 9
+  },
+  "p112-6": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99932,
+   "margen": 0.99883,
+   "seg": 1.142,
+   "prompt_tokens": 1727,
+   "gen_tokens": 9
+  },
+  "p112-2": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99726,
+   "margen": 0.99556,
+   "seg": 1.094,
+   "prompt_tokens": 1658,
+   "gen_tokens": 9
+  },
+  "p113-0": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99897,
+   "margen": 0.99806,
+   "seg": 0.835,
+   "prompt_tokens": 1277,
+   "gen_tokens": 9
+  },
+  "p112-4": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.99981,
+   "margen": 0.99971,
+   "seg": 1.089,
+   "prompt_tokens": 1654,
+   "gen_tokens": 9
+  },
+  "p108-2": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.997,
+   "prompt_tokens": 1506,
+   "gen_tokens": 9
+  },
+  "p72-4": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.993,
+   "prompt_tokens": 1467,
+   "gen_tokens": 6
+  },
+  "p73-0": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.939,
+   "prompt_tokens": 1406,
+   "gen_tokens": 6
+  },
+  "p76-2": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.99939,
+   "margen": 0.99914,
+   "seg": 0.978,
+   "prompt_tokens": 1444,
+   "gen_tokens": 6
+  },
+  "p73-3": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.921,
+   "prompt_tokens": 1351,
+   "gen_tokens": 6
+  },
+  "p73-1": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.934,
+   "prompt_tokens": 1378,
+   "gen_tokens": 6
+  },
+  "p75-7": {
+   "p": "medios_pago",
+   "y": "falla_autopago",
+   "conf": 0.95121,
+   "margen": 0.90385,
+   "seg": 0.934,
+   "prompt_tokens": 1424,
+   "gen_tokens": 6
+  },
+  "p74-2": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.921,
+   "prompt_tokens": 1351,
+   "gen_tokens": 6
+  },
+  "p77-6": {
+   "p": "producto_mal_estado",
+   "y": "falla_autopago",
+   "conf": 0.81209,
+   "margen": 0.67311,
+   "seg": 0.787,
+   "prompt_tokens": 1168,
+   "gen_tokens": 6
+  },
+  "p75-3": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.99997,
+   "margen": 0.99995,
+   "seg": 0.941,
+   "prompt_tokens": 1400,
+   "gen_tokens": 6
+  },
+  "p73-7": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.53119,
+   "margen": 0.06242,
+   "seg": 0.934,
+   "prompt_tokens": 1400,
+   "gen_tokens": 6
+  },
+  "p72-0": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.929,
+   "prompt_tokens": 1381,
+   "gen_tokens": 6
+  },
+  "p72-5": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.99327,
+   "margen": 0.98658,
+   "seg": 0.977,
+   "prompt_tokens": 1444,
+   "gen_tokens": 6
+  },
+  "p77-0": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.882,
+   "prompt_tokens": 1302,
+   "gen_tokens": 6
+  },
+  "p73-6": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.886,
+   "prompt_tokens": 1305,
+   "gen_tokens": 6
+  },
+  "p74-3": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.007,
+   "prompt_tokens": 1482,
+   "gen_tokens": 6
+  },
+  "p77-3": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.99773,
+   "margen": 0.99741,
+   "seg": 0.842,
+   "prompt_tokens": 1241,
+   "gen_tokens": 6
+  },
+  "p76-1": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.99835,
+   "margen": 0.99748,
+   "seg": 1.031,
+   "prompt_tokens": 1533,
+   "gen_tokens": 6
+  },
+  "p74-5": {
+   "p": "hablar_con_persona",
+   "y": "falla_autopago",
+   "conf": 0.9995,
+   "margen": 0.99912,
+   "seg": 0.947,
+   "prompt_tokens": 1438,
+   "gen_tokens": 7
+  },
+  "p77-2": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.99031,
+   "margen": 0.98174,
+   "seg": 0.852,
+   "prompt_tokens": 1264,
+   "gen_tokens": 6
+  },
+  "p77-5": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.792,
+   "prompt_tokens": 1168,
+   "gen_tokens": 6
+  },
+  "p72-3": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.9999,
+   "margen": 0.99982,
+   "seg": 0.933,
+   "prompt_tokens": 1382,
+   "gen_tokens": 6
+  },
+  "p73-5": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.925,
+   "prompt_tokens": 1357,
+   "gen_tokens": 6
+  },
+  "p73-2": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.918,
+   "prompt_tokens": 1358,
+   "gen_tokens": 6
+  },
+  "p77-4": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.9981,
+   "margen": 0.99707,
+   "seg": 0.841,
+   "prompt_tokens": 1234,
+   "gen_tokens": 6
+  },
+  "p75-6": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 1.019,
+   "prompt_tokens": 1501,
+   "gen_tokens": 6
+  },
+  "p74-6": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.898,
+   "prompt_tokens": 1319,
+   "gen_tokens": 6
+  },
+  "p74-0": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.897,
+   "prompt_tokens": 1333,
+   "gen_tokens": 6
+  },
+  "p73-4": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.918,
+   "prompt_tokens": 1360,
+   "gen_tokens": 6
+  },
+  "p79-2": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99993,
+   "margen": 0.99988,
+   "seg": 0.895,
+   "prompt_tokens": 1326,
+   "gen_tokens": 6
+  },
+  "p81-6": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.899,
+   "prompt_tokens": 1336,
+   "gen_tokens": 6
+  },
+  "p82-5": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 1.022,
+   "prompt_tokens": 1497,
+   "gen_tokens": 6
+  },
+  "p81-0": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99996,
+   "margen": 0.99994,
+   "seg": 0.89,
+   "prompt_tokens": 1326,
+   "gen_tokens": 6
+  },
+  "p82-3": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99998,
+   "margen": 0.99996,
+   "seg": 0.963,
+   "prompt_tokens": 1410,
+   "gen_tokens": 6
+  },
+  "p81-2": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.895,
+   "prompt_tokens": 1336,
+   "gen_tokens": 6
+  },
+  "p81-5": {
+   "p": "empresa_visita_tecnica",
+   "y": "falla_equipo",
+   "conf": 0.90387,
+   "margen": 0.8086,
+   "seg": 0.869,
+   "prompt_tokens": 1336,
+   "gen_tokens": 9
+  },
+  "p79-1": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99996,
+   "margen": 0.99992,
+   "seg": 0.889,
+   "prompt_tokens": 1303,
+   "gen_tokens": 6
+  },
+  "p78-5": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99997,
+   "margen": 0.99994,
+   "seg": 0.834,
+   "prompt_tokens": 1233,
+   "gen_tokens": 6
+  },
+  "p80-2": {
+   "p": "falla_autopago",
+   "y": "falla_equipo",
+   "conf": 0.99951,
+   "margen": 1.0,
+   "seg": 0.926,
+   "prompt_tokens": 1367,
+   "gen_tokens": 6
+  },
+  "p83-3": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99929,
+   "margen": 0.99858,
+   "seg": 0.854,
+   "prompt_tokens": 1268,
+   "gen_tokens": 6
+  },
+  "p82-6": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99998,
+   "margen": 0.99997,
+   "seg": 0.984,
+   "prompt_tokens": 1460,
+   "gen_tokens": 6
+  },
+  "p83-4": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.816,
+   "prompt_tokens": 1209,
+   "gen_tokens": 6
+  },
+  "p83-0": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.792,
+   "prompt_tokens": 1168,
+   "gen_tokens": 6
+  },
+  "p80-4": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99995,
+   "margen": 0.99992,
+   "seg": 0.934,
+   "prompt_tokens": 1381,
+   "gen_tokens": 6
+  },
+  "p78-6": {
+   "p": "empresa_visita_tecnica",
+   "y": "falla_equipo",
+   "conf": 0.99971,
+   "margen": 0.99953,
+   "seg": 0.893,
+   "prompt_tokens": 1360,
+   "gen_tokens": 9
+  },
+  "p78-7": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99574,
+   "margen": 0.99215,
+   "seg": 0.92,
+   "prompt_tokens": 1360,
+   "gen_tokens": 6
+  },
+  "p78-2": {
+   "p": "fuera_de_alcance",
+   "y": "falla_equipo",
+   "conf": 0.5295,
+   "margen": 0.06222,
+   "seg": 0.868,
+   "prompt_tokens": 1317,
+   "gen_tokens": 8
+  },
+  "p80-5": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.896,
+   "prompt_tokens": 1344,
+   "gen_tokens": 6
+  },
+  "p78-4": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.9886,
+   "margen": 0.97762,
+   "seg": 0.94,
+   "prompt_tokens": 1395,
+   "gen_tokens": 6
+  },
+  "p79-0": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.894,
+   "prompt_tokens": 1321,
+   "gen_tokens": 6
+  },
+  "p79-5": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99953,
+   "margen": 0.9993,
+   "seg": 0.891,
+   "prompt_tokens": 1318,
+   "gen_tokens": 6
+  },
+  "p81-3": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.925,
+   "prompt_tokens": 1371,
+   "gen_tokens": 6
+  },
+  "p81-1": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.934,
+   "prompt_tokens": 1377,
+   "gen_tokens": 6
+  },
+  "p80-3": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.945,
+   "prompt_tokens": 1397,
+   "gen_tokens": 6
+  },
+  "p78-0": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.81753,
+   "margen": 0.63512,
+   "seg": 0.898,
+   "prompt_tokens": 1335,
+   "gen_tokens": 6
+  },
+  "p82-0": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 1.024,
+   "prompt_tokens": 1523,
+   "gen_tokens": 6
+  },
+  "p82-1": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99998,
+   "margen": 0.99995,
+   "seg": 0.988,
+   "prompt_tokens": 1471,
+   "gen_tokens": 6
+  },
+  "p83-6": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 0.808,
+   "prompt_tokens": 1200,
+   "gen_tokens": 6
+  },
+  "p80-6": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.891,
+   "prompt_tokens": 1317,
+   "gen_tokens": 6
+  },
+  "p82-4": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.99995,
+   "margen": 0.9999,
+   "seg": 1.014,
+   "prompt_tokens": 1487,
+   "gen_tokens": 6
+  },
+  "p127-1": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.772,
+   "prompt_tokens": 1177,
+   "gen_tokens": 8
+  },
+  "p121-3": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.881,
+   "prompt_tokens": 1343,
+   "gen_tokens": 8
+  },
+  "p125-2": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.856,
+   "prompt_tokens": 1281,
+   "gen_tokens": 8
+  },
+  "p124-4": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.964,
+   "prompt_tokens": 1468,
+   "gen_tokens": 8
+  },
+  "p133-2": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.791,
+   "prompt_tokens": 1214,
+   "gen_tokens": 8
+  },
+  "p123-5": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.895,
+   "prompt_tokens": 1349,
+   "gen_tokens": 8
+  },
+  "p123-7": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.875,
+   "prompt_tokens": 1331,
+   "gen_tokens": 8
+  },
+  "p130-2": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 0.99929,
+   "margen": 0.99858,
+   "seg": 0.954,
+   "prompt_tokens": 1444,
+   "gen_tokens": 8
+  },
+  "p135-4": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.859,
+   "prompt_tokens": 1299,
+   "gen_tokens": 8
+  },
+  "p125-4": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.855,
+   "prompt_tokens": 1292,
+   "gen_tokens": 8
+  },
+  "p130-0": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.0,
+   "prompt_tokens": 1503,
+   "gen_tokens": 8
+  },
+  "p122-4": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.857,
+   "prompt_tokens": 1296,
+   "gen_tokens": 8
+  },
+  "p135-3": {
+   "p": "horario_punto",
+   "y": "fuera_de_alcance",
+   "conf": 0.99224,
+   "margen": 0.98556,
+   "seg": 0.893,
+   "prompt_tokens": 1349,
+   "gen_tokens": 6
+  },
+  "p134-4": {
+   "p": "producto_mal_estado",
+   "y": "fuera_de_alcance",
+   "conf": 0.97934,
+   "margen": 0.96166,
+   "seg": 0.923,
+   "prompt_tokens": 1370,
+   "gen_tokens": 6
+  },
+  "p124-3": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.945,
+   "prompt_tokens": 1434,
+   "gen_tokens": 8
+  },
+  "p121-5": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.917,
+   "prompt_tokens": 1400,
+   "gen_tokens": 8
+  },
+  "p133-7": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 0.9998,
+   "margen": 0.99969,
+   "seg": 0.95,
+   "prompt_tokens": 1431,
+   "gen_tokens": 8
+  },
+  "p129-5": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.911,
+   "prompt_tokens": 1387,
+   "gen_tokens": 8
+  },
+  "p133-0": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.78,
+   "prompt_tokens": 1186,
+   "gen_tokens": 8
+  },
+  "p126-4": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.911,
+   "prompt_tokens": 1389,
+   "gen_tokens": 8
+  },
+  "p121-1": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.871,
+   "prompt_tokens": 1321,
+   "gen_tokens": 8
+  },
+  "p128-2": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.854,
+   "prompt_tokens": 1281,
+   "gen_tokens": 8
+  },
+  "p120-7": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.87,
+   "prompt_tokens": 1328,
+   "gen_tokens": 8
+  },
+  "p122-6": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.94,
+   "prompt_tokens": 1424,
+   "gen_tokens": 8
+  },
+  "p126-0": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.997,
+   "prompt_tokens": 1502,
+   "gen_tokens": 8
+  },
+  "p126-3": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.913,
+   "prompt_tokens": 1390,
+   "gen_tokens": 8
+  },
+  "p127-7": {
+   "p": "queja_general",
+   "y": "fuera_de_alcance",
+   "conf": 0.99995,
+   "margen": 0.99993,
+   "seg": 0.845,
+   "prompt_tokens": 1281,
+   "gen_tokens": 5
+  },
+  "p125-1": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.805,
+   "prompt_tokens": 1218,
+   "gen_tokens": 8
+  },
+  "p124-1": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.036,
+   "prompt_tokens": 1557,
+   "gen_tokens": 8
+  },
+  "p122-1": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.861,
+   "prompt_tokens": 1308,
+   "gen_tokens": 8
+  },
+  "p125-0": {
+   "p": "gracias_despedida",
+   "y": "fuera_de_alcance",
+   "conf": 0.87507,
+   "margen": 0.80324,
+   "seg": 0.864,
+   "prompt_tokens": 1307,
+   "gen_tokens": 7
+  },
+  "p121-6": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.899,
+   "prompt_tokens": 1359,
+   "gen_tokens": 8
+  },
+  "p128-4": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 0.9995,
+   "margen": 0.99901,
+   "seg": 0.855,
+   "prompt_tokens": 1286,
+   "gen_tokens": 8
+  },
+  "p130-1": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.987,
+   "prompt_tokens": 1487,
+   "gen_tokens": 8
+  },
+  "p120-2": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.833,
+   "prompt_tokens": 1277,
+   "gen_tokens": 8
+  },
+  "p135-1": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.877,
+   "prompt_tokens": 1329,
+   "gen_tokens": 8
+  },
+  "p127-2": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.957,
+   "prompt_tokens": 1449,
+   "gen_tokens": 8
+  },
+  "p126-1": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.984,
+   "prompt_tokens": 1475,
+   "gen_tokens": 8
+  },
+  "p130-6": {
+   "p": "cobro_doble_o_errado",
+   "y": "fuera_de_alcance",
+   "conf": 0.67861,
+   "margen": 0.35806,
+   "seg": 0.925,
+   "prompt_tokens": 1399,
+   "gen_tokens": 11
+  },
+  "p122-7": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.938,
+   "prompt_tokens": 1412,
+   "gen_tokens": 8
+  },
+  "p125-3": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.897,
+   "prompt_tokens": 1359,
+   "gen_tokens": 8
+  },
+  "p125-6": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 0.91437,
+   "margen": 0.82932,
+   "seg": 0.817,
+   "prompt_tokens": 1244,
+   "gen_tokens": 8
+  },
+  "p123-1": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 0.9997,
+   "margen": 0.99954,
+   "seg": 0.896,
+   "prompt_tokens": 1358,
+   "gen_tokens": 8
+  },
+  "p121-7": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.944,
+   "prompt_tokens": 1434,
+   "gen_tokens": 8
+  },
+  "p135-7": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.987,
+   "prompt_tokens": 1486,
+   "gen_tokens": 8
+  },
+  "p121-4": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.902,
+   "prompt_tokens": 1376,
+   "gen_tokens": 8
+  },
+  "p130-5": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.99,
+   "prompt_tokens": 1484,
+   "gen_tokens": 8
+  },
+  "p129-1": {
+   "p": "solicitar_factura",
+   "y": "fuera_de_alcance",
+   "conf": 0.56216,
+   "margen": 0.12435,
+   "seg": 0.898,
+   "prompt_tokens": 1357,
+   "gen_tokens": 7
+  },
+  "p133-3": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.856,
+   "prompt_tokens": 1290,
+   "gen_tokens": 8
+  },
+  "p134-0": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.9,
+   "prompt_tokens": 1346,
+   "gen_tokens": 8
+  },
+  "p123-3": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.895,
+   "prompt_tokens": 1360,
+   "gen_tokens": 8
+  },
+  "p120-0": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.827,
+   "prompt_tokens": 1266,
+   "gen_tokens": 8
+  },
+  "p124-0": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.945,
+   "prompt_tokens": 1431,
+   "gen_tokens": 8
+  },
+  "p128-0": {
+   "p": "consulta_precio",
+   "y": "fuera_de_alcance",
+   "conf": 0.75491,
+   "margen": 0.50983,
+   "seg": 0.818,
+   "prompt_tokens": 1249,
+   "gen_tokens": 4
+  },
+  "p133-4": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.857,
+   "prompt_tokens": 1312,
+   "gen_tokens": 8
+  },
+  "p127-3": {
+   "p": "cobro_doble_o_errado",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.99,
+   "prompt_tokens": 1478,
+   "gen_tokens": 11
+  },
+  "p120-1": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 0.99429,
+   "margen": 0.99183,
+   "seg": 0.913,
+   "prompt_tokens": 1386,
+   "gen_tokens": 8
+  },
+  "p122-0": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.894,
+   "prompt_tokens": 1349,
+   "gen_tokens": 8
+  },
+  "p135-0": {
+   "p": "cobro_doble_o_errado",
+   "y": "fuera_de_alcance",
+   "conf": 0.98123,
+   "margen": 0.96326,
+   "seg": 0.86,
+   "prompt_tokens": 1290,
+   "gen_tokens": 11
+  },
+  "p121-2": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.874,
+   "prompt_tokens": 1336,
+   "gen_tokens": 8
+  },
+  "p132-0": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.916,
+   "prompt_tokens": 1393,
+   "gen_tokens": 8
+  },
+  "p131-1": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.955,
+   "prompt_tokens": 1451,
+   "gen_tokens": 8
+  },
+  "p123-0": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.903,
+   "prompt_tokens": 1371,
+   "gen_tokens": 8
+  },
+  "p8-2": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 0.99998,
+   "margen": 0.99996,
+   "seg": 0.87,
+   "prompt_tokens": 1329,
+   "gen_tokens": 7
+  },
+  "p6-2": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.789,
+   "prompt_tokens": 1207,
+   "gen_tokens": 7
+  },
+  "p7-4": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.768,
+   "prompt_tokens": 1162,
+   "gen_tokens": 7
+  },
+  "p8-4": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.855,
+   "prompt_tokens": 1293,
+   "gen_tokens": 7
+  },
+  "p6-5": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.789,
+   "prompt_tokens": 1204,
+   "gen_tokens": 7
+  },
+  "p10-5": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.868,
+   "prompt_tokens": 1329,
+   "gen_tokens": 7
+  },
+  "p11-1": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.783,
+   "prompt_tokens": 1199,
+   "gen_tokens": 7
+  },
+  "p7-2": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.823,
+   "prompt_tokens": 1268,
+   "gen_tokens": 7
+  },
+  "p7-1": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.771,
+   "prompt_tokens": 1176,
+   "gen_tokens": 7
+  },
+  "p6-1": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.824,
+   "prompt_tokens": 1250,
+   "gen_tokens": 7
+  },
+  "p7-5": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 0.99991,
+   "margen": 0.99984,
+   "seg": 0.819,
+   "prompt_tokens": 1280,
+   "gen_tokens": 7
+  },
+  "p9-7": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.871,
+   "prompt_tokens": 1327,
+   "gen_tokens": 7
+  },
+  "p9-0": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.811,
+   "prompt_tokens": 1235,
+   "gen_tokens": 7
+  },
+  "p10-7": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.891,
+   "prompt_tokens": 1355,
+   "gen_tokens": 7
+  },
+  "p8-1": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.861,
+   "prompt_tokens": 1302,
+   "gen_tokens": 7
+  },
+  "p6-3": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.825,
+   "prompt_tokens": 1258,
+   "gen_tokens": 7
+  },
+  "p11-2": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.779,
+   "prompt_tokens": 1194,
+   "gen_tokens": 7
+  },
+  "p10-2": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.893,
+   "prompt_tokens": 1358,
+   "gen_tokens": 7
+  },
+  "p11-4": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.769,
+   "prompt_tokens": 1164,
+   "gen_tokens": 7
+  },
+  "p11-0": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.804,
+   "prompt_tokens": 1222,
+   "gen_tokens": 7
+  },
+  "p11-6": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.772,
+   "prompt_tokens": 1180,
+   "gen_tokens": 7
+  },
+  "p6-6": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.811,
+   "prompt_tokens": 1226,
+   "gen_tokens": 7
+  },
+  "p9-4": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.828,
+   "prompt_tokens": 1268,
+   "gen_tokens": 7
+  },
+  "p10-4": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.826,
+   "prompt_tokens": 1273,
+   "gen_tokens": 7
+  },
+  "p8-7": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.868,
+   "prompt_tokens": 1328,
+   "gen_tokens": 7
+  },
+  "p9-3": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.824,
+   "prompt_tokens": 1271,
+   "gen_tokens": 7
+  },
+  "p8-5": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.863,
+   "prompt_tokens": 1314,
+   "gen_tokens": 7
+  },
+  "p6-4": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.858,
+   "prompt_tokens": 1297,
+   "gen_tokens": 7
+  },
+  "p11-3": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.789,
+   "prompt_tokens": 1215,
+   "gen_tokens": 7
+  },
+  "p104-5": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.958,
+   "prompt_tokens": 1462,
+   "gen_tokens": 7
+  },
+  "p107-7": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 0.9885,
+   "margen": 0.97881,
+   "seg": 0.895,
+   "prompt_tokens": 1356,
+   "gen_tokens": 7
+  },
+  "p102-1": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 0.99995,
+   "margen": 0.9999,
+   "seg": 0.94,
+   "prompt_tokens": 1417,
+   "gen_tokens": 7
+  },
+  "p107-0": {
+   "p": "fuera_de_alcance",
+   "y": "hablar_con_persona",
+   "conf": 0.99951,
+   "margen": 0.99902,
+   "seg": 0.827,
+   "prompt_tokens": 1253,
+   "gen_tokens": 8
+  },
+  "p104-4": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.91,
+   "prompt_tokens": 1378,
+   "gen_tokens": 7
+  },
+  "p104-6": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 0.99998,
+   "margen": 0.99996,
+   "seg": 0.904,
+   "prompt_tokens": 1379,
+   "gen_tokens": 7
+  },
+  "p102-0": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.936,
+   "prompt_tokens": 1412,
+   "gen_tokens": 7
+  },
+  "p106-3": {
+   "p": "gracias_despedida",
+   "y": "hablar_con_persona",
+   "conf": 0.49393,
+   "margen": 0.0,
+   "seg": 1.023,
+   "prompt_tokens": 1541,
+   "gen_tokens": 7
+  },
+  "p102-3": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 0.99993,
+   "margen": 0.99988,
+   "seg": 0.901,
+   "prompt_tokens": 1376,
+   "gen_tokens": 7
+  },
+  "p106-0": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 0.99623,
+   "margen": 0.99376,
+   "seg": 1.05,
+   "prompt_tokens": 1595,
+   "gen_tokens": 7
+  },
+  "p103-0": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.874,
+   "prompt_tokens": 1344,
+   "gen_tokens": 7
+  },
+  "p106-6": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 0.98781,
+   "margen": 0.98115,
+   "seg": 0.992,
+   "prompt_tokens": 1499,
+   "gen_tokens": 7
+  },
+  "p102-7": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 0.902,
+   "prompt_tokens": 1369,
+   "gen_tokens": 7
+  },
+  "p107-3": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.853,
+   "prompt_tokens": 1282,
+   "gen_tokens": 7
+  },
+  "p105-1": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 0.99914,
+   "margen": 0.99833,
+   "seg": 0.95,
+   "prompt_tokens": 1450,
+   "gen_tokens": 7
+  },
+  "p103-3": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.85,
+   "prompt_tokens": 1282,
+   "gen_tokens": 7
+  },
+  "p103-2": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 0.99994,
+   "margen": 0.99988,
+   "seg": 0.848,
+   "prompt_tokens": 1284,
+   "gen_tokens": 7
+  },
+  "p104-0": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 0.99892,
+   "margen": 0.99801,
+   "seg": 0.981,
+   "prompt_tokens": 1479,
+   "gen_tokens": 7
+  },
+  "p102-2": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.916,
+   "prompt_tokens": 1403,
+   "gen_tokens": 7
+  },
+  "p107-6": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 0.98217,
+   "margen": 0.96629,
+   "seg": 0.807,
+   "prompt_tokens": 1227,
+   "gen_tokens": 7
+  },
+  "p104-2": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 0.99998,
+   "margen": 0.99996,
+   "seg": 0.947,
+   "prompt_tokens": 1434,
+   "gen_tokens": 7
+  },
+  "p68-2": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.869,
+   "prompt_tokens": 1317,
+   "gen_tokens": 6
+  },
+  "p70-4": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 0.99666,
+   "margen": 0.99349,
+   "seg": 0.954,
+   "prompt_tokens": 1449,
+   "gen_tokens": 6
+  },
+  "p71-3": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.745,
+   "prompt_tokens": 1150,
+   "gen_tokens": 6
+  },
+  "p69-7": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.869,
+   "prompt_tokens": 1334,
+   "gen_tokens": 6
+  },
+  "p68-6": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.891,
+   "prompt_tokens": 1358,
+   "gen_tokens": 6
+  },
+  "p67-3": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.857,
+   "prompt_tokens": 1292,
+   "gen_tokens": 6
+  },
+  "p66-4": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.857,
+   "prompt_tokens": 1298,
+   "gen_tokens": 6
+  },
+  "p68-3": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.849,
+   "prompt_tokens": 1292,
+   "gen_tokens": 6
+  },
+  "p66-1": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.829,
+   "prompt_tokens": 1268,
+   "gen_tokens": 6
+  },
+  "p69-5": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.872,
+   "prompt_tokens": 1339,
+   "gen_tokens": 6
+  },
+  "p71-0": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.805,
+   "prompt_tokens": 1226,
+   "gen_tokens": 6
+  },
+  "p69-2": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.868,
+   "prompt_tokens": 1328,
+   "gen_tokens": 6
+  },
+  "p69-1": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.872,
+   "prompt_tokens": 1331,
+   "gen_tokens": 6
+  },
+  "p67-5": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.898,
+   "prompt_tokens": 1368,
+   "gen_tokens": 6
+  },
+  "p66-0": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.855,
+   "prompt_tokens": 1297,
+   "gen_tokens": 6
+  },
+  "p68-1": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.872,
+   "prompt_tokens": 1342,
+   "gen_tokens": 6
+  },
+  "p67-7": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.826,
+   "prompt_tokens": 1267,
+   "gen_tokens": 6
+  },
+  "p71-5": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.779,
+   "prompt_tokens": 1189,
+   "gen_tokens": 6
+  },
+  "p70-3": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 0.99997,
+   "margen": 0.99996,
+   "seg": 0.999,
+   "prompt_tokens": 1529,
+   "gen_tokens": 6
+  },
+  "p68-7": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.857,
+   "prompt_tokens": 1312,
+   "gen_tokens": 6
+  },
+  "p70-5": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 0.99988,
+   "margen": 0.99977,
+   "seg": 0.98,
+   "prompt_tokens": 1480,
+   "gen_tokens": 6
+  },
+  "p71-4": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.774,
+   "prompt_tokens": 1172,
+   "gen_tokens": 6
+  },
+  "p69-6": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.871,
+   "prompt_tokens": 1335,
+   "gen_tokens": 6
+  },
+  "p69-4": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.894,
+   "prompt_tokens": 1353,
+   "gen_tokens": 6
+  },
+  "p71-7": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.782,
+   "prompt_tokens": 1192,
+   "gen_tokens": 6
+  },
+  "p67-4": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.867,
+   "prompt_tokens": 1335,
+   "gen_tokens": 6
+  },
+  "p71-2": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.764,
+   "prompt_tokens": 1160,
+   "gen_tokens": 6
+  },
+  "p70-1": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 0.96958,
+   "margen": 0.9403,
+   "seg": 0.949,
+   "prompt_tokens": 1449,
+   "gen_tokens": 6
+  },
+  "p67-1": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.896,
+   "prompt_tokens": 1376,
+   "gen_tokens": 6
+  },
+  "p19-0": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.9,
+   "prompt_tokens": 1370,
+   "gen_tokens": 6
+  },
+  "p22-7": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.99884,
+   "margen": 0.99813,
+   "seg": 0.957,
+   "prompt_tokens": 1446,
+   "gen_tokens": 6
+  },
+  "p20-0": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.895,
+   "prompt_tokens": 1355,
+   "gen_tokens": 6
+  },
+  "p19-1": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.826,
+   "prompt_tokens": 1265,
+   "gen_tokens": 6
+  },
+  "p23-6": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 0.847,
+   "prompt_tokens": 1281,
+   "gen_tokens": 6
+  },
+  "p22-3": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.992,
+   "prompt_tokens": 1490,
+   "gen_tokens": 6
+  },
+  "p20-5": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.905,
+   "prompt_tokens": 1385,
+   "gen_tokens": 6
+  },
+  "p18-0": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.909,
+   "prompt_tokens": 1395,
+   "gen_tokens": 6
+  },
+  "p18-7": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.95,
+   "prompt_tokens": 1445,
+   "gen_tokens": 6
+  },
+  "p23-5": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.821,
+   "prompt_tokens": 1250,
+   "gen_tokens": 6
+  },
+  "p20-3": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.867,
+   "prompt_tokens": 1327,
+   "gen_tokens": 6
+  },
+  "p19-4": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.898,
+   "prompt_tokens": 1371,
+   "gen_tokens": 6
+  },
+  "p21-1": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 0.959,
+   "prompt_tokens": 1464,
+   "gen_tokens": 6
+  },
+  "p23-3": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.851,
+   "prompt_tokens": 1282,
+   "gen_tokens": 6
+  },
+  "p21-6": {
+   "p": "como_funciona_compra",
+   "y": "medios_pago",
+   "conf": 0.85194,
+   "margen": 0.7039,
+   "seg": 0.955,
+   "prompt_tokens": 1456,
+   "gen_tokens": 8
+  },
+  "p21-2": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.952,
+   "prompt_tokens": 1445,
+   "gen_tokens": 6
+  },
+  "p20-2": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.99398,
+   "margen": 0.99082,
+   "seg": 0.867,
+   "prompt_tokens": 1323,
+   "gen_tokens": 6
+  },
+  "p19-5": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.955,
+   "prompt_tokens": 1453,
+   "gen_tokens": 6
+  },
+  "p21-3": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.99982,
+   "margen": 0.99964,
+   "seg": 0.903,
+   "prompt_tokens": 1366,
+   "gen_tokens": 6
+  },
+  "p18-4": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.99996,
+   "margen": 0.99993,
+   "seg": 0.902,
+   "prompt_tokens": 1365,
+   "gen_tokens": 6
+  },
+  "p22-2": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.99989,
+   "margen": 0.99985,
+   "seg": 0.994,
+   "prompt_tokens": 1501,
+   "gen_tokens": 6
+  },
+  "p18-5": {
+   "p": "fuera_de_alcance",
+   "y": "medios_pago",
+   "conf": 0.99998,
+   "margen": 0.99998,
+   "seg": 0.899,
+   "prompt_tokens": 1347,
+   "gen_tokens": 8
+  },
+  "p23-4": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.91489,
+   "margen": 0.82979,
+   "seg": 0.806,
+   "prompt_tokens": 1226,
+   "gen_tokens": 6
+  },
+  "p18-2": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.97967,
+   "margen": 0.95933,
+   "seg": 0.849,
+   "prompt_tokens": 1294,
+   "gen_tokens": 6
+  },
+  "p22-4": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.019,
+   "prompt_tokens": 1550,
+   "gen_tokens": 6
+  },
+  "p23-1": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.854,
+   "prompt_tokens": 1285,
+   "gen_tokens": 6
+  },
+  "p21-0": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.963,
+   "prompt_tokens": 1457,
+   "gen_tokens": 6
+  },
+  "p23-0": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.866,
+   "prompt_tokens": 1318,
+   "gen_tokens": 6
+  },
+  "p20-7": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.895,
+   "prompt_tokens": 1351,
+   "gen_tokens": 6
+  },
+  "p21-5": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.891,
+   "prompt_tokens": 1357,
+   "gen_tokens": 6
+  },
+  "p22-1": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.004,
+   "prompt_tokens": 1530,
+   "gen_tokens": 6
+  },
+  "p36-6": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.889,
+   "prompt_tokens": 1345,
+   "gen_tokens": 6
+  },
+  "p37-3": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.875,
+   "prompt_tokens": 1334,
+   "gen_tokens": 6
+  },
+  "p38-2": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.946,
+   "prompt_tokens": 1439,
+   "gen_tokens": 6
+  },
+  "p40-5": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 0.88926,
+   "margen": 0.78305,
+   "seg": 0.983,
+   "prompt_tokens": 1480,
+   "gen_tokens": 6
+  },
+  "p37-2": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.901,
+   "prompt_tokens": 1369,
+   "gen_tokens": 6
+  },
+  "p38-5": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 0.99983,
+   "margen": 0.99967,
+   "seg": 0.94,
+   "prompt_tokens": 1424,
+   "gen_tokens": 6
+  },
+  "p39-4": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.901,
+   "prompt_tokens": 1370,
+   "gen_tokens": 6
+  },
+  "p39-5": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.953,
+   "prompt_tokens": 1449,
+   "gen_tokens": 6
+  },
+  "p38-4": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.895,
+   "prompt_tokens": 1356,
+   "gen_tokens": 6
+  },
+  "p36-1": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.874,
+   "prompt_tokens": 1340,
+   "gen_tokens": 6
+  },
+  "p36-0": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.874,
+   "prompt_tokens": 1341,
+   "gen_tokens": 6
+  },
+  "p36-4": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.891,
+   "prompt_tokens": 1349,
+   "gen_tokens": 6
+  },
+  "p41-2": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.868,
+   "prompt_tokens": 1319,
+   "gen_tokens": 6
+  },
+  "p37-7": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.867,
+   "prompt_tokens": 1313,
+   "gen_tokens": 6
+  },
+  "p40-2": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 0.99997,
+   "margen": 0.99996,
+   "seg": 0.936,
+   "prompt_tokens": 1416,
+   "gen_tokens": 6
+  },
+  "p40-7": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.943,
+   "prompt_tokens": 1430,
+   "gen_tokens": 6
+  },
+  "p41-3": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.862,
+   "prompt_tokens": 1299,
+   "gen_tokens": 6
+  },
+  "p39-1": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.87,
+   "prompt_tokens": 1344,
+   "gen_tokens": 6
+  },
+  "p39-6": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.9,
+   "prompt_tokens": 1371,
+   "gen_tokens": 6
+  },
+  "p40-6": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.96,
+   "prompt_tokens": 1465,
+   "gen_tokens": 6
+  },
+  "p40-4": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 0.99998,
+   "margen": 0.99997,
+   "seg": 0.914,
+   "prompt_tokens": 1388,
+   "gen_tokens": 6
+  },
+  "p38-7": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.95,
+   "prompt_tokens": 1444,
+   "gen_tokens": 6
+  },
+  "p40-3": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 0.9999,
+   "margen": 0.99984,
+   "seg": 0.983,
+   "prompt_tokens": 1486,
+   "gen_tokens": 6
+  },
+  "p36-5": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.867,
+   "prompt_tokens": 1344,
+   "gen_tokens": 6
+  },
+  "p41-7": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.85,
+   "prompt_tokens": 1289,
+   "gen_tokens": 6
+  },
+  "p41-0": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.82,
+   "prompt_tokens": 1251,
+   "gen_tokens": 6
+  },
+  "p37-1": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.91,
+   "prompt_tokens": 1400,
+   "gen_tokens": 6
+  },
+  "p39-3": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.979,
+   "prompt_tokens": 1478,
+   "gen_tokens": 6
+  },
+  "p39-7": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.939,
+   "prompt_tokens": 1414,
+   "gen_tokens": 6
+  },
+  "p36-2": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.979,
+   "prompt_tokens": 1474,
+   "gen_tokens": 6
+  },
+  "p36-3": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 0.99997,
+   "margen": 0.99995,
+   "seg": 0.867,
+   "prompt_tokens": 1310,
+   "gen_tokens": 6
+  },
+  "p29-7": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.54796,
+   "margen": 0.12121,
+   "seg": 0.789,
+   "prompt_tokens": 1210,
+   "gen_tokens": 7
+  },
+  "p25-5": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.95256,
+   "margen": 0.90514,
+   "seg": 0.819,
+   "prompt_tokens": 1268,
+   "gen_tokens": 7
+  },
+  "p26-4": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.891,
+   "prompt_tokens": 1349,
+   "gen_tokens": 7
+  },
+  "p27-3": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.895,
+   "prompt_tokens": 1374,
+   "gen_tokens": 7
+  },
+  "p29-0": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.98201,
+   "margen": 0.96402,
+   "seg": 0.861,
+   "prompt_tokens": 1285,
+   "gen_tokens": 7
+  },
+  "p28-6": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.99971,
+   "margen": 0.99961,
+   "seg": 1.037,
+   "prompt_tokens": 1569,
+   "gen_tokens": 7
+  },
+  "p24-6": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.99782,
+   "margen": 0.99563,
+   "seg": 0.938,
+   "prompt_tokens": 1420,
+   "gen_tokens": 7
+  },
+  "p27-1": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.9999,
+   "margen": 0.99979,
+   "seg": 0.937,
+   "prompt_tokens": 1413,
+   "gen_tokens": 7
+  },
+  "p28-7": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.99278,
+   "margen": 0.98609,
+   "seg": 0.992,
+   "prompt_tokens": 1490,
+   "gen_tokens": 7
+  },
+  "p26-6": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.91489,
+   "margen": 0.8298,
+   "seg": 0.94,
+   "prompt_tokens": 1412,
+   "gen_tokens": 7
+  },
+  "p26-1": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.99975,
+   "margen": 0.99954,
+   "seg": 0.901,
+   "prompt_tokens": 1372,
+   "gen_tokens": 7
+  },
+  "p24-0": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.99982,
+   "margen": 0.9997,
+   "seg": 0.909,
+   "prompt_tokens": 1377,
+   "gen_tokens": 7
+  },
+  "p28-0": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.999,
+   "prompt_tokens": 1517,
+   "gen_tokens": 7
+  },
+  "p25-0": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.52526,
+   "margen": 0.11619,
+   "seg": 0.904,
+   "prompt_tokens": 1369,
+   "gen_tokens": 7
+  },
+  "p26-0": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.91,
+   "prompt_tokens": 1395,
+   "gen_tokens": 7
+  },
+  "p29-1": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.83,
+   "prompt_tokens": 1277,
+   "gen_tokens": 7
+  },
+  "p28-2": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.99915,
+   "margen": 0.99835,
+   "seg": 0.947,
+   "prompt_tokens": 1438,
+   "gen_tokens": 7
+  },
+  "p24-4": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.943,
+   "prompt_tokens": 1425,
+   "gen_tokens": 7
+  },
+  "p26-7": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.99987,
+   "margen": 0.99975,
+   "seg": 0.898,
+   "prompt_tokens": 1366,
+   "gen_tokens": 7
+  },
+  "p27-6": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.99982,
+   "margen": 0.99966,
+   "seg": 0.874,
+   "prompt_tokens": 1336,
+   "gen_tokens": 7
+  },
+  "p28-3": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.89217,
+   "margen": 0.78561,
+   "seg": 1.065,
+   "prompt_tokens": 1632,
+   "gen_tokens": 7
+  },
+  "p27-0": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.941,
+   "prompt_tokens": 1419,
+   "gen_tokens": 7
+  },
+  "p27-5": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.99806,
+   "margen": 0.99613,
+   "seg": 0.901,
+   "prompt_tokens": 1361,
+   "gen_tokens": 7
+  },
+  "p27-2": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.99513,
+   "margen": 0.99106,
+   "seg": 0.91,
+   "prompt_tokens": 1389,
+   "gen_tokens": 7
+  },
+  "p24-2": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.99964,
+   "margen": 0.9993,
+   "seg": 0.878,
+   "prompt_tokens": 1333,
+   "gen_tokens": 7
+  },
+  "p25-4": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.867,
+   "prompt_tokens": 1336,
+   "gen_tokens": 7
+  },
+  "p29-2": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.99994,
+   "margen": 0.9999,
+   "seg": 0.813,
+   "prompt_tokens": 1242,
+   "gen_tokens": 7
+  },
+  "p24-7": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.99997,
+   "margen": 0.99995,
+   "seg": 0.909,
+   "prompt_tokens": 1400,
+   "gen_tokens": 7
+  },
+  "p28-5": {
+   "p": "cobro_doble_o_errado",
+   "y": "pago_rechazado",
+   "conf": 0.99922,
+   "margen": 0.99851,
+   "seg": 1.007,
+   "prompt_tokens": 1516,
+   "gen_tokens": 11
+  },
+  "p26-3": {
+   "p": "falla_autopago",
+   "y": "pago_rechazado",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.923,
+   "prompt_tokens": 1355,
+   "gen_tokens": 6
+  },
+  "p61-1": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 0.96,
+   "prompt_tokens": 1468,
+   "gen_tokens": 8
+  },
+  "p64-1": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.95502,
+   "margen": 0.92792,
+   "seg": 1.044,
+   "prompt_tokens": 1600,
+   "gen_tokens": 8
+  },
+  "p60-3": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.943,
+   "prompt_tokens": 1418,
+   "gen_tokens": 8
+  },
+  "p62-5": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99986,
+   "margen": 0.99978,
+   "seg": 0.898,
+   "prompt_tokens": 1376,
+   "gen_tokens": 8
+  },
+  "p65-5": {
+   "p": "fuera_de_alcance",
+   "y": "precio_no_coincide",
+   "conf": 0.96253,
+   "margen": 0.92521,
+   "seg": 0.813,
+   "prompt_tokens": 1230,
+   "gen_tokens": 8
+  },
+  "p60-6": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.99,
+   "prompt_tokens": 1495,
+   "gen_tokens": 8
+  },
+  "p63-5": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99969,
+   "margen": 0.99953,
+   "seg": 0.957,
+   "prompt_tokens": 1451,
+   "gen_tokens": 8
+  },
+  "p62-3": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99996,
+   "margen": 0.99995,
+   "seg": 0.905,
+   "prompt_tokens": 1373,
+   "gen_tokens": 8
+  },
+  "p60-2": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.982,
+   "prompt_tokens": 1479,
+   "gen_tokens": 8
+  },
+  "p61-3": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99997,
+   "margen": 0.99996,
+   "seg": 0.96,
+   "prompt_tokens": 1441,
+   "gen_tokens": 8
+  },
+  "p64-7": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.68775,
+   "margen": 0.40105,
+   "seg": 1.121,
+   "prompt_tokens": 1687,
+   "gen_tokens": 8
+  },
+  "p63-4": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 1.045,
+   "prompt_tokens": 1575,
+   "gen_tokens": 8
+  },
+  "p64-5": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.96494,
+   "margen": 0.93922,
+   "seg": 1.119,
+   "prompt_tokens": 1670,
+   "gen_tokens": 8
+  },
+  "p60-0": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.9998,
+   "margen": 0.99963,
+   "seg": 0.958,
+   "prompt_tokens": 1451,
+   "gen_tokens": 8
+  },
+  "p63-7": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99987,
+   "margen": 0.99978,
+   "seg": 1.043,
+   "prompt_tokens": 1579,
+   "gen_tokens": 8
+  },
+  "p63-1": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99951,
+   "margen": 0.99934,
+   "seg": 0.986,
+   "prompt_tokens": 1477,
+   "gen_tokens": 8
+  },
+  "p63-3": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99995,
+   "margen": 0.99992,
+   "seg": 0.994,
+   "prompt_tokens": 1492,
+   "gen_tokens": 8
+  },
+  "p64-3": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.84039,
+   "margen": 0.75181,
+   "seg": 1.07,
+   "prompt_tokens": 1611,
+   "gen_tokens": 8
+  },
+  "p63-6": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.9999,
+   "margen": 0.99983,
+   "seg": 0.962,
+   "prompt_tokens": 1459,
+   "gen_tokens": 8
+  },
+  "p60-7": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.942,
+   "prompt_tokens": 1418,
+   "gen_tokens": 8
+  },
+  "p60-4": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 0.954,
+   "prompt_tokens": 1459,
+   "gen_tokens": 8
+  },
+  "p62-6": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 0.996,
+   "prompt_tokens": 1491,
+   "gen_tokens": 8
+  },
+  "p60-5": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.949,
+   "prompt_tokens": 1435,
+   "gen_tokens": 8
+  },
+  "p62-0": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99967,
+   "margen": 0.99951,
+   "seg": 0.901,
+   "prompt_tokens": 1372,
+   "gen_tokens": 8
+  },
+  "p62-4": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99996,
+   "margen": 0.99995,
+   "seg": 0.939,
+   "prompt_tokens": 1410,
+   "gen_tokens": 8
+  },
+  "p63-0": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99991,
+   "margen": 0.99986,
+   "seg": 1.001,
+   "prompt_tokens": 1522,
+   "gen_tokens": 8
+  },
+  "p60-1": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.955,
+   "prompt_tokens": 1436,
+   "gen_tokens": 8
+  },
+  "p65-2": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99996,
+   "margen": 0.99994,
+   "seg": 0.868,
+   "prompt_tokens": 1317,
+   "gen_tokens": 8
+  },
+  "p64-4": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99673,
+   "margen": 0.99426,
+   "seg": 1.071,
+   "prompt_tokens": 1620,
+   "gen_tokens": 8
+  },
+  "p65-3": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.99794,
+   "margen": 0.99613,
+   "seg": 0.879,
+   "prompt_tokens": 1342,
+   "gen_tokens": 8
+  },
+  "p65-4": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.9829,
+   "margen": 0.97326,
+   "seg": 0.854,
+   "prompt_tokens": 1292,
+   "gen_tokens": 8
+  },
+  "p44-5": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.99994,
+   "margen": 0.99989,
+   "seg": 0.891,
+   "prompt_tokens": 1323,
+   "gen_tokens": 5
+  },
+  "p42-1": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.876,
+   "prompt_tokens": 1307,
+   "gen_tokens": 5
+  },
+  "p43-5": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.868,
+   "prompt_tokens": 1282,
+   "gen_tokens": 5
+  },
+  "p47-7": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.837,
+   "prompt_tokens": 1238,
+   "gen_tokens": 5
+  },
+  "p44-7": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.99995,
+   "margen": 0.99991,
+   "seg": 0.872,
+   "prompt_tokens": 1296,
+   "gen_tokens": 5
+  },
+  "p47-6": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.99977,
+   "margen": 0.99954,
+   "seg": 0.841,
+   "prompt_tokens": 1249,
+   "gen_tokens": 5
+  },
+  "p47-0": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.99974,
+   "margen": 0.99951,
+   "seg": 0.808,
+   "prompt_tokens": 1212,
+   "gen_tokens": 5
+  },
+  "p44-3": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.99997,
+   "margen": 0.99994,
+   "seg": 0.914,
+   "prompt_tokens": 1358,
+   "gen_tokens": 5
+  },
+  "p45-0": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.933,
+   "prompt_tokens": 1394,
+   "gen_tokens": 5
+  },
+  "p47-1": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.99539,
+   "margen": 0.99078,
+   "seg": 0.833,
+   "prompt_tokens": 1240,
+   "gen_tokens": 5
+  },
+  "p42-7": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.845,
+   "prompt_tokens": 1278,
+   "gen_tokens": 5
+  },
+  "p44-1": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.99883,
+   "margen": 0.99766,
+   "seg": 0.917,
+   "prompt_tokens": 1372,
+   "gen_tokens": 5
+  },
+  "p42-4": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.893,
+   "prompt_tokens": 1323,
+   "gen_tokens": 5
+  },
+  "p46-5": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.99684,
+   "margen": 0.99404,
+   "seg": 1.025,
+   "prompt_tokens": 1532,
+   "gen_tokens": 5
+  },
+  "p43-1": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.878,
+   "prompt_tokens": 1298,
+   "gen_tokens": 5
+  },
+  "p44-0": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.873,
+   "prompt_tokens": 1283,
+   "gen_tokens": 5
+  },
+  "p43-2": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.89,
+   "prompt_tokens": 1319,
+   "gen_tokens": 5
+  },
+  "p45-3": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.84,
+   "prompt_tokens": 1255,
+   "gen_tokens": 5
+  },
+  "p47-2": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.833,
+   "prompt_tokens": 1234,
+   "gen_tokens": 5
+  },
+  "p42-6": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 0.887,
+   "prompt_tokens": 1321,
+   "gen_tokens": 5
+  },
+  "p42-5": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.878,
+   "prompt_tokens": 1303,
+   "gen_tokens": 5
+  },
+  "p47-5": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.831,
+   "prompt_tokens": 1248,
+   "gen_tokens": 5
+  },
+  "p43-3": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.914,
+   "prompt_tokens": 1354,
+   "gen_tokens": 5
+  },
+  "p45-4": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.887,
+   "prompt_tokens": 1314,
+   "gen_tokens": 5
+  },
+  "p46-0": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 1.005,
+   "prompt_tokens": 1484,
+   "gen_tokens": 5
+  },
+  "p47-3": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.803,
+   "prompt_tokens": 1198,
+   "gen_tokens": 5
+  },
+  "p46-4": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.99916,
+   "margen": 0.99845,
+   "seg": 1.014,
+   "prompt_tokens": 1507,
+   "gen_tokens": 5
+  },
+  "p45-2": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.889,
+   "prompt_tokens": 1320,
+   "gen_tokens": 5
+  },
+  "p44-6": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.99986,
+   "margen": 0.99972,
+   "seg": 0.917,
+   "prompt_tokens": 1368,
+   "gen_tokens": 5
+  },
+  "p45-5": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.884,
+   "prompt_tokens": 1303,
+   "gen_tokens": 5
+  },
+  "p45-7": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.938,
+   "prompt_tokens": 1399,
+   "gen_tokens": 5
+  },
+  "p89-2": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.793,
+   "prompt_tokens": 1173,
+   "gen_tokens": 6
+  },
+  "p85-4": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.921,
+   "prompt_tokens": 1362,
+   "gen_tokens": 6
+  },
+  "p85-6": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.927,
+   "prompt_tokens": 1365,
+   "gen_tokens": 6
+  },
+  "p84-4": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.983,
+   "prompt_tokens": 1470,
+   "gen_tokens": 6
+  },
+  "p86-3": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.974,
+   "prompt_tokens": 1442,
+   "gen_tokens": 6
+  },
+  "p86-1": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.928,
+   "prompt_tokens": 1379,
+   "gen_tokens": 6
+  },
+  "p89-5": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.842,
+   "prompt_tokens": 1256,
+   "gen_tokens": 6
+  },
+  "p85-0": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.915,
+   "prompt_tokens": 1362,
+   "gen_tokens": 6
+  },
+  "p88-0": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 0.99558,
+   "margen": 0.99151,
+   "seg": 1.016,
+   "prompt_tokens": 1506,
+   "gen_tokens": 6
+  },
+  "p87-1": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 0.926,
+   "prompt_tokens": 1380,
+   "gen_tokens": 6
+  },
+  "p88-7": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 0.99886,
+   "margen": 0.99806,
+   "seg": 1.024,
+   "prompt_tokens": 1533,
+   "gen_tokens": 6
+  },
+  "p84-2": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.013,
+   "prompt_tokens": 1491,
+   "gen_tokens": 6
+  },
+  "p88-6": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 0.94601,
+   "margen": 0.90445,
+   "seg": 1.043,
+   "prompt_tokens": 1544,
+   "gen_tokens": 6
+  },
+  "p85-1": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 0.99999,
+   "margen": 1.0,
+   "seg": 0.922,
+   "prompt_tokens": 1361,
+   "gen_tokens": 6
+  },
+  "p85-3": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.883,
+   "prompt_tokens": 1308,
+   "gen_tokens": 6
+  },
+  "p85-5": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.893,
+   "prompt_tokens": 1330,
+   "gen_tokens": 6
+  },
+  "p88-5": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 0.99798,
+   "margen": 0.99648,
+   "seg": 1.006,
+   "prompt_tokens": 1490,
+   "gen_tokens": 6
+  },
+  "p86-4": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.918,
+   "prompt_tokens": 1376,
+   "gen_tokens": 6
+  },
+  "p89-4": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.829,
+   "prompt_tokens": 1225,
+   "gen_tokens": 6
+  },
+  "p84-0": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.93,
+   "prompt_tokens": 1408,
+   "gen_tokens": 6
+  },
+  "p87-2": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.964,
+   "prompt_tokens": 1411,
+   "gen_tokens": 6
+  },
+  "p87-0": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.959,
+   "prompt_tokens": 1409,
+   "gen_tokens": 6
+  },
+  "p84-3": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.937,
+   "prompt_tokens": 1395,
+   "gen_tokens": 6
+  },
+  "p89-1": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 0.99998,
+   "margen": 1.0,
+   "seg": 0.838,
+   "prompt_tokens": 1247,
+   "gen_tokens": 6
+  },
+  "p88-4": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 0.99994,
+   "margen": 0.99988,
+   "seg": 1.019,
+   "prompt_tokens": 1524,
+   "gen_tokens": 6
+  },
+  "p86-7": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.933,
+   "prompt_tokens": 1379,
+   "gen_tokens": 6
+  },
+  "p88-2": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 0.90389,
+   "margen": 0.80862,
+   "seg": 1.063,
+   "prompt_tokens": 1569,
+   "gen_tokens": 6
+  },
+  "p87-4": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.902,
+   "prompt_tokens": 1341,
+   "gen_tokens": 6
+  },
+  "p85-7": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.888,
+   "prompt_tokens": 1323,
+   "gen_tokens": 6
+  },
+  "p84-5": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 0.99997,
+   "margen": 0.99994,
+   "seg": 0.974,
+   "prompt_tokens": 1450,
+   "gen_tokens": 6
+  },
+  "p117-0": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.91,
+   "prompt_tokens": 1397,
+   "gen_tokens": 8
+  },
+  "p116-2": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99997,
+   "margen": 0.99993,
+   "seg": 0.942,
+   "prompt_tokens": 1423,
+   "gen_tokens": 8
+  },
+  "p117-5": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.903,
+   "prompt_tokens": 1363,
+   "gen_tokens": 8
+  },
+  "p117-7": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.916,
+   "prompt_tokens": 1404,
+   "gen_tokens": 8
+  },
+  "p115-1": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99971,
+   "margen": 0.99948,
+   "seg": 0.868,
+   "prompt_tokens": 1316,
+   "gen_tokens": 8
+  },
+  "p116-1": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99997,
+   "margen": 0.99994,
+   "seg": 0.936,
+   "prompt_tokens": 1416,
+   "gen_tokens": 8
+  },
+  "p115-3": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.898,
+   "prompt_tokens": 1357,
+   "gen_tokens": 8
+  },
+  "p118-2": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99995,
+   "margen": 0.99991,
+   "seg": 0.996,
+   "prompt_tokens": 1502,
+   "gen_tokens": 8
+  },
+  "p117-4": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99987,
+   "margen": 0.9998,
+   "seg": 0.947,
+   "prompt_tokens": 1431,
+   "gen_tokens": 8
+  },
+  "p114-0": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.986,
+   "prompt_tokens": 1483,
+   "gen_tokens": 8
+  },
+  "p114-4": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99993,
+   "margen": 0.99987,
+   "seg": 0.913,
+   "prompt_tokens": 1394,
+   "gen_tokens": 8
+  },
+  "p119-2": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99989,
+   "margen": 0.99979,
+   "seg": 0.775,
+   "prompt_tokens": 1183,
+   "gen_tokens": 8
+  },
+  "p117-1": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.911,
+   "prompt_tokens": 1398,
+   "gen_tokens": 8
+  },
+  "p119-7": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.809,
+   "prompt_tokens": 1229,
+   "gen_tokens": 8
+  },
+  "p116-0": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99999,
+   "margen": 0.99997,
+   "seg": 0.899,
+   "prompt_tokens": 1367,
+   "gen_tokens": 8
+  },
+  "p116-7": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99991,
+   "margen": 0.99982,
+   "seg": 0.957,
+   "prompt_tokens": 1452,
+   "gen_tokens": 8
+  },
+  "p115-5": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 0.879,
+   "prompt_tokens": 1335,
+   "gen_tokens": 8
+  },
+  "p116-6": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99996,
+   "margen": 0.99993,
+   "seg": 0.922,
+   "prompt_tokens": 1405,
+   "gen_tokens": 8
+  },
+  "p116-3": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99994,
+   "margen": 0.99988,
+   "seg": 0.914,
+   "prompt_tokens": 1394,
+   "gen_tokens": 8
+  },
+  "p114-1": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.982,
+   "prompt_tokens": 1482,
+   "gen_tokens": 8
+  },
+  "p119-3": {
+   "p": "sugerir_producto",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99992,
+   "margen": 0.99985,
+   "seg": 0.825,
+   "prompt_tokens": 1275,
+   "gen_tokens": 6
+  },
+  "p118-4": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.81656,
+   "margen": 0.63436,
+   "seg": 0.957,
+   "prompt_tokens": 1453,
+   "gen_tokens": 8
+  },
+  "p115-7": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.87,
+   "prompt_tokens": 1344,
+   "gen_tokens": 8
+  },
+  "p117-3": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.962,
+   "prompt_tokens": 1462,
+   "gen_tokens": 8
+  },
+  "p114-5": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99998,
+   "margen": 0.99996,
+   "seg": 0.959,
+   "prompt_tokens": 1451,
+   "gen_tokens": 8
+  },
+  "p118-7": {
+   "p": "empresa_visita_tecnica",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.56212,
+   "margen": 0.12434,
+   "seg": 0.982,
+   "prompt_tokens": 1478,
+   "gen_tokens": 9
+  },
+  "p116-5": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99992,
+   "margen": 0.99986,
+   "seg": 0.896,
+   "prompt_tokens": 1359,
+   "gen_tokens": 8
+  },
+  "p118-0": {
+   "p": "empresa_visita_tecnica",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99973,
+   "margen": 0.9995,
+   "seg": 1.002,
+   "prompt_tokens": 1519,
+   "gen_tokens": 9
+  },
+  "p116-4": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99966,
+   "margen": 0.99941,
+   "seg": 0.947,
+   "prompt_tokens": 1437,
+   "gen_tokens": 8
+  },
+  "p118-5": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.70525,
+   "margen": 0.41126,
+   "seg": 1.002,
+   "prompt_tokens": 1523,
+   "gen_tokens": 8
+  },
+  "p115-0": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.99997,
+   "margen": 0.99995,
+   "seg": 0.901,
+   "prompt_tokens": 1357,
+   "gen_tokens": 8
+  },
+  "p99-4": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.982,
+   "prompt_tokens": 1504,
+   "gen_tokens": 5
+  },
+  "p99-5": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.939,
+   "prompt_tokens": 1410,
+   "gen_tokens": 5
+  },
+  "p96-3": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.99955,
+   "margen": 0.99912,
+   "seg": 0.936,
+   "prompt_tokens": 1412,
+   "gen_tokens": 5
+  },
+  "p96-5": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.952,
+   "prompt_tokens": 1452,
+   "gen_tokens": 5
+  },
+  "p100-1": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 1.0,
+   "prompt_tokens": 1529,
+   "gen_tokens": 5
+  },
+  "p101-4": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.87,
+   "prompt_tokens": 1328,
+   "gen_tokens": 5
+  },
+  "p98-3": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.99984,
+   "margen": 0.99968,
+   "seg": 0.94,
+   "prompt_tokens": 1425,
+   "gen_tokens": 5
+  },
+  "p98-6": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.911,
+   "prompt_tokens": 1403,
+   "gen_tokens": 5
+  },
+  "p98-1": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.99867,
+   "margen": 0.99734,
+   "seg": 0.899,
+   "prompt_tokens": 1370,
+   "gen_tokens": 5
+  },
+  "p101-3": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.99989,
+   "margen": 0.99982,
+   "seg": 0.89,
+   "prompt_tokens": 1353,
+   "gen_tokens": 5
+  },
+  "p99-1": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.982,
+   "prompt_tokens": 1482,
+   "gen_tokens": 5
+  },
+  "p99-0": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 1.029,
+   "prompt_tokens": 1559,
+   "gen_tokens": 5
+  },
+  "p98-4": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.952,
+   "prompt_tokens": 1442,
+   "gen_tokens": 5
+  },
+  "p97-1": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.99999,
+   "margen": 0.99997,
+   "seg": 0.895,
+   "prompt_tokens": 1349,
+   "gen_tokens": 5
+  },
+  "p97-5": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 0.854,
+   "prompt_tokens": 1305,
+   "gen_tokens": 5
+  },
+  "p101-1": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.852,
+   "prompt_tokens": 1298,
+   "gen_tokens": 5
+  },
+  "p96-6": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.949,
+   "prompt_tokens": 1455,
+   "gen_tokens": 5
+  },
+  "p98-5": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.952,
+   "prompt_tokens": 1445,
+   "gen_tokens": 5
+  },
+  "p98-0": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.906,
+   "prompt_tokens": 1389,
+   "gen_tokens": 5
+  },
+  "p100-4": {
+   "p": "falla_autopago",
+   "y": "queja_general",
+   "conf": 0.99822,
+   "margen": 0.99652,
+   "seg": 1.029,
+   "prompt_tokens": 1521,
+   "gen_tokens": 6
+  },
+  "p101-7": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.866,
+   "prompt_tokens": 1333,
+   "gen_tokens": 5
+  },
+  "p97-2": {
+   "p": "producto_agotado",
+   "y": "queja_general",
+   "conf": 0.99954,
+   "margen": 0.99931,
+   "seg": 0.889,
+   "prompt_tokens": 1325,
+   "gen_tokens": 5
+  },
+  "p99-3": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.99964,
+   "margen": 0.99931,
+   "seg": 0.996,
+   "prompt_tokens": 1525,
+   "gen_tokens": 5
+  },
+  "p96-4": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.9,
+   "prompt_tokens": 1364,
+   "gen_tokens": 5
+  },
+  "p98-2": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.899,
+   "prompt_tokens": 1367,
+   "gen_tokens": 5
+  },
+  "p98-7": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.938,
+   "prompt_tokens": 1425,
+   "gen_tokens": 5
+  },
+  "p101-2": {
+   "p": "producto_agotado",
+   "y": "queja_general",
+   "conf": 0.85156,
+   "margen": 0.99911,
+   "seg": 0.837,
+   "prompt_tokens": 1236,
+   "gen_tokens": 5
+  },
+  "p96-7": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.99997,
+   "margen": 0.99994,
+   "seg": 0.893,
+   "prompt_tokens": 1374,
+   "gen_tokens": 5
+  },
+  "p2-3": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.8,
+   "prompt_tokens": 1224,
+   "gen_tokens": 3
+  },
+  "p5-6": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 0.99982,
+   "margen": 0.99966,
+   "seg": 0.823,
+   "prompt_tokens": 1272,
+   "gen_tokens": 3
+  },
+  "p3-1": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.736,
+   "prompt_tokens": 1130,
+   "gen_tokens": 3
+  },
+  "p1-6": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 1.0,
+   "margen": 0.99999,
+   "seg": 0.731,
+   "prompt_tokens": 1123,
+   "gen_tokens": 3
+  },
+  "p0-2": {
+   "p": "gracias_despedida",
+   "y": "saludo",
+   "conf": 0.93765,
+   "margen": 0.87771,
+   "seg": 0.764,
+   "prompt_tokens": 1155,
+   "gen_tokens": 7
+  },
+  "p2-5": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 0.65104,
+   "margen": 0.30257,
+   "seg": 0.804,
+   "prompt_tokens": 1235,
+   "gen_tokens": 3
+  },
+  "p3-0": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.778,
+   "prompt_tokens": 1197,
+   "gen_tokens": 3
+  },
+  "p5-4": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.736,
+   "prompt_tokens": 1138,
+   "gen_tokens": 3
+  },
+  "p1-7": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.723,
+   "prompt_tokens": 1110,
+   "gen_tokens": 3
+  },
+  "p0-0": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.729,
+   "prompt_tokens": 1124,
+   "gen_tokens": 3
+  },
+  "p1-2": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.734,
+   "prompt_tokens": 1142,
+   "gen_tokens": 3
+  },
+  "p3-7": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 0.9914,
+   "margen": 0.98283,
+   "seg": 0.765,
+   "prompt_tokens": 1181,
+   "gen_tokens": 3
+  },
+  "p2-4": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 0.99999,
+   "margen": 0.99998,
+   "seg": 0.799,
+   "prompt_tokens": 1221,
+   "gen_tokens": 3
+  },
+  "p3-3": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 0.99982,
+   "margen": 0.99972,
+   "seg": 0.815,
+   "prompt_tokens": 1257,
+   "gen_tokens": 3
+  },
+  "p5-3": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.738,
+   "prompt_tokens": 1140,
+   "gen_tokens": 3
+  },
+  "p1-0": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.722,
+   "prompt_tokens": 1114,
+   "gen_tokens": 3
+  },
+  "p1-5": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.735,
+   "prompt_tokens": 1143,
+   "gen_tokens": 3
+  },
+  "p3-2": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 0.99937,
+   "margen": 0.99885,
+   "seg": 0.773,
+   "prompt_tokens": 1189,
+   "gen_tokens": 3
+  },
+  "p0-1": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.73,
+   "prompt_tokens": 1126,
+   "gen_tokens": 3
+  },
+  "p5-0": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.724,
+   "prompt_tokens": 1119,
+   "gen_tokens": 3
+  },
+  "p2-7": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.801,
+   "prompt_tokens": 1230,
+   "gen_tokens": 3
+  },
+  "p92-3": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.87,
+   "prompt_tokens": 1330,
+   "gen_tokens": 7
+  },
+  "p91-7": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.876,
+   "prompt_tokens": 1339,
+   "gen_tokens": 7
+  },
+  "p91-5": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.873,
+   "prompt_tokens": 1336,
+   "gen_tokens": 7
+  },
+  "p94-2": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.945,
+   "prompt_tokens": 1428,
+   "gen_tokens": 7
+  },
+  "p91-3": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.871,
+   "prompt_tokens": 1344,
+   "gen_tokens": 7
+  },
+  "p93-7": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.898,
+   "prompt_tokens": 1376,
+   "gen_tokens": 7
+  },
+  "p90-5": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.907,
+   "prompt_tokens": 1381,
+   "gen_tokens": 7
+  },
+  "p94-1": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.954,
+   "prompt_tokens": 1446,
+   "gen_tokens": 7
+  },
+  "p95-1": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.823,
+   "prompt_tokens": 1253,
+   "gen_tokens": 7
+  },
+  "p95-4": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.78,
+   "prompt_tokens": 1194,
+   "gen_tokens": 7
+  },
+  "p92-0": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.9,
+   "prompt_tokens": 1362,
+   "gen_tokens": 7
+  },
+  "p90-4": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.911,
+   "prompt_tokens": 1400,
+   "gen_tokens": 7
+  },
+  "p92-7": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 0.99998,
+   "margen": 0.99998,
+   "seg": 0.944,
+   "prompt_tokens": 1434,
+   "gen_tokens": 7
+  },
+  "p95-7": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.872,
+   "prompt_tokens": 1320,
+   "gen_tokens": 7
+  },
+  "p94-6": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 0.99994,
+   "margen": 0.9999,
+   "seg": 0.954,
+   "prompt_tokens": 1442,
+   "gen_tokens": 7
+  },
+  "p94-5": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.912,
+   "prompt_tokens": 1380,
+   "gen_tokens": 7
+  },
+  "p94-0": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.904,
+   "prompt_tokens": 1381,
+   "gen_tokens": 7
+  },
+  "p93-3": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.91,
+   "prompt_tokens": 1395,
+   "gen_tokens": 7
+  },
+  "p95-6": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.826,
+   "prompt_tokens": 1276,
+   "gen_tokens": 7
+  },
+  "p91-2": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.894,
+   "prompt_tokens": 1358,
+   "gen_tokens": 7
+  },
+  "p93-1": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.903,
+   "prompt_tokens": 1372,
+   "gen_tokens": 7
+  },
+  "p92-6": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.905,
+   "prompt_tokens": 1380,
+   "gen_tokens": 7
+  },
+  "p93-6": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.87,
+   "prompt_tokens": 1315,
+   "gen_tokens": 7
+  },
+  "p93-4": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.902,
+   "prompt_tokens": 1368,
+   "gen_tokens": 7
+  },
+  "p90-6": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.894,
+   "prompt_tokens": 1354,
+   "gen_tokens": 7
+  },
+  "p91-4": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.893,
+   "prompt_tokens": 1355,
+   "gen_tokens": 7
+  },
+  "p92-2": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.895,
+   "prompt_tokens": 1350,
+   "gen_tokens": 7
+  },
+  "p95-5": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.857,
+   "prompt_tokens": 1288,
+   "gen_tokens": 7
+  },
+  "p91-1": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.902,
+   "prompt_tokens": 1371,
+   "gen_tokens": 7
+  },
+  "p91-6": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.889,
+   "prompt_tokens": 1350,
+   "gen_tokens": 7
+  },
+  "p94-7": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.956,
+   "prompt_tokens": 1452,
+   "gen_tokens": 7
+  },
+  "p49-2": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 0.99409,
+   "margen": 0.98818,
+   "seg": 0.825,
+   "prompt_tokens": 1268,
+   "gen_tokens": 6
+  },
+  "p51-1": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 0.99985,
+   "margen": 0.99971,
+   "seg": 0.896,
+   "prompt_tokens": 1366,
+   "gen_tokens": 6
+  },
+  "p49-4": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 0.9579,
+   "margen": 0.91581,
+   "seg": 0.906,
+   "prompt_tokens": 1378,
+   "gen_tokens": 6
+  },
+  "p52-5": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 0.98334,
+   "margen": 0.97583,
+   "seg": 0.952,
+   "prompt_tokens": 1435,
+   "gen_tokens": 6
+  },
+  "p49-7": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 0.97403,
+   "margen": 0.94807,
+   "seg": 0.821,
+   "prompt_tokens": 1254,
+   "gen_tokens": 6
+  },
+  "p50-0": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 0.99996,
+   "margen": 0.99992,
+   "seg": 0.866,
+   "prompt_tokens": 1325,
+   "gen_tokens": 6
+  },
+  "p53-7": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.865,
+   "prompt_tokens": 1319,
+   "gen_tokens": 6
+  },
+  "p52-2": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 0.85142,
+   "margen": 0.72085,
+   "seg": 1.021,
+   "prompt_tokens": 1544,
+   "gen_tokens": 6
+  },
+  "p51-6": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 0.99993,
+   "margen": 0.99986,
+   "seg": 0.854,
+   "prompt_tokens": 1290,
+   "gen_tokens": 6
+  },
+  "p50-2": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "sugerir_producto",
+   "conf": 0.99674,
+   "margen": 0.99394,
+   "seg": 0.825,
+   "prompt_tokens": 1250,
+   "gen_tokens": 8
+  },
+  "p53-5": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.872,
+   "prompt_tokens": 1329,
+   "gen_tokens": 6
+  },
+  "p50-6": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 0.99999,
+   "margen": 0.99999,
+   "seg": 0.907,
+   "prompt_tokens": 1386,
+   "gen_tokens": 6
+  },
+  "p50-1": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.905,
+   "prompt_tokens": 1382,
+   "gen_tokens": 6
+  },
+  "p52-3": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 0.99991,
+   "margen": 0.99983,
+   "seg": 0.946,
+   "prompt_tokens": 1437,
+   "gen_tokens": 6
+  },
+  "p50-5": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 0.95639,
+   "margen": 0.91931,
+   "seg": 0.859,
+   "prompt_tokens": 1311,
+   "gen_tokens": 6
+  },
+  "p48-1": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.893,
+   "prompt_tokens": 1349,
+   "gen_tokens": 6
+  },
+  "p52-6": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 0.99997,
+   "margen": 0.99996,
+   "seg": 0.958,
+   "prompt_tokens": 1457,
+   "gen_tokens": 6
+  },
+  "p53-3": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.853,
+   "prompt_tokens": 1288,
+   "gen_tokens": 6
+  },
+  "p50-7": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.911,
+   "prompt_tokens": 1399,
+   "gen_tokens": 6
+  },
+  "p50-3": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.89,
+   "prompt_tokens": 1349,
+   "gen_tokens": 6
+  },
+  "p52-1": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 0.99978,
+   "margen": 0.99958,
+   "seg": 1.033,
+   "prompt_tokens": 1562,
+   "gen_tokens": 6
+  },
+  "p49-3": {
+   "p": "producto_agotado",
+   "y": "sugerir_producto",
+   "conf": 0.99911,
+   "margen": 0.9984,
+   "seg": 0.892,
+   "prompt_tokens": 1332,
+   "gen_tokens": 5
+  },
+  "p50-4": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.903,
+   "prompt_tokens": 1380,
+   "gen_tokens": 6
+  },
+  "p51-7": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.896,
+   "prompt_tokens": 1376,
+   "gen_tokens": 6
+  },
+  "p51-2": {
+   "p": "sugerir_producto",
+   "y": "sugerir_producto",
+   "conf": 0.99998,
+   "margen": 0.99996,
+   "seg": 0.906,
+   "prompt_tokens": 1377,
+   "gen_tokens": 6
+  }
+ }
+}

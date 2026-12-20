@@ -4,10 +4,12 @@
 import importlib.util
 import io
 import json
+import math
 import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 TMP = tempfile.mkdtemp(prefix="local_mcp_test_")
@@ -123,6 +125,75 @@ class Repartidor(unittest.TestCase):
                              lambda tid, p, m: vistos.append("nube") or (True, "h", ""))
         self.assertEqual(vistos, ["nube"])
         self.assertEqual(r["nivel"], "haiku")
+
+
+class UmbralClasificar(unittest.TestCase):
+    """LOCAL_CLASIFICAR_UMBRAL: escalar a Haiku cuando Nemotron duda (Etapa 5 del banco de intenciones)."""
+
+    def lp(self, partes):
+        return [{"token": t, "logprob": l} for t, l in partes]
+
+    def test_confianza_suma_solo_los_tokens_de_la_etiqueta(self):
+        contenido = '{"etiqueta": "precio"}'
+        lps = self.lp([('{"', 0.0), ('et', 0.0), ('iqueta', 0.0), ('": "', 0.0),
+                       ('pre', -0.1), ('cio', -0.2), ('"}', -5.0)])
+        self.assertAlmostEqual(S.confianza_etiqueta(contenido, "precio", lps), math.exp(-0.3))
+        self.assertIsNone(S.confianza_etiqueta(contenido, "precio", []))
+        self.assertIsNone(S.confianza_etiqueta(contenido, "horario", lps))
+
+    def test_variable_de_entorno(self):
+        for valor, esperado in (("", None), ("0.6", 0.6), ("abc", None), ("1.5", None), ("0", None)):
+            with mock.patch.dict(os.environ, {"LOCAL_CLASIFICAR_UMBRAL": valor}):
+                self.assertEqual(S.umbral_clasificar(), esperado, valor)
+
+    def correr(self, umbral, logprob, privado=False):
+        pedidos, nube = [], []
+
+        def llamar(modelo, mensajes, formato=None, logprobs=0, **kw):
+            pedidos.append(logprobs)
+            msg = {"content": '{"etiqueta": "precio"}'}
+            if logprobs:
+                msg["_logprobs"] = self.lp([('{"etiqueta": "', 0.0), ('precio', logprob), ('"}', 0.0)])
+            return msg
+
+        def haiku(tipo, tid, tarea, contexto, motivo, verificar):
+            nube.append(motivo)
+            return True, {"etiqueta": "horario"}, ""
+
+        entorno = {"LOCAL_CLASIFICAR_UMBRAL": umbral} if umbral else {}
+        with mock.patch.dict(os.environ, entorno, clear=False), \
+                mock.patch.object(S, "llamar", llamar), \
+                mock.patch.object(S, "intento_haiku", haiku), \
+                mock.patch.object(S, "exigir_ollama", lambda: None), \
+                mock.patch.object(S, "recordar", lambda *a: ([None], [[]])), \
+                mock.patch.object(S, "memorizar", lambda *a, **k: None), \
+                mock.patch.object(S.Historial, "__init__", lambda self, tipo: setattr(self, "filas", []) or setattr(self, "tipo", tipo)):
+            if not umbral:
+                os.environ.pop("LOCAL_CLASIFICAR_UMBRAL", None)
+            r = S.h_clasificar({"textos": ["¿cuánto vale?"], "etiquetas": ["precio", "horario"],
+                                "privado": privado})
+        return json.loads(r["texto"])["resultados"][0], pedidos, nube
+
+    def test_sin_umbral_no_pide_logprobs_ni_escala(self):
+        item, pedidos, nube = self.correr(None, math.log(0.1))
+        self.assertEqual((item["etiqueta"], item["nivel"]), ("precio", "nemotron"))
+        self.assertEqual((pedidos, nube), ([0], []))
+
+    def test_confianza_alta_se_queda_en_nemotron(self):
+        item, pedidos, nube = self.correr("0.6", math.log(0.9))
+        self.assertEqual((item["etiqueta"], item["nivel"]), ("precio", "nemotron"))
+        self.assertEqual((pedidos, nube), ([5], []))
+
+    def test_confianza_baja_escala_a_haiku(self):
+        item, _, nube = self.correr("0.6", math.log(0.3))
+        self.assertEqual((item["etiqueta"], item["nivel"]), ("horario", "haiku"))
+        self.assertTrue(nube and "confianza baja" in nube[0])
+
+    def test_confianza_baja_en_privado_no_sale_del_mac(self):
+        item, _, nube = self.correr("0.6", math.log(0.3), privado=True)
+        self.assertEqual(nube, [])
+        self.assertFalse(item["verificado"])
+        self.assertIn("confianza baja", item["fallo"])
 
 
 class Registro(unittest.TestCase):
