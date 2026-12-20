@@ -4,16 +4,21 @@
 #   herramientas/instalar-cupos.sh            # vista previa
 #   herramientas/instalar-cupos.sh --aplicar  # escribe settings.json (con respaldo) y carga launchd
 #   herramientas/instalar-cupos.sh --quitar   # descarga el vigilante y quita la statusLine
+# Además registra E2–E4 con herramientas/kit.py (lo que falte en la copia sale «pendiente»):
+#   --codex          permite tocar ~/.codex (sincronizar AGENTS.md, E4); sin ella no se toca
+#   --reiniciar-mcp  detiene el servidor MCP local viejo tras cambiar su ruta
 # Variables: KIT_DIR (ruta del kit; por defecto la de este repo), CLAUDE_CONFIG_DIR,
 # KIT_LAUNCHAGENTS_DIR, KIT_SIN_LAUNCHCTL=1 (no llama a launchctl).
 set -euo pipefail
 
 MODO="ver"
+EXTRA=()
 for a in "$@"; do
   case "$a" in
     --aplicar) MODO="aplicar" ;;
     --quitar) MODO="quitar" ;;
-    -h|--help) sed -n 2,8p "$0"; exit 0 ;;
+    --codex|--reiniciar-mcp) EXTRA+=("$a") ;;
+    -h|--help) sed -n 2,11p "$0"; exit 0 ;;
     *) echo "opción desconocida: $a" >&2; exit 2 ;;
   esac
 done
@@ -28,6 +33,19 @@ ETQ="co.ingenio.vigilante-cupos"
 LA="$LA_DIR/$ETQ.plist"
 PY="$(command -v python3)"
 BARRA="$KIT/hooks/barra-cupos.sh"
+
+# Componentes E2–E4 (MCP local con codex_delegar, enrutador, AGENTS.md): los registra kit.py
+# según el manifiesto. $1: ver|aplicar|quitar
+componentes() {
+  local kp="$KIT/herramientas/kit.py"
+  echo "→ Componentes E2–E4 (kit.py)"
+  if [ ! -f "$kp" ]; then
+    echo "   pendiente: esta copia no tiene kit.py (llega con kit.py actualizar)"
+    return 0
+  fi
+  KIT_DIR="$KIT" python3 "$kp" instalar "$1" ${EXTRA[@]+"${EXTRA[@]}"} | sed 's/^/  /' \
+    || { echo "   ⚠ algún componente no quedó; ver arriba"; [ "$1" != aplicar ]; }
+}
 
 plist() { sed -e "s#__PYTHON__#$PY#g" -e "s#__KIT__#$KIT#g" "$KIT/launchd/$ETQ.plist" | grep -v '^<!-- Plantilla'; }
 
@@ -76,6 +94,7 @@ case "$MODO" in
     echo "→ 2. LaunchAgent $LA (cada 300 s: cupos.py vigilar; avisa a 70/85/95 %, al apagar y al encender):"
     plist | sed 's/^/     /'
     echo "   y luego: launchctl bootstrap gui/$(id -u) $LA"
+    componentes ver
     echo "→ Estado de hoy:"
     python3 "$KIT/herramientas/cupos.py" estado | sed 's/^/   /'
     ;;
@@ -91,8 +110,10 @@ case "$MODO" in
       launchctl bootout "gui/$(id -u)/$ETQ" >/dev/null 2>&1 || true
       launchctl bootstrap "gui/$(id -u)" "$LA" && echo "   cargado: $ETQ (registro en /tmp/vigilante-cupos.launchd.log)"
     fi
+    componentes aplicar
     ;;
   quitar)
+    componentes quitar
     if [ "${KIT_SIN_LAUNCHCTL:-0}" != 1 ]; then
       launchctl bootout "gui/$(id -u)/$ETQ" >/dev/null 2>&1 || true
     fi

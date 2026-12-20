@@ -1,7 +1,8 @@
 # Traspaso: enrutador de cupos, serie E1–E6 cerrada (20-dic-2026)
 
-E1 está fusionado (#46) y activo desde `~/.local/share/kit-cupos`. E2–E6 están en PR. Este archivo
-cierra la serie: qué hizo E6, en qué orden fusionar y cómo activar todo en el Mac.
+E1 a E6 están fusionadas en `main`: E1 #46, E2 #47, E3 #48, E4 #50, E5 #51 y E6 #49. E1 está
+activo desde `~/.local/share/kit-cupos`; E2 a E6 quedan en `main` hasta activarlas. Este archivo cierra
+la serie: qué hizo E6 y cómo activar todo en el Mac.
 
 **Hecho en E6** (rama `claude/cupos-e6`):
 - `hooks/cupos-agente.py` (`PreToolUse`, matcher `Agent|Task`). Niega subagentes de Claude solo si
@@ -17,18 +18,8 @@ cierra la serie: qué hizo E6, en qué orden fusionar y cómo activar todo en el
   `python3 -m unittest`.
 - Detalle en `docs/ENRUTADOR-CUPOS.md` → «Hooks de Claude y relevo (E6)».
 
-**Orden de fusión recomendado:**
-1. **E2** (#47, `claude/cupos-e2-7e6b53`): `codex_delegar` en el MCP `local`.
-2. **E3** (#48, `claude/cupos-e3`): la escalera en `agentes.py`.
-3. **E4**: revisión y sincronizador (`resolver_tarea`).
-4. **E5**: el instalador que registra los hooks y verifica la barra en la app de escritorio.
-5. **E6** (esta rama).
-
-Las piezas de código no se pisan. E6 solo agrega archivos nuevos en `hooks/` y `tests/`. Lo que sí
-choca son los dos documentos: todas las etapas editan `docs/ENRUTADOR-CUPOS.md` y
-`docs/TRASPASO-CUPOS.md`. Al fusionar cada PR, rebasarlo sobre `main` y resolver los documentos a
-mano. En `TRASPASO-CUPOS.md`, quedarse con esta versión (cierra la serie) y sumarle lo que falte
-de E4 y E5.
+**Fusión (hecha el 20-dic-2026, en orden E2 → E3 → E4 → E5 → E6):** los PR #47, #48, #50, #51 y #49
+entraron a `main` con merge commit. Solo chocaron los dos documentos, resueltos a mano.
 
 **Activación en el Mac (Juan, tras fusionar las cinco):**
 1. En el checkout principal (`~/Developer/skills-optimizacion`, hoy en `codex/llm-local-mcp`):

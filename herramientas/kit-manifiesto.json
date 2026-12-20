@@ -1,0 +1,69 @@
+{
+  "_nota": "Lista de lo que va en la copia del kit (~/.local/share/kit-cupos) y de cómo se registra cada componente. kit.py actualizar la lee de origin/main; un archivo o carpeta que aún no está en main se omite y su componente sale como «pendiente». Para sumar una etapa nueva: agrega sus rutas a «archivos» y un componente con su «marca» y su «registro».",
+  "version": 1,
+  "archivos": [
+    "herramientas/cupos.py",
+    "herramientas/instalar-cupos.sh",
+    "herramientas/kit.py",
+    "herramientas/kit-manifiesto.json",
+    "herramientas/codex_delegar.py",
+    "herramientas/revision_codex.py",
+    "herramientas/sincronizar_agents.py",
+    "hooks/barra-cupos.sh",
+    "launchd/co.ingenio.vigilante-cupos.plist",
+    "skills/agentes",
+    "skills/llm-local"
+  ],
+  "componentes": [
+    {
+      "id": "barra",
+      "etapa": "E1",
+      "nombre": "Barra de cupos (statusLine)",
+      "marca": [{"archivo": "hooks/barra-cupos.sh"}],
+      "registro": {"tipo": "statusline", "comando": "hooks/barra-cupos.sh"}
+    },
+    {
+      "id": "vigilante",
+      "etapa": "E1",
+      "nombre": "Vigilante (LaunchAgent)",
+      "marca": [{"archivo": "launchd/co.ingenio.vigilante-cupos.plist"}],
+      "registro": {"tipo": "launchagent", "etiqueta": "co.ingenio.vigilante-cupos"}
+    },
+    {
+      "id": "mcp_local",
+      "etapa": "E2",
+      "nombre": "MCP local con codex_delegar",
+      "marca": [
+        {"archivo": "herramientas/codex_delegar.py"},
+        {"archivo": "skills/llm-local/scripts/servidor_mcp.py", "contiene": "codex_delegar"}
+      ],
+      "registro": {"tipo": "mcp_claude", "servidor": "local", "script": "skills/llm-local/scripts/servidor_mcp.py"}
+    },
+    {
+      "id": "enrutador",
+      "etapa": "E3",
+      "nombre": "Enrutador de agentes.py",
+      "marca": [{"archivo": "skills/agentes/scripts/agentes.py", "contiene": "enrutador de cupos"}],
+      "registro": {"tipo": "enlace", "enlace": "{CLAUDE}/skills/agentes", "destino": "skills/agentes"}
+    },
+    {
+      "id": "revision_codex",
+      "etapa": "E4",
+      "nombre": "Revisión con Codex",
+      "marca": [{"archivo": "herramientas/revision_codex.py"}],
+      "registro": {"tipo": "ninguno", "compila": "herramientas/revision_codex.py"}
+    },
+    {
+      "id": "agents_md",
+      "etapa": "E4",
+      "nombre": "Sincronizador de ~/.codex/AGENTS.md",
+      "marca": [{"archivo": "herramientas/sincronizar_agents.py"}],
+      "registro": {
+        "tipo": "comando",
+        "toca_codex": true,
+        "aplicar": ["{PYTHON}", "{KIT}/herramientas/sincronizar_agents.py", "--aplicar"],
+        "chequear": ["{PYTHON}", "{KIT}/herramientas/sincronizar_agents.py", "--comprobar"]
+      }
+    }
+  ]
+}
