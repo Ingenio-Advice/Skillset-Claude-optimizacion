@@ -42,7 +42,7 @@ with open(salida, "w") as f:
 '''
 
 
-class CodexDelegar(unittest.TestCase):
+class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="codex_delegar_test_")
         self.bin = os.path.join(self.tmp, "bin")
@@ -66,13 +66,13 @@ class CodexDelegar(unittest.TestCase):
         self.env.start()
         os.environ.pop("LOCAL_CODEX_BIN", None)
         os.environ.pop("LOCAL_CODEX_TIMEOUT", None)
-        S._cupos_mod = None
+        S._codex_mod = None
         self.registro = S.agentes.REGISTRO
         self.filas_antes = self._filas()
 
     def tearDown(self):
         self.env.stop()
-        S._cupos_mod = None
+        S._codex_mod = None
 
     def _filas(self):
         if not os.path.exists(self.registro):
@@ -94,6 +94,8 @@ class CodexDelegar(unittest.TestCase):
         args.update(kw)
         return S.h_codex_delegar(args)
 
+
+class CodexDelegar(Base):
     # ---------- reglas duras (negativas)
 
     def test_privado_se_niega_sin_llamar(self):
@@ -261,6 +263,77 @@ class CodexDelegar(unittest.TestCase):
         esquema = S.HERRAMIENTAS["codex_delegar"][1]["inputSchema"]
         self.assertEqual(esquema["properties"]["modo"]["enum"], ["read-only", "workspace-write"])
         self.assertEqual(esquema["properties"]["modo"]["default"], "read-only")
+
+
+class ModuloReutilizable(Base):
+    """delegar_codex() importada directo (como la usará agentes.py en E3), sin pasar por el MCP."""
+
+    def setUp(self):
+        super().setUp()
+        import importlib.util
+        ruta = os.path.join(AQUI, "..", "..", "..", "herramientas", "codex_delegar.py")
+        spec = importlib.util.spec_from_file_location("codex_delegar_prueba", ruta)
+        self.M = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.M)
+        self.reg_propio = os.path.join(self.tmp, "registro_modulo.jsonl")
+        os.environ["CODEX_DELEGAR_REGISTRO"] = self.reg_propio
+
+    def _filas_propias(self):
+        if not os.path.exists(self.reg_propio):
+            return []
+        with open(self.reg_propio, encoding="utf-8") as f:
+            return [json.loads(l) for l in f if l.strip()]
+
+    def test_firma(self):
+        import inspect
+        params = list(inspect.signature(self.M.delegar_codex).parameters)
+        self.assertEqual(params[:5], ["tarea", "cwd", "nivel", "privado", "escribir"])
+
+    def test_ok_devuelve_dict_y_registra_por_defecto(self):
+        res = self.M.delegar_codex("Resume qué hace a.py", self.repo)
+        self.assertEqual(res["resultado"], "ok")
+        self.assertTrue(res["exito"])
+        self.assertEqual(res["modo"], "read-only")
+        self.assertEqual(res["archivos"], ["a.py"])
+        self.assertIn("Listo", res["respuesta"])
+        filas = self._filas_propias()
+        self.assertEqual(len(filas), 1)
+        self.assertEqual(filas[0]["tipo"], "codex_delegar")
+        self.assertEqual(filas[0]["resultado"], "ok")
+
+    def test_escribir_true_es_workspace_write(self):
+        res = self.M.delegar_codex("Corrige el typo en a.py", self.repo, escribir=True)
+        self.assertEqual(res["modo"], "workspace-write")
+        argv = self._llamadas()[-1]["argv"]
+        self.assertEqual(argv[argv.index("-s") + 1], "workspace-write")
+
+    def test_escribir_no_booleano_se_niega(self):
+        res = self.M.delegar_codex("x", self.repo, escribir="danger-full-access")
+        self.assertEqual((res["resultado"], res["motivo"]), ("negado", "modo"))
+        self.assertEqual(self._llamadas(), [])
+
+    def test_privado_se_niega_con_registrar_propio(self):
+        filas = []
+        res = self.M.delegar_codex("x", self.repo, privado=True,
+                                   registrar=lambda *a, **k: filas.append((a, k)))
+        self.assertEqual((res["resultado"], res["motivo"]), ("negado", "privado"))
+        self.assertEqual(len(filas), 1)
+        self.assertEqual(self._llamadas(), [])
+        self.assertEqual(self._filas_propias(), [])
+
+    def test_invalido_no_registra(self):
+        for kw in ({"tarea": "", "cwd": self.repo},
+                   {"tarea": "x", "cwd": self.repo, "nivel": "nope"},
+                   {"tarea": "x", "cwd": os.path.join(self.tmp, "no-existe")}):
+            res = self.M.delegar_codex(**kw)
+            self.assertEqual(res["resultado"], "invalido", kw)
+        self.assertEqual(self._filas_propias(), [])
+
+    def test_nunca_lanza(self):
+        os.environ["FAKE_CODEX_MODO"] = "falla"
+        res = self.M.delegar_codex("x", self.repo)
+        self.assertEqual(res["resultado"], "error")
+        self.assertFalse(res["exito"])
 
 
 if __name__ == "__main__":

@@ -153,7 +153,25 @@ Todas usan rollouts y JSON de barra sintéticos; ninguna gasta cupo.
 
 ## Uso de `codex_delegar` (E2)
 
-Herramienta del MCP `local` (`skills/llm-local/scripts/servidor_mcp.py`). Manda una tarea de código a
+La lógica vive en `herramientas/codex_delegar.py`, una función reutilizable que la herramienta del
+MCP `local` (`skills/llm-local/scripts/servidor_mcp.py`) solo envuelve y que `agentes.py` (E3)
+importa directo:
+
+```python
+spec = importlib.util.spec_from_file_location("codex_delegar", RUTA_KIT + "/herramientas/codex_delegar.py")
+cd = importlib.util.module_from_spec(spec); spec.loader.exec_module(cd)
+res = cd.delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=False,
+                       timeout_s=None, registrar=None, tarea_id=None)  # -> dict, nunca lanza
+```
+
+`res["resultado"]`: `ok`, `error`, `timeout`, `negado` (con `motivo`: privado, modo, carpeta,
+prohibido, sin_cupos, cupo, sin_codex) o `invalido` (falta tarea, nivel desconocido o carpeta
+inexistente; no se registra). `res["exito"]` es `True` solo con `ok`. `escribir=True` da
+`workspace-write` sin red; si no, `read-only`. `registrar` recibe la firma de `agentes.registrar`;
+sin él, la fila va a `CODEX_DELEGAR_REGISTRO` o `~/Library/Caches/agentes/registro.jsonl`.
+`cupos.py` se busca en `CUPOS_PY` o junto al módulo.
+
+La herramienta MCP `codex_delegar` manda una tarea de código a
 `codex exec` y devuelve un resumen corto en JSON: `resultado` (ok, error o timeout), `respuesta`
 (el último mensaje de Codex, máximo 4.000 caracteres), `archivos` tocados, `tokens` (entrada,
 cacheada, salida, razonamiento), `usd_equivalente`, `creditos` y `cupo_codex_pct` antes y después.

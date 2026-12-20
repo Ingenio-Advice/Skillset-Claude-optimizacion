@@ -7,11 +7,12 @@
 **Hecho en E2** (rama `claude/cupos-e2-7e6b53`):
 - `codex_delegar` en `skills/llm-local/scripts/servidor_mcp.py`. Uso, reglas y prueba de humo en
   `docs/ENRUTADOR-CUPOS.md` → «Uso de `codex_delegar`».
-- Funciones reutilizables para E3: `cargar_cupos()` (importa `herramientas/cupos.py` o `CUPOS_PY`;
-  `None` si falta o no carga), `h_codex_delegar(args)`, `CODEX_NIVELES` (nivel → modelo, esfuerzo),
-  `_usage_codex(stdout)` y `_costo_codex(tok, modelo)`.
-- `skills/llm-local/tests/test_codex_delegar.py`: 19 pruebas con `codex` falso en el PATH. Las 72
-  del módulo pasan.
+- Para E3: `herramientas/codex_delegar.py` con
+  `delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=False, timeout_s=None,
+  registrar=None, tarea_id=None) -> dict` (nunca lanza). `agentes.py` lo importa por importlib; la
+  herramienta MCP es solo su envoltura. Campos del dict y ejemplo en `docs/ENRUTADOR-CUPOS.md`.
+- `skills/llm-local/tests/test_codex_delegar.py`: 26 pruebas (19 por el MCP, 7 directas al
+  módulo) con `codex` falso en el PATH. Las 79 del módulo pasan.
 - Prueba de humo real: Terra, solo lectura, 6,3 s, 48 k tokens de entrada, 0,67 créditos; el cupo
   semanal de Codex siguió en 2 %.
 
