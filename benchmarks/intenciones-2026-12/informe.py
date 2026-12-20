@@ -66,9 +66,12 @@ def cargar_cascadas(conjunto):
     out = {}
     for f in sorted(RESULTADOS.glob("cascada_*.json")):
         d = json.load(open(f))
+        vistos = set()
         for pt in d["puntos"]:
-            if conjunto not in pt:
+            # dev solo guarda el resumen (ahí se eligen los umbrales); topes con los mismos umbrales se repiten
+            if conjunto not in pt or "predicciones" not in pt[conjunto] or tuple(pt["umbrales"]) in vistos:
                 continue
+            vistos.add(tuple(pt["umbrales"]))
             tope = pt["tope_ultima"]
             n = f"cascada:{f.stem[8:]}@{int(round(tope * 100))}%"
             out[n] = {"predicciones": pt[conjunto]["predicciones"], "resumen": {},
@@ -172,7 +175,7 @@ def svg_barras_ic(filas, titulo, ruta, meta=0.95):
     ruta.write_text("\n".join(s))
 
 
-def svg_lineas(series, titulo, ruta, xlab, ylab, xr, yr, puntos=None, meta=None):
+def svg_lineas(series, titulo, ruta, xlab, ylab, xr, yr, puntos=None, meta=None, meta_txt="meta", ny=5, nx=5, meta_izq=False):
     """Líneas (máx. 4 series, con nombre al final) y puntos sueltos opcionales; un solo eje y."""
     W, H, L, R, T, B = 720, 380, 60, 190, 40, 50
     X = lambda v: L + (v - xr[0]) / (xr[1] - xr[0]) * (W - L - R)  # noqa: E731
@@ -182,10 +185,10 @@ def svg_lineas(series, titulo, ruta, xlab, ylab, xr, yr, puntos=None, meta=None)
          f'font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12">',
          '<rect width="100%" height="100%" fill="#ffffff"/>',
          f'<text x="16" y="24" font-size="14" font-weight="600" fill="{TEXTO}">{_esc(titulo)}</text>']
-    for v in np.linspace(yr[0], yr[1], 5):
+    for v in np.linspace(yr[0], yr[1], ny):
         s.append(f'<line x1="{L}" y1="{Y(v):.1f}" x2="{W - R}" y2="{Y(v):.1f}" stroke="#efefef"/>'
                  f'<text x="{L - 6}" y="{Y(v) + 4:.1f}" text-anchor="end" fill="{TEXTO2}">{v:.0%}</text>')
-    for v in np.linspace(xr[0], xr[1], 5):
+    for v in np.linspace(xr[0], xr[1], nx):
         etiqueta = f"{v:.0%}" if xr[1] <= 1.0 else f"{v:.0f}"
         s.append(f'<text x="{X(v):.1f}" y="{H - B + 18}" text-anchor="middle" fill="{TEXTO2}">{etiqueta}</text>')
     s.append(f'<text x="{(L + W - R) / 2:.0f}" y="{H - 10}" text-anchor="middle" fill="{TEXTO2}">{_esc(xlab)}</text>')
@@ -193,7 +196,8 @@ def svg_lineas(series, titulo, ruta, xlab, ylab, xr, yr, puntos=None, meta=None)
              f'text-anchor="middle" fill="{TEXTO2}">{_esc(ylab)}</text>')
     if meta is not None:
         s.append(f'<line x1="{L}" y1="{Y(meta):.1f}" x2="{W - R}" y2="{Y(meta):.1f}" stroke="{TEXTO2}" '
-                 f'stroke-dasharray="4 3"/><text x="{W - R + 6}" y="{Y(meta) + 4:.1f}" fill="{TEXTO2}">meta {meta:.0%}</text>')
+                 f'stroke-dasharray="4 3"/><text x="{L + 6 if meta_izq else W - R - 6}" y="{Y(meta) + (-5 if meta_izq else 15):.1f}" '
+                 f'text-anchor="{'start' if meta_izq else 'end'}" fill="{TEXTO2}">{_esc(meta_txt)} {meta:.1%}</text>')
     usados = []
     for k, (nombre, pts) in enumerate(series[:4]):
         if not pts:
@@ -203,10 +207,10 @@ def svg_lineas(series, titulo, ruta, xlab, ylab, xr, yr, puntos=None, meta=None)
         s.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="2"/>')
         for a, b in pts:
             s.append(f'<circle cx="{X(a):.1f}" cy="{Y(b):.1f}" r="4" fill="{c}" stroke="#ffffff" stroke-width="2"/>')
-        ya = Y(pts[-1][1]) + 4
-        while any(abs(ya - u) < 14 for u in usados):
+        ya, xa = Y(pts[-1][1]) + 4, X(pts[-1][0])
+        while any(abs(ya - u) < 14 and abs(xa - x0) < 120 for x0, u in usados):
             ya += 14
-        usados.append(ya)
+        usados.append((xa, ya))
         s.append(f'<text x="{X(pts[-1][0]) + 8:.1f}" y="{ya:.1f}" fill="{TEXTO}">{_esc(nombre)}</text>')
     for nombre, a, b in (puntos or []):
         s.append(f'<circle cx="{X(a):.1f}" cy="{Y(b):.1f}" r="5" fill="{TEXTO}" stroke="#ffffff" stroke-width="2"/>'
@@ -302,26 +306,25 @@ def main():
         filas = [{"etiqueta": n if len(n) < 42 else n[:40] + "…", "valor": m["exactitud"], "ic": m["ic95"],
                   "destacar": n in ("base", mejor_t)} for n, m in t.items()]
         svg_barras_ic(filas, "Exactitud en test (645 mensajes) con IC 95 %", GRAF / "exactitud_test.svg")
-        series, puntos = [], []
+        series = []
         vt = {**cargar_variantes("test"), **cargar_cascadas("test")}
         for n in ("base", "ollama_mejor", "emb_logistica", "lora_s0"):
             if n in vt:
                 series.append((n, curva_cobertura(vt[n]["predicciones"])))
-        for n, m in t.items():
-            if n.startswith("cascada:") and m.get("tasa_escalamiento") is not None:
-                puntos.append((n.split(":")[1], 1 - m["tasa_escalamiento"], m["exactitud"]))
         svg_lineas(series, "Cobertura vs. precisión en test: el modelo decide solo lo que más confía",
                    GRAF / "cobertura_precision.svg", "Cobertura (fracción que decide el modelo local)",
-                   "Exactitud de lo decidido", (0.5, 1.0), (0.85, 1.0), puntos[:6], meta=0.95)
+                   "Exactitud de lo decidido", (0.5, 1.0), (0.85, 1.0), meta=0.95, ny=6, nx=6, meta_izq=True)
     if lora:
         series = []
         for n, d in sorted(lora.items(), key=lambda kv: kv[0])[:4]:
             pts = [(c["iter"], c["exactitud_dev"]) for c in (d.get("curva") or []) if c.get("exactitud_dev") is not None]
+            if pts and max(b for _, b in pts) < 0.80:
+                n += " (diverge, <80 %)"
             series.append((n, pts))
         it_max = max([p[0] for _, pts in series for p in pts] or [1])
         base_dev = informe["conjuntos"].get("dev", {}).get("variantes", {}).get("base", {}).get("exactitud")
         svg_lineas(series, "LoRA: exactitud en dev por iteración (tasa de aprendizaje)", GRAF / "lora_curvas.svg",
-                   "Iteración", "Exactitud en dev", (0, it_max), (0.80, 1.0), meta=base_dev)
+                   "Iteración", "Exactitud en dev", (0, it_max), (0.80, 1.0), meta=base_dev, meta_txt="base sin LoRA")
     print((RESULTADOS / "tabla.md").read_text())
 
 

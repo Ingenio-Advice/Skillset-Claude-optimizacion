@@ -1,0 +1,90 @@
+{
+ "resumen": {
+  "n": 6,
+  "aciertos": 5,
+  "exactitud": 0.8333,
+  "ic95": [
+   0.5,
+   1.0
+  ],
+  "macro_f1": 0.8333,
+  "recall_fda": 0.0,
+  "seg_por_texto": 0.716,
+  "prompt_tokens_medio": 842.0,
+  "por_etiqueta": {
+   "medios_pago": 1.0,
+   "pago_rechazado": 1.0,
+   "cobro_doble_o_errado": 1.0,
+   "horario_punto": 1.0,
+   "solicitar_factura": 1.0,
+   "fuera_de_alcance": 0.0
+  },
+  "variante": {
+   "conjunto": "legado",
+   "nombre": "humo",
+   "defs": "orig",
+   "k": 0,
+   "por_etiqueta": 0,
+   "adaptador": null,
+   "limite": 6
+  },
+  "segundos": 4.3,
+  "memoria_pico_gb": 5.32
+ },
+ "predicciones": {
+  "l0": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 1.018,
+   "prompt_tokens": 841,
+   "gen_tokens": 11
+  },
+  "l1": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.703,
+   "prompt_tokens": 837,
+   "gen_tokens": 6
+  },
+  "l2": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.653,
+   "prompt_tokens": 851,
+   "gen_tokens": 7
+  },
+  "l3": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.99929,
+   "margen": 0.99858,
+   "seg": 0.667,
+   "prompt_tokens": 841,
+   "gen_tokens": 7
+  },
+  "l4": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 1.0,
+   "margen": 1.0,
+   "seg": 0.562,
+   "prompt_tokens": 840,
+   "gen_tokens": 6
+  },
+  "l5": {
+   "p": "saludo",
+   "y": "fuera_de_alcance",
+   "conf": 0.97701,
+   "margen": 0.95403,
+   "seg": 0.692,
+   "prompt_tokens": 842,
+   "gen_tokens": 3
+  }
+ }
+}

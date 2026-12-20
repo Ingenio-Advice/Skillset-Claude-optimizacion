@@ -4,7 +4,35 @@ Banco de pruebas de la Etapa 5 del proyecto «mezcla de modelos» (diciembre de 
 Nemotron 3.5 Bolt e4b, corriendo en el Mac, clasificar los mensajes de WhatsApp de los clientes de
 NATIVO Minimarket con la calidad suficiente para no pagar un modelo en la nube por cada mensaje?
 
-<!-- CONCLUSION -->
+## Conclusión
+
+**Sí, con un LoRA bien entrenado y un 6 % de mensajes enviados a Haiku.** Sobre 645 mensajes de prueba
+que no se usaron para escoger nada:
+
+| | Antes (prompt original) | Ahora: LoRA + caché + Haiku al 5,7 % | Meta |
+|---|---|---|---|
+| Exactitud | 90,2 % [87,9–92,6] | **96,0 % [94,4–97,5]** | ≥ 95 % ✔ (estimación puntual; el límite inferior del intervalo, 94,4 %, no la alcanza) |
+| Recall de `fuera_de_alcance` | 74,6 % | **95,2 %** | ≥ 90 % ✔ |
+| Segundos por mensaje | 0,43 | **0,34** en promedio (0,08 local; 4,4 los que suben a Haiku) | ≤ 1 s ✔ |
+| Ninguna etiqueta peor que la base | — | 4 etiquetas bajan 1 o 2 casos de ~30 | ✘ (diferencias no significativas, ver §5.4) |
+
+- La mejora es real: McNemar pareado contra la base, p < 0,001 (+5,7 puntos).
+- **El LoRA solo, sin Haiku, ya da 94,7 % [93,0–96,4]** a 0,08 s por mensaje, con recall de fuera de
+  alcance de 93,7 %. Es el adaptador que se escogió en dev (semilla 0). Las otras dos semillas dan
+  96,1 % y 95,3 %: el promedio de las tres es **95,4 %**. Se reporta la semilla escogida en dev, no
+  la mejor en test.
+- **Lo que cambió el resultado fue entrenar bien el LoRA**, no los prompts: escala 2 en vez de 20,
+  todas las capas, tasa de aprendizaje 5e-5 y parada temprana. Los prompts con ejemplos llegan a
+  93,3 % y son más lentos.
+- **La caché del system prompt hace el LoRA 7 veces más rápido** (0,57 → 0,08 s) con las mismas
+  predicciones.
+- **Haiku solo no es mejor**: 93,2 %, 4,4 s por mensaje, y confunde más los saludos. Sirve como
+  segunda opinión para el 6 % de mensajes dudosos, no como clasificador principal.
+- **En producción (Ollama, sin LoRA) hoy se puede ganar 2 puntos** con el mejor prompt y el umbral de
+  confianza: 94,1 % con 5,6 % de escalamiento (`LOCAL_CLASIFICAR_UMBRAL=0.96`, ver §5.3). El LoRA solo
+  corre en MLX; llevarlo a Ollama es el paso siguiente.
+- Todo es sobre **datos sintéticos**. Antes de dar la cifra por buena hace falta medir con mensajes
+  reales de clientes.
 
 ## 1. El problema en una línea
 
@@ -84,7 +112,128 @@ Cada idea entra como una fila de la tabla de ablación. Todas se escogieron mira
 - **Latencia** (segundos por mensaje en el Mac M5 Pro), **memoria pico** y **tokens** de cada
   llamada (todo queda en `resultados/tokens.jsonl`).
 
-<!-- RESULTADOS -->
+## 5. Resultados
+
+### 5.1 Tabla de ablación (test, 645 mensajes)
+
+Filas principales. La tabla completa, con las 29 variantes y la memoria pico, está en
+`resultados/tabla.md`, y los números exactos en `informe.json`. «Δ» está en puntos porcentuales
+contra la base, con el p de McNemar.
+
+| Variante | Exactitud [IC 95 %] | Recall fuera de alcance | Macro-F1 | Δ vs base (p) | Sube a Haiku | s/mensaje | Legado (120) |
+|---|---|---|---|---|---|---|---|
+| **LoRA + caché + Haiku por umbral** | **96,0 % [94,4–97,5]** | **95,2 %** | 0,958 | +5,7 (< 0,001) | 5,7 % | 0,34 | 88,3 % |
+| Embeddings → LoRA → Haiku | 96,0 % [94,4–97,4] | 93,7 % | 0,958 | +5,7 (< 0,001) | 4,8 % | 0,27 | 88,3 % |
+| LoRA semilla 1 | 96,1 % [94,6–97,5] | 90,5 % | 0,962 | +5,9 (< 0,001) | — | 0,56 | 90,0 % |
+| LoRA semilla 2 | 95,3 % [93,6–96,9] | 90,5 % | 0,954 | +5,1 (< 0,001) | — | 0,56 | 89,2 % |
+| **LoRA semilla 0 (escogido en dev) + caché** | **94,7 % [93,0–96,4]** | 93,7 % | 0,946 | +4,5 (< 0,001) | — | **0,08** | 90,0 % |
+| LoRA + kNN en el prompt | 94,7 % [93,0–96,3] | 85,7 % | 0,950 | +4,5 (< 0,001) | — | 0,91 | 85,8 % |
+| Ollama, mejor prompt + Haiku por umbral | 94,1 % [92,2–95,8] | 87,3 % | 0,942 | +3,9 (0,004) | 5,6 % | 0,72 | 88,3 % |
+| Mejor prompt (definiciones contrastivas + 8 ejemplos kNN) | 93,3 % [91,3–95,2] | 84,1 % | 0,934 | +3,1 (0,013) | — | 0,99 | 84,2 % |
+| Haiku 5.5 solo, definiciones contrastivas | 93,2 % [91,2–95,0] | 95,2 % | 0,930 | +2,9 (0,045) | 100 % | 4,40 | 90,8 % |
+| LoRA con prompt corto (1 época) | 92,9 % [90,8–94,9] | 87,3 % | 0,928 | +2,6 (0,043) | — | 0,17 | 84,2 % |
+| Ollama, mejor prompt | 92,1 % [89,9–94,1] | 84,1 % | 0,922 | +1,9 (0,182) | — | 0,44 | 86,7 % |
+| Ollama, prompt original + Haiku al 4 % | 90,7 % [88,4–92,9] | 68,2 % | 0,906 | +0,5 (0,788) | 4,2 % | 0,45 | 90,8 % |
+| **Base: Nemotron, prompt original** | 90,2 % [87,9–92,6] | 74,6 % | 0,899 | — | — | 0,43 | 86,7 % |
+| Ollama, prompt original | 90,1 % [87,8–92,4] | 61,9 % | 0,901 | −0,2 (1,000) | — | 0,25 | 88,3 % |
+| Embeddings + regresión logística (sin LLM) | 85,6 % [83,0–88,2] | 60,3 % | 0,859 | −4,7 (0,004) | — | 0,02 | 77,5 % |
+| Embeddings + kNN (sin LLM) | 78,3 % [75,0–81,4] | 12,7 % | 0,786 | −11,9 (< 0,001) | — | 0,02 | 73,3 % |
+
+![Exactitud en test con intervalo de confianza](graficos/exactitud_test.svg)
+
+Cómo leerla:
+
+- **El LoRA es lo que mueve la aguja.** Tres semillas dan 94,7 %, 96,1 % y 95,3 %. Todas superan a la
+  base con p < 0,001 y a cualquier prompt. La dispersión entre semillas (1,4 puntos) es parecida al
+  ancho de medio intervalo, así que no tiene sentido escoger semilla mirando test.
+- **Los ejemplos en el prompt ayudan a Nemotron sin LoRA (+3 puntos) pero no al LoRA**: LoRA + kNN
+  queda igual (94,7 %), baja el recall de fuera de alcance a 85,7 % y tarda 11 veces más.
+- **Los clasificadores sobre embeddings no bastan solos** (85,6 % el mejor, 60 % en fuera de alcance),
+  pero como primer filtro de una cascada deciden un tercio de los mensajes casi gratis.
+- La columna **legado** (los 120 casos de etapas anteriores, escritos a mano y usados para ajustar
+  prompts) se mueve poco: de 86,7 % a 88–90 %. Son pocos casos (±6 puntos de intervalo); no contradicen el
+  resultado en test.
+
+### 5.2 LoRA: la tasa de aprendizaje decide
+
+![Exactitud en dev durante el entrenamiento](graficos/lora_curvas.svg)
+
+| Tasa de aprendizaje | Mejor exactitud en dev |
+|---|---|
+| **5e-5** | **95,9 %** (semillas 1 y 2: 95,0 % y 95,6 %) |
+| 1e-4 | 95,0 % |
+| 2e-4 | 93,0 % |
+| 5e-4 | 5,8 % (diverge) |
+
+Con tasas altas el modelo se desestabiliza. Con 5e-5 el mejor punto en dev llega pronto (entre 1/6 y
+2/3 de época según la semilla) y después no mejora, de ahí la parada temprana. Cada entrenamiento
+(2 épocas, con evaluación en dev cada 1/3 de época) tarda ≈ 1,5 h en el Mac y usa ≈ 12 GB de memoria.
+
+### 5.3 Cascadas: cuánto mandar a Haiku
+
+La probabilidad de la etiqueta escogida sale de los logits. Si queda por debajo de un umbral, el
+mensaje sube a Haiku. **Los umbrales se escogieron en dev** (el que maximiza exactitud con a lo sumo
+5 % de escalamiento en dev) y se aplicaron una sola vez en test.
+
+![Exactitud contra fracción de mensajes que se quedan en el Mac](graficos/cobertura_precision.svg)
+
+| Cascada | Umbral (dev) | Decide el Mac | Sube a Haiku | Exactitud test |
+|---|---|---|---|---|
+| LoRA → Haiku | 0,951 | 94,3 % | 5,7 % | 96,0 % |
+| Embeddings → LoRA → Haiku | 0,997 / 0,951 | 33 % embeddings + 62 % LoRA | 4,8 % | 96,0 % |
+| Ollama mejor prompt → Haiku | 0,964 | 94,4 % | 5,6 % | 94,1 % |
+| Ollama prompt original → Haiku | 0,969 | 95,8 % | 4,2 % | 90,7 % |
+
+- El umbral funciona porque **los errores del LoRA se concentran en los casos de baja confianza**:
+  mandar el 6 % menos seguro a Haiku sube 1,3 puntos y el recall de fuera de alcance de 93,7 % a 95,2 %.
+- Con el prompt original de Ollama la confianza está mal calibrada: casi todo sale con probabilidad
+  ≈ 1, y hay que mandar el 19 % a Haiku para llegar a 94,9 %.
+- **Recomendación para el MCP de hoy** (Ollama, sin LoRA): usar el mejor prompt con
+  `LOCAL_CLASIFICAR_UMBRAL=0.96`. El umbral ya está implementado en
+  `skills/llm-local/scripts/servidor_mcp.py` (`umbral_clasificar`), apagado por defecto: sin la
+  variable de entorno nada cambia. Con ella, lo que quede por debajo sube a Haiku; en modo privado se
+  devuelve como fallo, sin salir del Mac.
+
+### 5.4 La meta de «ninguna etiqueta peor» no se cumple, y por qué no preocupa
+
+Ninguna variante la cumple. En la mejor cascada bajan cuatro etiquetas: `saludo` −9,5 puntos (2 de
+21 mensajes), `pago_rechazado` −3,3, `consulta_precio` −3,2 y `proveedor_ofrecer_productos` −3,2 (un
+caso de ~30 cada una). Con 30 casos por etiqueta, un caso es 3,3 puntos y el intervalo de una
+proporción mide ±10 puntos, así que ninguna de esas bajas es distinguible del ruido. Haiku solo tiene
+bajas mayores (`saludo` −19, `proveedor_ofrecer_productos` −16). Para afirmar algo por etiqueta haría
+falta un banco de ≈ 300 casos por etiqueta.
+
+### 5.5 Velocidad
+
+| Variante | s/mensaje | Por qué |
+|---|---|---|
+| LoRA sin caché | 0,57 | procesa ≈ 860 tokens de instrucciones en cada mensaje |
+| **LoRA + caché del system prompt** | **0,08** | las instrucciones se procesan una vez; mismas predicciones en dev |
+| LoRA con prompt corto | 0,17 | 222 tokens, pero pierde 1,8 puntos: descartado |
+| Cascada LoRA → Haiku | 0,34 | 94 % a 0,08 s + 6 % a ≈ 4,4 s |
+| Embeddings → LoRA → Haiku | 0,27 | un tercio se resuelve en 0,02 s |
+| Haiku solo | 4,40 | red + API |
+
+Medido de a un mensaje en el Mac M5 Pro, con el modelo ya cargado. La memoria pico de MLX es
+5–6 GB; la de Ollama aparece como 17–19 GB porque se mide el proceso completo, con todos los
+modelos que tenía cargados.
+
+### 5.6 Limitaciones
+
+1. **Datos sintéticos.** Los escribieron gpt-oss y qwen3 imitando 15 personas y 6 estilos. Mensajes
+   reales pueden ser más raros, más largos o mezclar temas de otra forma.
+2. **Solo 63 mensajes fuera de alcance en test.** El recall de 95,2 % tiene un intervalo de ±5 puntos.
+3. **El LoRA corre en MLX, no en Ollama.** La cifra de producción hoy es la de Ollama con prompt
+   (94,1 % con Haiku). Exportar el adaptador a Ollama (fusionar y cuantizar a GGUF) no se probó.
+4. **El adaptador es para estas 21 etiquetas.** Si Nati agrega o cambia intenciones, hay que
+   reentrenar (≈ 1,5 h con evaluación en dev; menos si se para en el punto ya conocido).
+5. **Haiku cuesta y saca datos del Mac.** El 6 % que sube son mensajes de clientes que van a la API.
+   Con `privado: true` no suben y se devuelven como no resueltos.
+6. **La semilla 1 se volvió a entrenar** tras un reinicio del Mac a mitad de la cola. El
+   adaptador que se reporta es el de esa segunda corrida.
+7. `resultados/dev/mejor_prompt.json` es una copia de `knn8.json`: el prompt ganador en dev fue
+   definiciones contrastivas + 8 ejemplos kNN (94,5 % en dev).
+8. Haiku se usó con presupuesto: 1.108 llamadas de un tope de 2.000, todas con tokens registrados.
 
 ## Cómo replicarlo
 

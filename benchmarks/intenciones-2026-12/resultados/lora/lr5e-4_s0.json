@@ -1,0 +1,80 @@
+{
+ "config": {
+  "nombre": "lr5e-4_s0",
+  "lr": 0.0005,
+  "rango": 8,
+  "escala": 2.0,
+  "dropout": 0.1,
+  "capas": -1,
+  "lote": 4,
+  "epocas": 2.0,
+  "checkpoints": 6,
+  "semilla": 0,
+  "defs": "orig",
+  "k": 0,
+  "por_etiqueta": 0,
+  "limite_dev": 0
+ },
+ "n_train": 1375,
+ "iters": 688,
+ "seg_entrenamiento": 5414,
+ "memoria_pico_entreno_gb": 12.36,
+ "curva": [
+  {
+   "iter": 114,
+   "exactitud_dev": 0.0437,
+   "recall_fda_dev": 0.0,
+   "macro_f1_dev": 0.0044,
+   "val_loss": 0.224,
+   "seg_por_texto": 0.612
+  },
+  {
+   "iter": 228,
+   "exactitud_dev": 0.0408,
+   "recall_fda_dev": 0.0,
+   "macro_f1_dev": 0.0082,
+   "val_loss": 0.199,
+   "seg_por_texto": 0.609
+  },
+  {
+   "iter": 342,
+   "exactitud_dev": 0.0466,
+   "recall_fda_dev": 0.0,
+   "macro_f1_dev": 0.0042,
+   "val_loss": 0.196,
+   "seg_por_texto": 0.616
+  },
+  {
+   "iter": 456,
+   "exactitud_dev": 0.0437,
+   "recall_fda_dev": 0.0,
+   "macro_f1_dev": 0.0041,
+   "val_loss": 0.195,
+   "seg_por_texto": 0.618
+  },
+  {
+   "iter": 570,
+   "exactitud_dev": 0.0466,
+   "recall_fda_dev": 0.0,
+   "macro_f1_dev": 0.0092,
+   "val_loss": 0.196,
+   "seg_por_texto": 0.619
+  },
+  {
+   "iter": 684,
+   "exactitud_dev": 0.0583,
+   "recall_fda_dev": 0.0,
+   "macro_f1_dev": 0.0208,
+   "val_loss": 0.195,
+   "seg_por_texto": 0.625
+  }
+ ],
+ "mejor": {
+  "iter": 684,
+  "exactitud_dev": 0.0583,
+  "recall_fda_dev": 0.0,
+  "macro_f1_dev": 0.0208,
+  "val_loss": 0.195,
+  "seg_por_texto": 0.625
+ }
+}

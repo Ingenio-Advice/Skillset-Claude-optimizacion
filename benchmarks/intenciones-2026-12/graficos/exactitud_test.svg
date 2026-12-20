@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="802" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16" y="24" font-size="14" font-weight="600" fill="#191919">Exactitud en test (645 mensajes) con IC 95 %</text>
+<line x1="330.0" y1="40" x2="330.0" y2="768" stroke="#efefef"/>
+<text x="330.0" y="784" text-anchor="middle" fill="#666666">70%</text>
+<line x1="393.3" y1="40" x2="393.3" y2="768" stroke="#efefef"/>
+<text x="393.3" y="784" text-anchor="middle" fill="#666666">75%</text>
+<line x1="456.7" y1="40" x2="456.7" y2="768" stroke="#efefef"/>
+<text x="456.7" y="784" text-anchor="middle" fill="#666666">80%</text>
+<line x1="520.0" y1="40" x2="520.0" y2="768" stroke="#efefef"/>
+<text x="520.0" y="784" text-anchor="middle" fill="#666666">85%</text>
+<line x1="583.3" y1="40" x2="583.3" y2="768" stroke="#efefef"/>
+<text x="583.3" y="784" text-anchor="middle" fill="#666666">90%</text>
+<line x1="646.7" y1="40" x2="646.7" y2="768" stroke="#efefef"/>
+<text x="646.7" y="784" text-anchor="middle" fill="#666666">95%</text>
+<line x1="710.0" y1="40" x2="710.0" y2="768" stroke="#efefef"/>
+<text x="710.0" y="784" text-anchor="middle" fill="#666666">100%</text>
+<line x1="646.7" y1="40" x2="646.7" y2="768" stroke="#666666" stroke-dasharray="4 3"/><text x="650.7" y="50" fill="#666666">meta 95%</text>
+<text x="322" y="73" text-anchor="end" fill="#191919">lora_s1</text>
+<rect x="330" y="64" width="330.9" height="12" rx="4" fill="#f47230"/>
+<line x1="641.2" y1="70" x2="678.6" y2="70" stroke="#191919" stroke-width="1.5"/>
+<line x1="641.2" y1="65" x2="641.2" y2="75" stroke="#191919" stroke-width="1.5"/>
+<line x1="678.6" y1="65" x2="678.6" y2="75" stroke="#191919" stroke-width="1.5"/>
+<text x="684.6" y="74" fill="#191919">96.1%</text>
+<text x="322" y="99" text-anchor="end" fill="#191919">cascada:emb_lora_haiku@5%</text>
+<rect x="330" y="90" width="329.0" height="12" rx="4" fill="#257de0"/>
+<line x1="639.3" y1="96" x2="676.6" y2="96" stroke="#191919" stroke-width="1.5"/>
+<line x1="639.3" y1="91" x2="639.3" y2="101" stroke="#191919" stroke-width="1.5"/>
+<line x1="676.6" y1="91" x2="676.6" y2="101" stroke="#191919" stroke-width="1.5"/>
+<text x="682.6" y="100" fill="#191919">96.0%</text>
+<text x="322" y="125" text-anchor="end" fill="#191919">cascada:lora_haiku@5%</text>
+<rect x="330" y="116" width="329.0" height="12" rx="4" fill="#257de0"/>
+<line x1="639.3" y1="122" x2="678.6" y2="122" stroke="#191919" stroke-width="1.5"/>
+<line x1="639.3" y1="117" x2="639.3" y2="127" stroke="#191919" stroke-width="1.5"/>
+<line x1="678.6" y1="117" x2="678.6" y2="127" stroke="#191919" stroke-width="1.5"/>
+<text x="684.6" y="126" fill="#191919">96.0%</text>
+<text x="322" y="151" text-anchor="end" fill="#191919">lora_s2</text>
+<rect x="330" y="142" width="321.1" height="12" rx="4" fill="#257de0"/>
+<line x1="629.4" y1="148" x2="670.7" y2="148" stroke="#191919" stroke-width="1.5"/>
+<line x1="629.4" y1="143" x2="629.4" y2="153" stroke="#191919" stroke-width="1.5"/>
+<line x1="670.7" y1="143" x2="670.7" y2="153" stroke="#191919" stroke-width="1.5"/>
+<text x="676.7" y="152" fill="#191919">95.3%</text>
+<text x="322" y="177" text-anchor="end" fill="#191919">cascada:emb_lora_haiku@0%</text>
+<rect x="330" y="168" width="317.2" height="12" rx="4" fill="#257de0"/>
+<line x1="625.5" y1="174" x2="668.7" y2="174" stroke="#191919" stroke-width="1.5"/>
+<line x1="625.5" y1="169" x2="625.5" y2="179" stroke="#191919" stroke-width="1.5"/>
+<line x1="668.7" y1="169" x2="668.7" y2="179" stroke="#191919" stroke-width="1.5"/>
+<text x="674.7" y="178" fill="#191919">95.0%</text>
+<text x="322" y="203" text-anchor="end" fill="#191919">cascada:ollama_base_haiku@100%</text>
+<rect x="330" y="194" width="315.1" height="12" rx="4" fill="#257de0"/>
+<line x1="623.6" y1="200" x2="666.8" y2="200" stroke="#191919" stroke-width="1.5"/>
+<line x1="623.6" y1="195" x2="623.6" y2="205" stroke="#191919" stroke-width="1.5"/>
+<line x1="666.8" y1="195" x2="666.8" y2="205" stroke="#191919" stroke-width="1.5"/>
+<text x="672.8" y="204" fill="#191919">94.9%</text>
+<text x="322" y="229" text-anchor="end" fill="#191919">lora_cache</text>
+<rect x="330" y="220" width="313.2" height="12" rx="4" fill="#257de0"/>
+<line x1="621.6" y1="226" x2="664.8" y2="226" stroke="#191919" stroke-width="1.5"/>
+<line x1="621.6" y1="221" x2="621.6" y2="231" stroke="#191919" stroke-width="1.5"/>
+<line x1="664.8" y1="221" x2="664.8" y2="231" stroke="#191919" stroke-width="1.5"/>
+<text x="670.8" y="230" fill="#191919">94.7%</text>
+<text x="322" y="255" text-anchor="end" fill="#191919">lora_knn</text>
+<rect x="330" y="246" width="313.2" height="12" rx="4" fill="#257de0"/>
+<line x1="621.6" y1="252" x2="662.9" y2="252" stroke="#191919" stroke-width="1.5"/>
+<line x1="621.6" y1="247" x2="621.6" y2="257" stroke="#191919" stroke-width="1.5"/>
+<line x1="662.9" y1="247" x2="662.9" y2="257" stroke="#191919" stroke-width="1.5"/>
+<text x="668.9" y="256" fill="#191919">94.7%</text>
+<text x="322" y="281" text-anchor="end" fill="#191919">lora_s0</text>
+<rect x="330" y="272" width="313.2" height="12" rx="4" fill="#257de0"/>
+<line x1="621.6" y1="278" x2="664.8" y2="278" stroke="#191919" stroke-width="1.5"/>
+<line x1="621.6" y1="273" x2="621.6" y2="283" stroke="#191919" stroke-width="1.5"/>
+<line x1="664.8" y1="273" x2="664.8" y2="283" stroke="#191919" stroke-width="1.5"/>
+<text x="670.8" y="282" fill="#191919">94.7%</text>
+<text x="322" y="307" text-anchor="end" fill="#191919">cascada:lora_haiku@0%</text>
+<rect x="330" y="298" width="313.2" height="12" rx="4" fill="#257de0"/>
+<line x1="621.6" y1="304" x2="664.8" y2="304" stroke="#191919" stroke-width="1.5"/>
+<line x1="621.6" y1="299" x2="621.6" y2="309" stroke="#191919" stroke-width="1.5"/>
+<line x1="664.8" y1="299" x2="664.8" y2="309" stroke="#191919" stroke-width="1.5"/>
+<text x="670.8" y="308" fill="#191919">94.7%</text>
+<text x="322" y="333" text-anchor="end" fill="#191919">cascada:emb_mejor@5%</text>
+<rect x="330" y="324" width="311.2" height="12" rx="4" fill="#257de0"/>
+<line x1="619.7" y1="330" x2="662.9" y2="330" stroke="#191919" stroke-width="1.5"/>
+<line x1="619.7" y1="325" x2="619.7" y2="335" stroke="#191919" stroke-width="1.5"/>
+<line x1="662.9" y1="325" x2="662.9" y2="335" stroke="#191919" stroke-width="1.5"/>
+<text x="668.9" y="334" fill="#191919">94.6%</text>
+<text x="322" y="359" text-anchor="end" fill="#191919">cascada:ollama_base_haiku@20%</text>
+<rect x="330" y="350" width="307.3" height="12" rx="4" fill="#257de0"/>
+<line x1="613.7" y1="356" x2="659.0" y2="356" stroke="#191919" stroke-width="1.5"/>
+<line x1="613.7" y1="351" x2="613.7" y2="361" stroke="#191919" stroke-width="1.5"/>
+<line x1="659.0" y1="351" x2="659.0" y2="361" stroke="#191919" stroke-width="1.5"/>
+<text x="665.0" y="360" fill="#191919">94.3%</text>
+<text x="322" y="385" text-anchor="end" fill="#191919">cascada:ollama_mejor_haiku@5%</text>
+<rect x="330" y="376" width="305.4" height="12" rx="4" fill="#257de0"/>
+<line x1="611.8" y1="382" x2="656.9" y2="382" stroke="#191919" stroke-width="1.5"/>
+<line x1="611.8" y1="377" x2="611.8" y2="387" stroke="#191919" stroke-width="1.5"/>
+<line x1="656.9" y1="377" x2="656.9" y2="387" stroke="#191919" stroke-width="1.5"/>
+<text x="662.9" y="386" fill="#191919">94.1%</text>
+<text x="322" y="411" text-anchor="end" fill="#191919">cascada:emb_mejor@0%</text>
+<rect x="330" y="402" width="303.4" height="12" rx="4" fill="#257de0"/>
+<line x1="609.8" y1="408" x2="655.0" y2="408" stroke="#191919" stroke-width="1.5"/>
+<line x1="609.8" y1="403" x2="609.8" y2="413" stroke="#191919" stroke-width="1.5"/>
+<line x1="655.0" y1="403" x2="655.0" y2="413" stroke="#191919" stroke-width="1.5"/>
+<text x="661.0" y="412" fill="#191919">94.0%</text>
+<text x="322" y="437" text-anchor="end" fill="#191919">mejor_prompt</text>
+<rect x="330" y="428" width="295.5" height="12" rx="4" fill="#257de0"/>
+<line x1="600.1" y1="434" x2="649.1" y2="434" stroke="#191919" stroke-width="1.5"/>
+<line x1="600.1" y1="429" x2="600.1" y2="439" stroke="#191919" stroke-width="1.5"/>
+<line x1="649.1" y1="429" x2="649.1" y2="439" stroke="#191919" stroke-width="1.5"/>
+<text x="655.1" y="438" fill="#191919">93.3%</text>
+<text x="322" y="463" text-anchor="end" fill="#191919">haiku_contrastiva</text>
+<rect x="330" y="454" width="293.6" height="12" rx="4" fill="#257de0"/>
+<line x1="598.0" y1="460" x2="647.2" y2="460" stroke="#191919" stroke-width="1.5"/>
+<line x1="598.0" y1="455" x2="598.0" y2="465" stroke="#191919" stroke-width="1.5"/>
+<line x1="647.2" y1="455" x2="647.2" y2="465" stroke="#191919" stroke-width="1.5"/>
+<text x="653.2" y="464" fill="#191919">93.2%</text>
+<text x="322" y="489" text-anchor="end" fill="#191919">lora_corto</text>
+<rect x="330" y="480" width="289.7" height="12" rx="4" fill="#257de0"/>
+<line x1="594.1" y1="486" x2="645.1" y2="486" stroke="#191919" stroke-width="1.5"/>
+<line x1="594.1" y1="481" x2="594.1" y2="491" stroke="#191919" stroke-width="1.5"/>
+<line x1="645.1" y1="481" x2="645.1" y2="491" stroke="#191919" stroke-width="1.5"/>
+<text x="651.1" y="490" fill="#191919">92.9%</text>
+<text x="322" y="515" text-anchor="end" fill="#191919">ollama_mejor</text>
+<rect x="330" y="506" width="279.8" height="12" rx="4" fill="#257de0"/>
+<line x1="582.3" y1="512" x2="635.4" y2="512" stroke="#191919" stroke-width="1.5"/>
+<line x1="582.3" y1="507" x2="582.3" y2="517" stroke="#191919" stroke-width="1.5"/>
+<line x1="635.4" y1="507" x2="635.4" y2="517" stroke="#191919" stroke-width="1.5"/>
+<text x="641.4" y="516" fill="#191919">92.1%</text>
+<text x="322" y="541" text-anchor="end" fill="#191919">cascada:ollama_mejor_haiku@0%</text>
+<rect x="330" y="532" width="279.8" height="12" rx="4" fill="#257de0"/>
+<line x1="582.3" y1="538" x2="635.4" y2="538" stroke="#191919" stroke-width="1.5"/>
+<line x1="582.3" y1="533" x2="582.3" y2="543" stroke="#191919" stroke-width="1.5"/>
+<line x1="635.4" y1="533" x2="635.4" y2="543" stroke="#191919" stroke-width="1.5"/>
+<text x="641.4" y="542" fill="#191919">92.1%</text>
+<text x="322" y="567" text-anchor="end" fill="#191919">cascada:ollama_base_haiku@10%</text>
+<rect x="330" y="558" width="274.0" height="12" rx="4" fill="#257de0"/>
+<line x1="576.5" y1="564" x2="631.5" y2="564" stroke="#191919" stroke-width="1.5"/>
+<line x1="576.5" y1="559" x2="576.5" y2="569" stroke="#191919" stroke-width="1.5"/>
+<line x1="631.5" y1="559" x2="631.5" y2="569" stroke="#191919" stroke-width="1.5"/>
+<text x="637.5" y="568" fill="#191919">91.6%</text>
+<text x="322" y="593" text-anchor="end" fill="#191919">cascada:ollama_base_haiku@5%</text>
+<rect x="330" y="584" width="262.2" height="12" rx="4" fill="#257de0"/>
+<line x1="562.7" y1="590" x2="619.7" y2="590" stroke="#191919" stroke-width="1.5"/>
+<line x1="562.7" y1="585" x2="562.7" y2="595" stroke="#191919" stroke-width="1.5"/>
+<line x1="619.7" y1="585" x2="619.7" y2="595" stroke="#191919" stroke-width="1.5"/>
+<text x="625.7" y="594" fill="#191919">90.7%</text>
+<text x="322" y="619" text-anchor="end" fill="#191919">base</text>
+<rect x="330" y="610" width="256.2" height="12" rx="4" fill="#f47230"/>
+<line x1="556.9" y1="616" x2="615.8" y2="616" stroke="#191919" stroke-width="1.5"/>
+<line x1="556.9" y1="611" x2="556.9" y2="621" stroke="#191919" stroke-width="1.5"/>
+<line x1="615.8" y1="611" x2="615.8" y2="621" stroke="#191919" stroke-width="1.5"/>
+<text x="621.8" y="620" fill="#191919">90.2%</text>
+<text x="322" y="645" text-anchor="end" fill="#191919">ollama_base</text>
+<rect x="330" y="636" width="254.3" height="12" rx="4" fill="#257de0"/>
+<line x1="554.8" y1="642" x2="613.7" y2="642" stroke="#191919" stroke-width="1.5"/>
+<line x1="554.8" y1="637" x2="554.8" y2="647" stroke="#191919" stroke-width="1.5"/>
+<line x1="613.7" y1="637" x2="613.7" y2="647" stroke="#191919" stroke-width="1.5"/>
+<text x="619.7" y="646" fill="#191919">90.1%</text>
+<text x="322" y="671" text-anchor="end" fill="#191919">cascada:ollama_base_haiku@0%</text>
+<rect x="330" y="662" width="254.3" height="12" rx="4" fill="#257de0"/>
+<line x1="554.8" y1="668" x2="613.7" y2="668" stroke="#191919" stroke-width="1.5"/>
+<line x1="554.8" y1="663" x2="554.8" y2="673" stroke="#191919" stroke-width="1.5"/>
+<line x1="613.7" y1="663" x2="613.7" y2="673" stroke="#191919" stroke-width="1.5"/>
+<text x="619.7" y="672" fill="#191919">90.1%</text>
+<text x="322" y="697" text-anchor="end" fill="#191919">emb_logistica</text>
+<rect x="330" y="688" width="197.3" height="12" rx="4" fill="#257de0"/>
+<line x1="494.0" y1="694" x2="560.8" y2="694" stroke="#191919" stroke-width="1.5"/>
+<line x1="494.0" y1="689" x2="494.0" y2="699" stroke="#191919" stroke-width="1.5"/>
+<line x1="560.8" y1="689" x2="560.8" y2="699" stroke="#191919" stroke-width="1.5"/>
+<text x="566.8" y="698" fill="#191919">85.6%</text>
+<text x="322" y="723" text-anchor="end" fill="#191919">emb_knn</text>
+<rect x="330" y="714" width="105.0" height="12" rx="4" fill="#257de0"/>
+<line x1="393.8" y1="720" x2="474.4" y2="720" stroke="#191919" stroke-width="1.5"/>
+<line x1="393.8" y1="715" x2="393.8" y2="725" stroke="#191919" stroke-width="1.5"/>
+<line x1="474.4" y1="715" x2="474.4" y2="725" stroke="#191919" stroke-width="1.5"/>
+<text x="480.4" y="724" fill="#191919">78.3%</text>
+<text x="322" y="749" text-anchor="end" fill="#191919">emb_centroide</text>
+<rect x="330" y="740" width="89.3" height="12" rx="4" fill="#257de0"/>
+<line x1="378.1" y1="746" x2="458.7" y2="746" stroke="#191919" stroke-width="1.5"/>
+<line x1="378.1" y1="741" x2="378.1" y2="751" stroke="#191919" stroke-width="1.5"/>
+<line x1="458.7" y1="741" x2="458.7" y2="751" stroke="#191919" stroke-width="1.5"/>
+<text x="464.7" y="750" fill="#191919">77.0%</text>
+</svg>

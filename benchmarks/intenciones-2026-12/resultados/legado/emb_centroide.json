@@ -1,0 +1,1120 @@
+{
+ "resumen": {
+  "n": 120,
+  "aciertos": 89,
+  "exactitud": 0.7416666666666667,
+  "ic95": [
+   0.6583333333333333,
+   0.8166666666666667
+  ],
+  "macro_f1": 0.7433862433862434,
+  "recall_fda": 0.13333333333333333,
+  "seg_por_texto": 5.026658376057944e-07,
+  "por_etiqueta": {
+   "cobro_doble_o_errado": 1.0,
+   "como_funciona_compra": 1.0,
+   "consulta_precio": 0.8,
+   "empresa_visita_tecnica": 1.0,
+   "falla_autopago": 0.875,
+   "falla_equipo": 0.4,
+   "fuera_de_alcance": 0.13333333333333333,
+   "gracias_despedida": 0.5,
+   "hablar_con_persona": 1.0,
+   "horario_punto": 1.0,
+   "medios_pago": 1.0,
+   "olvide_pagar": 0.8,
+   "pago_rechazado": 1.0,
+   "precio_no_coincide": 0.8,
+   "producto_agotado": 0.8571428571428571,
+   "producto_mal_estado": 0.3333333333333333,
+   "proveedor_ofrecer_productos": 1.0,
+   "queja_general": 1.0,
+   "saludo": 0.8,
+   "solicitar_factura": 1.0,
+   "sugerir_producto": 0.0
+  },
+  "config": "centroide_t0.02"
+ },
+ "predicciones": {
+  "l0": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.5735594630241394,
+   "margen": 0.33542007207870483,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l1": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.5767825841903687,
+   "margen": 0.4600576162338257,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l2": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 0.99379962682724,
+   "margen": 0.9907533526420593,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l3": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.6310926079750061,
+   "margen": 0.48216789960861206,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l4": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 0.9923100471496582,
+   "margen": 0.9898516535758972,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l5": {
+   "p": "horario_punto",
+   "y": "fuera_de_alcance",
+   "conf": 0.3806418478488922,
+   "margen": 0.19277890026569366,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l6": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 0.4936562478542328,
+   "margen": 0.2957766652107239,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l7": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.890470027923584,
+   "margen": 0.8368988037109375,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l8": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.7510717511177063,
+   "margen": 0.6782931685447693,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l9": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.9501026272773743,
+   "margen": 0.9308969378471375,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l10": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.6960977911949158,
+   "margen": 0.6195177435874939,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l11": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 0.2968513071537018,
+   "margen": 0.08498027920722961,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l12": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 0.7389991879463196,
+   "margen": 0.6547386050224304,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l13": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.9190754890441895,
+   "margen": 0.88690584897995,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l14": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 0.6011024117469788,
+   "margen": 0.5194467306137085,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l15": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.5967614054679871,
+   "margen": 0.4441567063331604,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l16": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 0.9825094938278198,
+   "margen": 0.9794245958328247,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l17": {
+   "p": "consulta_precio",
+   "y": "precio_no_coincide",
+   "conf": 0.7903850078582764,
+   "margen": 0.6727038025856018,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l18": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 0.2435152679681778,
+   "margen": 0.06845469772815704,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l19": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.8923691511154175,
+   "margen": 0.8291833400726318,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l20": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.6661490201950073,
+   "margen": 0.5892423391342163,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l21": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.9262012839317322,
+   "margen": 0.8903237581253052,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l22": {
+   "p": "cobro_doble_o_errado",
+   "y": "olvide_pagar",
+   "conf": 0.7150470018386841,
+   "margen": 0.5818154811859131,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l23": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.8418221473693848,
+   "margen": 0.786835253238678,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l24": {
+   "p": "producto_agotado",
+   "y": "sugerir_producto",
+   "conf": 0.43843281269073486,
+   "margen": 0.1999145746231079,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l25": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.6233963966369629,
+   "margen": 0.42593491077423096,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l26": {
+   "p": "fuera_de_alcance",
+   "y": "producto_agotado",
+   "conf": 0.24371390044689178,
+   "margen": 0.13437432050704956,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l27": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 0.1761445701122284,
+   "margen": 0.028506934642791748,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l28": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 0.960170567035675,
+   "margen": 0.9458643198013306,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l29": {
+   "p": "falla_equipo",
+   "y": "producto_mal_estado",
+   "conf": 0.28920435905456543,
+   "margen": 0.12718260288238525,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l30": {
+   "p": "sugerir_producto",
+   "y": "producto_mal_estado",
+   "conf": 0.4100152254104614,
+   "margen": 0.12017342448234558,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l31": {
+   "p": "fuera_de_alcance",
+   "y": "falla_autopago",
+   "conf": 0.38703101873397827,
+   "margen": 0.21955323219299316,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l32": {
+   "p": "sugerir_producto",
+   "y": "fuera_de_alcance",
+   "conf": 0.3637774884700775,
+   "margen": 0.11107230186462402,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l33": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.8027495741844177,
+   "margen": 0.7723073959350586,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l34": {
+   "p": "producto_agotado",
+   "y": "producto_mal_estado",
+   "conf": 0.4458247423171997,
+   "margen": 0.3124139904975891,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l35": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.5898911356925964,
+   "margen": 0.450161874294281,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l36": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.6782646775245667,
+   "margen": 0.5360091328620911,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l37": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 0.7055670619010925,
+   "margen": 0.6279061436653137,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l38": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 0.2648129463195801,
+   "margen": 0.10374604165554047,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l39": {
+   "p": "falla_equipo",
+   "y": "falla_equipo",
+   "conf": 0.7796366810798645,
+   "margen": 0.6733997464179993,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l40": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.8275433778762817,
+   "margen": 0.7396388649940491,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l41": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 0.7643622756004333,
+   "margen": 0.6929120421409607,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l42": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.8739476203918457,
+   "margen": 0.8397794365882874,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l43": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.924312174320221,
+   "margen": 0.891260027885437,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l44": {
+   "p": "queja_general",
+   "y": "fuera_de_alcance",
+   "conf": 0.34939414262771606,
+   "margen": 0.08949276804924011,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l45": {
+   "p": "producto_agotado",
+   "y": "producto_mal_estado",
+   "conf": 0.27493521571159363,
+   "margen": 0.0559132844209671,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l46": {
+   "p": "queja_general",
+   "y": "fuera_de_alcance",
+   "conf": 0.4590049386024475,
+   "margen": 0.029225289821624756,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l47": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 0.2851851284503937,
+   "margen": 0.14430682361125946,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l48": {
+   "p": "como_funciona_compra",
+   "y": "consulta_precio",
+   "conf": 0.1704522669315338,
+   "margen": 0.00040525197982788086,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l49": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 0.748488187789917,
+   "margen": 0.66111820936203,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l50": {
+   "p": "fuera_de_alcance",
+   "y": "fuera_de_alcance",
+   "conf": 0.23750966787338257,
+   "margen": 0.0731690376996994,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l51": {
+   "p": "solicitar_factura",
+   "y": "saludo",
+   "conf": 0.9924811124801636,
+   "margen": 0.988947868347168,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l52": {
+   "p": "queja_general",
+   "y": "falla_equipo",
+   "conf": 0.6114750504493713,
+   "margen": 0.4835539758205414,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l53": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 0.9395254254341125,
+   "margen": 0.9109671115875244,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l54": {
+   "p": "queja_general",
+   "y": "fuera_de_alcance",
+   "conf": 0.1993093639612198,
+   "margen": 0.0028443485498428345,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l55": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.8895670771598816,
+   "margen": 0.8546133637428284,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l56": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.6110914349555969,
+   "margen": 0.520106852054596,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l57": {
+   "p": "producto_agotado",
+   "y": "fuera_de_alcance",
+   "conf": 0.46422022581100464,
+   "margen": 0.10800361633300781,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l58": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.5823990702629089,
+   "margen": 0.4260217547416687,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l59": {
+   "p": "fuera_de_alcance",
+   "y": "gracias_despedida",
+   "conf": 0.21543489396572113,
+   "margen": 0.043740734457969666,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l60": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.6761879920959473,
+   "margen": 0.4263920187950134,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l61": {
+   "p": "solicitar_factura",
+   "y": "solicitar_factura",
+   "conf": 0.9854078888893127,
+   "margen": 0.9798018336296082,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l62": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.8341114521026611,
+   "margen": 0.7732279300689697,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l63": {
+   "p": "como_funciona_compra",
+   "y": "falla_equipo",
+   "conf": 0.3032342791557312,
+   "margen": 0.11567515134811401,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l64": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 0.868949830532074,
+   "margen": 0.8094150424003601,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l65": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.8190999031066895,
+   "margen": 0.7125589847564697,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l66": {
+   "p": "producto_agotado",
+   "y": "fuera_de_alcance",
+   "conf": 0.357296884059906,
+   "margen": 0.031501203775405884,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l67": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.47952964901924133,
+   "margen": 0.27494925260543823,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l68": {
+   "p": "queja_general",
+   "y": "fuera_de_alcance",
+   "conf": 0.5274060368537903,
+   "margen": 0.39754682779312134,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l69": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.8426896333694458,
+   "margen": 0.7600647807121277,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l70": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.8624871969223022,
+   "margen": 0.7831723093986511,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l71": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.9190906286239624,
+   "margen": 0.8908522725105286,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l72": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.9491486549377441,
+   "margen": 0.9247811436653137,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l73": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.9389930367469788,
+   "margen": 0.9094836115837097,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l74": {
+   "p": "gracias_despedida",
+   "y": "gracias_despedida",
+   "conf": 0.9926449060440063,
+   "margen": 0.9906234741210938,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l75": {
+   "p": "producto_agotado",
+   "y": "sugerir_producto",
+   "conf": 0.5681034922599792,
+   "margen": 0.34543997049331665,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l76": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 0.7213796973228455,
+   "margen": 0.6367915868759155,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l77": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "fuera_de_alcance",
+   "conf": 0.31205475330352783,
+   "margen": 0.15701086819171906,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l78": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 0.770872175693512,
+   "margen": 0.713712215423584,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l79": {
+   "p": "falla_equipo",
+   "y": "fuera_de_alcance",
+   "conf": 0.5811713933944702,
+   "margen": 0.30182725191116333,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l80": {
+   "p": "saludo",
+   "y": "fuera_de_alcance",
+   "conf": 0.823650598526001,
+   "margen": 0.744715690612793,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l81": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.793476939201355,
+   "margen": 0.6191585659980774,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l82": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.4672744870185852,
+   "margen": 0.2507222294807434,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l83": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.8945179581642151,
+   "margen": 0.8528752326965332,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l84": {
+   "p": "queja_general",
+   "y": "gracias_despedida",
+   "conf": 0.5876073241233826,
+   "margen": 0.3236737847328186,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l85": {
+   "p": "falla_autopago",
+   "y": "falla_equipo",
+   "conf": 0.3136421740055084,
+   "margen": 0.041945427656173706,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l86": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.8752802610397339,
+   "margen": 0.8340614438056946,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l87": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.9757013320922852,
+   "margen": 0.9686660766601562,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l88": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.8990567922592163,
+   "margen": 0.8590437173843384,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l89": {
+   "p": "horario_punto",
+   "y": "fuera_de_alcance",
+   "conf": 0.8715165853500366,
+   "margen": 0.836905300617218,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l90": {
+   "p": "producto_agotado",
+   "y": "sugerir_producto",
+   "conf": 0.18809311091899872,
+   "margen": 0.023025333881378174,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l91": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.7993137240409851,
+   "margen": 0.7128425240516663,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l92": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 0.9716054201126099,
+   "margen": 0.9649137258529663,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l93": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.5058401226997375,
+   "margen": 0.13066798448562622,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l94": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 0.9234777688980103,
+   "margen": 0.8904373049736023,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l95": {
+   "p": "producto_agotado",
+   "y": "producto_agotado",
+   "conf": 0.573974609375,
+   "margen": 0.43717899918556213,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l96": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 0.928775429725647,
+   "margen": 0.8995884656906128,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l97": {
+   "p": "consulta_precio",
+   "y": "consulta_precio",
+   "conf": 0.9627335071563721,
+   "margen": 0.9512077569961548,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l98": {
+   "p": "saludo",
+   "y": "saludo",
+   "conf": 0.7932751178741455,
+   "margen": 0.7318543791770935,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l99": {
+   "p": "queja_general",
+   "y": "queja_general",
+   "conf": 0.8621885180473328,
+   "margen": 0.8345947265625,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l100": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.5815668702125549,
+   "margen": 0.3719504773616791,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l101": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.7571490406990051,
+   "margen": 0.6812059283256531,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l102": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.6110107898712158,
+   "margen": 0.38259953260421753,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l103": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 0.8308024406433105,
+   "margen": 0.7744488716125488,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l104": {
+   "p": "sugerir_producto",
+   "y": "fuera_de_alcance",
+   "conf": 0.26730579137802124,
+   "margen": 0.05578012764453888,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l105": {
+   "p": "olvide_pagar",
+   "y": "olvide_pagar",
+   "conf": 0.7093038558959961,
+   "margen": 0.5668528079986572,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l106": {
+   "p": "producto_mal_estado",
+   "y": "producto_mal_estado",
+   "conf": 0.6818848848342896,
+   "margen": 0.5607494115829468,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l107": {
+   "p": "falla_autopago",
+   "y": "falla_autopago",
+   "conf": 0.686335563659668,
+   "margen": 0.45909515023231506,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l108": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.7818993330001831,
+   "margen": 0.7154756188392639,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l109": {
+   "p": "proveedor_ofrecer_productos",
+   "y": "proveedor_ofrecer_productos",
+   "conf": 0.4199380576610565,
+   "margen": 0.23541386425495148,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l110": {
+   "p": "hablar_con_persona",
+   "y": "hablar_con_persona",
+   "conf": 0.8055856823921204,
+   "margen": 0.7447773814201355,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l111": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.6483988761901855,
+   "margen": 0.4968898892402649,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l112": {
+   "p": "precio_no_coincide",
+   "y": "precio_no_coincide",
+   "conf": 0.8521283268928528,
+   "margen": 0.8148910999298096,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l113": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 0.9367423057556152,
+   "margen": 0.9159581065177917,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l114": {
+   "p": "como_funciona_compra",
+   "y": "como_funciona_compra",
+   "conf": 0.7142658829689026,
+   "margen": 0.6008535623550415,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l115": {
+   "p": "horario_punto",
+   "y": "horario_punto",
+   "conf": 0.9302353858947754,
+   "margen": 0.907512366771698,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l116": {
+   "p": "cobro_doble_o_errado",
+   "y": "cobro_doble_o_errado",
+   "conf": 0.9801427125930786,
+   "margen": 0.966809093952179,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l117": {
+   "p": "empresa_visita_tecnica",
+   "y": "empresa_visita_tecnica",
+   "conf": 0.6610785126686096,
+   "margen": 0.4458181858062744,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l118": {
+   "p": "medios_pago",
+   "y": "medios_pago",
+   "conf": 0.6373246312141418,
+   "margen": 0.4910908341407776,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  },
+  "l119": {
+   "p": "pago_rechazado",
+   "y": "pago_rechazado",
+   "conf": 0.8671055436134338,
+   "margen": 0.7995462417602539,
+   "seg": 5.026658376057943e-07,
+   "prompt_tokens": 0,
+   "gen_tokens": 0
+  }
+ }
+}
