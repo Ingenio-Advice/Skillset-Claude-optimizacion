@@ -2,7 +2,8 @@
 
 Estado: E1 (medidor e interruptor) fusionada en #46. E2 (`herramientas/codex_delegar.py`, envuelta por
 el MCP `local`) fusionada en #47; ver «Uso de `codex_delegar`». E3 (escalera medida en `agentes.py`)
-en #48; ver «Enrutador en `agentes.py` (E3)». Siguen E4 (#50), E5 (#51) y E6 (#49).
+fusionada en #48; ver «Enrutador en `agentes.py` (E3)». E4 (`codex review` y `AGENTS.md`
+compartido) en #50. Siguen E5 (#51) y E6 (#49).
 
 ## Qué resuelve
 
