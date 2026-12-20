@@ -333,7 +333,7 @@ class Protocolo(unittest.TestCase):
         self.assertEqual(r[0]["result"]["serverInfo"]["name"], "local")
         nombres = {t["name"] for t in r[1]["result"]["tools"]}
         self.assertEqual(nombres, {"local_resumir", "local_clasificar", "local_extraer",
-                                   "local_cuentas", "local_segunda_opinion"})
+                                   "local_cuentas", "local_segunda_opinion", "codex_delegar"})
         for t in r[1]["result"]["tools"]:
             self.assertIn("privado", t["inputSchema"]["properties"] if t["name"] not in
                           ("local_segunda_opinion", "local_cuentas") else {"privado": 1})
