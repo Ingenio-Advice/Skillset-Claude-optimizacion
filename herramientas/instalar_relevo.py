@@ -63,15 +63,19 @@ def _backup(path):
             shutil.copyfileobj(src, dst)
 
 
+# El turno espera la respuesta de Codex (hasta ~9 min) antes de devolverla a Claude.
+ESPERA_TURNO = 600
+
+
 def _spec(kit):
     python = str(Path(shutil.which('python3') or sys.executable).absolute())
     def command(name):
         return shlex.join([python, str(kit / 'hooks' / name)])
     return [
-        ('UserPromptSubmit', None, command('cupos-turno.py'), 10),
+        ('UserPromptSubmit', None, command('cupos-turno.py'), ESPERA_TURNO),
         ('PreToolUse', 'Agent|Task', command('cupos-agente.py'), 5),
-        ('PreToolUse', None, command('cupos-turno.py'), 10),
-        ('StopFailure', '^rate_limit$', command('cupos-turno.py'), 10),
+        ('PreToolUse', None, command('cupos-turno.py'), ESPERA_TURNO),
+        ('StopFailure', '^rate_limit$', command('cupos-turno.py'), ESPERA_TURNO),
     ]
 
 
@@ -181,6 +185,22 @@ def main(argv=None):
             return 0
         if not args.aplicar:
             print(f'vista previa: {len(missing)} hooks por añadir')
+            return 0
+        tiempos = {(e, m, c): t for e, m, c, t in specs}
+        retocados = 0
+        for event, groups in hooks.items():
+            for group in groups:
+                for hook in group['hooks']:
+                    llave = (event, group.get('matcher'), hook.get('command'))
+                    if (llave in tiempos and _owned_key(*llave) in marker['owned']
+                            and hook.get('type') == 'command' and hook.get('timeout') != tiempos[llave]):
+                        hook['timeout'] = tiempos[llave]
+                        retocados += 1
+        if retocados and not missing:
+            _backup(settings_path)
+            _atomic(settings_path, settings)
+            _atomic(marker_path, {**marker, 'activo': True})
+            print(f'{retocados} hooks con tiempo de espera actualizado')
             return 0
         if not missing:
             if not marker.get('activo', True):

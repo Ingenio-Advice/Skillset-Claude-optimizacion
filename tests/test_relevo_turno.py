@@ -27,10 +27,19 @@ class Automatico(Base):
         falso = os.path.join(kit, "herramientas", "relevo_codex.py")
         with open(falso, "w") as fh:
             fh.write("import json, os\n"
-                     "def lanzar(carpeta, tarea, clave, escribir=False):\n"
+                     "def _log(x):\n"
                      "    with open(os.environ['LLAMADAS'], 'a') as f:\n"
-                     "        f.write(json.dumps([carpeta, tarea, clave, escribir]) + '\\n')\n"
-                     "    return {'estado':'lanzado','motivo':'ok','ruta':'estado'}\n")
+                     "        f.write(json.dumps(x) + '\\n')\n"
+                     "def lanzar(carpeta, tarea, clave, escribir=False, sesion=None):\n"
+                     "    _log([carpeta, tarea, clave, escribir])\n"
+                     "    return {'estado':'lanzado','motivo':'ok','ruta':'/x/' + clave + '.json'}\n"
+                     "def esperar(ruta, segundos):\n"
+                     "    return json.loads(os.environ.get('FALSO_FINAL', '{\"estado\":\"en_curso\"}'))\n"
+                     "def pendientes(sesion):\n"
+                     "    return json.loads(os.environ.get('FALSO_PENDIENTES', '[]'))\n"
+                     "def entregado(sesion, clave):\n"
+                     "    with open(os.environ['LLAMADAS'] + '.entregados', 'a') as f:\n"
+                     "        f.write(clave + '\\n')\n")
         self.env["LLAMADAS"] = self.llamadas
 
     def turno(self, cwd=None, prompt="sigue", transcript=None, sesion="sesion-1234"):
@@ -170,3 +179,48 @@ class Automatico(Base):
                                           "transcript_path": transcript})
         self.assertEqual(salida, "")
         self.assertEqual(len(self.llamadas_leidas()), 1)
+
+    def test_98_simulado_muestra_respuesta_de_codex_en_claude(self):
+        repo = self.repo()
+        self.claude(98)
+        self.env["FALSO_FINAL"] = json.dumps({"estado": "completado", "respuesta": "La fórmula ya quedó bien.",
+                                              "thread_id": "t-1"})
+        salida = json.loads(self.turno(cwd=repo, prompt="Corrige la fórmula"))
+        self.assertEqual(salida["decision"], "block")
+        self.assertIn("La fórmula ya quedó bien.", salida["reason"])
+        self.assertNotIn("codex://", salida["reason"])
+        clave = self.llamadas_leidas()[0][2]
+        with open(self.llamadas + ".entregados") as fh:
+            self.assertEqual(fh.read().strip(), clave)
+
+    def test_98_simulado_sin_terminar_avisa_que_sigue(self):
+        repo = self.repo()
+        self.claude(98)
+        salida = json.loads(self.turno(cwd=repo, prompt="Corrige la fórmula"))
+        self.assertIn("Codex sigue trabajando", salida["reason"])
+        self.assertFalse(os.path.exists(self.llamadas + ".entregados"))
+
+    def test_resultado_pendiente_llega_en_el_turno_siguiente(self):
+        repo = self.repo()
+        self.claude(10)
+        self.env["FALSO_PENDIENTES"] = json.dumps([{"estado": "completado", "respuesta": "Listo el informe."}])
+        salida = self.turno(cwd=repo, prompt="¿y?")
+        self.assertIn("Listo el informe.", salida)
+        self.assertFalse(os.path.exists(self.llamadas))
+
+    def test_palabras_comunes_y_worktrees_si_pasan_a_codex(self):
+        repo = self.repo()
+        self.claude(99)
+        self.turno(cwd=repo, prompt="Borra la función vieja y revisa producción")
+        self.assertEqual(len(self.llamadas_leidas()), 1)
+        arbol = os.path.join(repo, ".claude", "worktrees", "tema")
+        os.makedirs(arbol)
+        self.turno(cwd=arbol, prompt="Revisa el cálculo del canon", sesion="sesion-5678")
+        self.assertEqual(len(self.llamadas_leidas()), 2)
+
+    def test_secretos_y_nomina_no_pasan_a_codex(self):
+        repo = self.repo()
+        self.claude(99)
+        for i, texto in enumerate(("Revisa la nómina de marzo", "Muéstrame el .env", "Lee la credencial")):
+            self.turno(cwd=repo, prompt=texto, sesion="sesion-%d" % i)
+        self.assertFalse(os.path.exists(self.llamadas))

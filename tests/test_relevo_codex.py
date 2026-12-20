@@ -97,6 +97,22 @@ class RelevoTest(unittest.TestCase):
         with open(uno["ruta"]) as f:
             self.assertNotIn("Revisa archivo", f.read())
 
+    def test_esperar_y_reanudar_misma_conversacion(self):
+        uno = relevo.lanzar(self.repo, "Revisa archivo público", self.clave, sesion="sesion-1")
+        final = relevo.esperar(uno["ruta"], 20)
+        self.assertEqual(final["estado"], "completado")
+        self.assertEqual(final["respuesta"], "terminado")
+        self.assertEqual([x["clave"] for x in relevo.pendientes("sesion-1")], [self.clave])
+        relevo.entregado("sesion-1", self.clave)
+        self.assertEqual(relevo.pendientes("sesion-1"), [])
+        dos = relevo.lanzar(self.repo, "Ahora el otro archivo", "b" * 64, sesion="sesion-1")
+        relevo.esperar(dos["ruta"], 20)
+        with open(os.environ["FAKE_LOG"]) as f:
+            llamadas = [json.loads(x)["args"] for x in f if '"args"' in x]
+        self.assertNotIn("resume", llamadas[0])
+        self.assertEqual(llamadas[1][:2], ["exec", "resume"])
+        self.assertIn(os.environ["FAKE_THREAD"], llamadas[1])
+
     def test_main_solo_lectura_y_vedados(self):
         subprocess.run(["git", "-C", self.repo, "checkout", "-q", "-b", "main"], check=True)
         r = relevo.lanzar(self.repo, "Analiza", self.clave, escribir=True)
@@ -105,7 +121,7 @@ class RelevoTest(unittest.TestCase):
             args = json.loads(f.readline())["args"]
         self.assertIn("read-only", args)
         self.assertEqual(relevo.lanzar(self.repo, "Usa SSH", "b" * 64)["estado"], "omitido")
-        self.assertEqual(relevo.lanzar(self.repo, "Borra la rama", "d" * 64)["estado"], "omitido")
+        self.assertEqual(relevo.lanzar(self.repo, "Haz git push a main", "d" * 64)["estado"], "omitido")
         with open(os.path.join(self.repo, ".sin-codex"), "w"):
             pass
         self.assertEqual(relevo.lanzar(self.repo, "Analiza", "c" * 64)["estado"], "omitido")
