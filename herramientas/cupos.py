@@ -1,0 +1,688 @@
+#!/usr/bin/env python3
+"""cupos: medidor e interruptor de cupo de Claude y Codex (etapa E1 de docs/ENRUTADOR-CUPOS.md).
+
+Fuentes (todas gratis):
+  - Codex: último evento `token_count` con `rate_limits.primary` en los rollouts
+    ~/.codex/sessions/AAAA/MM/DD/rollout-*.jsonl. Para la lectura fresca tras un reinicio usa
+    `codex app-server` → `account/rateLimits/read` (medido el 20-dic-2026: 12 llamadas, sin
+    turno de modelo, sin rollout nuevo y el cupo siguió en 2 %).
+  - Claude: ~/.local/state/cupos/claude.json, que escribe la barra de estado (hooks/barra-cupos.sh).
+
+Interruptor (~/.local/state/cupos/interruptor.json, escritura atómica):
+  - Se apaga si usado ≥ 98, o si usado + costo_estimado ≥ 98 (Astra cuesta 1 punto; el resto 0).
+  - Pasados resets_at + 2 min pasa a «prueba»: con una lectura fresca enciende solo si quedó por
+    debajo de 98 y resets_at avanzó; si no, sigue apagado con el resets_at nuevo.
+  - Un dato desconocido (archivo roto, ausente o con formato cambiado) nunca apaga y avisa una vez.
+  - `forzar <proveedor> off` queda apagado hasta `forzar <proveedor> on`. `forzar on` aguanta
+    hasta que se reinicie la ventana vigente; después vuelven las reglas normales.
+Cada cambio se anota en ~/Library/Caches/agentes/registro.jsonl (evento "cupo").
+
+Uso:
+  cupos.py estado [--json] [--vivo]     # --vivo pregunta a codex app-server
+  cupos.py vigilar                      # lo corre launchd cada 300 s
+  cupos.py forzar codex|claude on|off [motivo]
+  cupos.py barra < json                 # statusLine de Claude Code
+Variables para pruebas: CUPOS_DIR, CUPOS_CODEX_SESSIONS, CUPOS_REGISTRO, CUPOS_CODEX_BIN,
+CUPOS_SIN_AVISOS=1 (no llama a osascript), CUPOS_SIN_APPSERVER=1.
+Solo biblioteca estándar.
+"""
+import argparse
+import fcntl
+import glob
+import json
+import os
+import select
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime
+
+UMBRAL = 98
+NIVELES_AVISO = (70, 85, 95)
+MARGEN_REINICIO = 120  # segundos después de resets_at antes de probar
+PROVEEDORES = ("claude", "codex")
+MESES = "ene feb mar abr may jun jul ago sep oct nov dic".split()
+AVISOS_ENVIADOS = []  # (titulo, texto) de esta corrida; lo usan las pruebas
+
+
+# ── rutas ─────────────────────────────────────────────────────────────────────
+def _dir_estado():
+    return os.environ.get("CUPOS_DIR") or os.path.expanduser("~/.local/state/cupos")
+
+
+def _ruta(nombre):
+    return os.path.join(_dir_estado(), nombre)
+
+
+def _dir_sesiones():
+    return os.environ.get("CUPOS_CODEX_SESSIONS") or os.path.expanduser("~/.codex/sessions")
+
+
+def _registro():
+    return os.environ.get("CUPOS_REGISTRO") or os.path.expanduser("~/Library/Caches/agentes/registro.jsonl")
+
+
+# ── archivos ──────────────────────────────────────────────────────────────────
+def _escribir_json(ruta, datos):
+    """Escritura atómica: temporal en la misma carpeta y luego os.replace."""
+    carpeta = os.path.dirname(ruta)
+    os.makedirs(carpeta, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=carpeta, prefix="." + os.path.basename(ruta) + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w") as fh:
+            json.dump(datos, fh, ensure_ascii=False, indent=1)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, ruta)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _leer_json(ruta):
+    """Devuelve (datos, None) o (None, motivo)."""
+    try:
+        with open(ruta) as fh:
+            return json.load(fh), None
+    except FileNotFoundError:
+        return None, "ausente"
+    except (OSError, ValueError) as e:
+        return None, "roto (%s)" % e.__class__.__name__
+
+
+class _Candado:
+    """Candado de proceso para leer-modificar-escribir el interruptor."""
+
+    def __enter__(self):
+        os.makedirs(_dir_estado(), exist_ok=True)
+        self.fh = open(_ruta(".candado"), "w")
+        fcntl.flock(self.fh, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *_):
+        fcntl.flock(self.fh, fcntl.LOCK_UN)
+        self.fh.close()
+
+
+def _anotar(**campos):
+    linea = {"fecha": datetime.now().astimezone().isoformat(timespec="seconds"), "evento": "cupo"}
+    linea.update(campos)
+    try:
+        os.makedirs(os.path.dirname(_registro()), exist_ok=True)
+        with open(_registro(), "a") as fh:
+            fh.write(json.dumps(linea, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
+def _applescript(s):
+    return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def avisar(titulo, texto):
+    AVISOS_ENVIADOS.append((titulo, texto))
+    if os.environ.get("CUPOS_SIN_AVISOS") == "1":
+        return
+    try:
+        subprocess.run(["osascript", "-e", "display notification %s with title %s" % (_applescript(texto), _applescript(titulo))],
+                       capture_output=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+# ── fechas y números ──────────────────────────────────────────────────────────
+def _num(v):
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    return float(v)
+
+
+def _epoch(v):
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return int(v / 1000) if v > 1e11 else int(v)
+    if isinstance(v, str):
+        try:
+            return int(datetime.fromisoformat(v.replace("Z", "+00:00")).timestamp())
+        except ValueError:
+            return None
+    return None
+
+
+def fecha_corta(epoch, hora=False):
+    d = datetime.fromtimestamp(epoch)
+    s = "%d-%s" % (d.day, MESES[d.month - 1])
+    return s + d.strftime(" %H:%M") if hora else s
+
+
+def _hace(segundos):
+    if segundos < 90:
+        return "%d s" % segundos
+    if segundos < 5400:
+        return "%d min" % (segundos // 60)
+    if segundos < 2 * 86400:
+        return "%.0f h" % (segundos / 3600)
+    return "%.0f d" % (segundos / 86400)
+
+
+def _pct(u):
+    return "%d%%" % u if float(u).is_integer() else "%.1f%%" % u
+
+
+# ── lecturas ──────────────────────────────────────────────────────────────────
+def _nombre_ventana(minutos):
+    return {10080: "sem", 300: "5h"}.get(minutos, "%dmin" % minutos)
+
+
+def _ventana(usado, resets_at, minutos):
+    u, r = _num(usado), _epoch(resets_at)
+    if u is None or r is None or not (0 <= u <= 1000) or not isinstance(minutos, int) or isinstance(minutos, bool):
+        return None
+    return {"usado": u, "resets_at": r, "minutos": minutos}
+
+
+def _desconocido(proveedor, motivo):
+    return {"proveedor": proveedor, "conocido": False, "motivo": motivo}
+
+
+def _lectura_codex(rl, fuente, leido_en, origen=None, extra=None):
+    ventanas = {}
+    for clave in ("primary", "secondary"):
+        v = rl.get(clave)
+        if v is None and clave == "secondary":
+            continue
+        if not isinstance(v, dict):
+            return _desconocido("codex", "formato cambiado: rate_limits.%s" % clave)
+        minutos = v.get("window_minutes", v.get("windowDurationMins"))
+        ven = _ventana(v.get("used_percent", v.get("usedPercent")), v.get("resets_at", v.get("resetsAt")), minutos)
+        if ven is None:
+            return _desconocido("codex", "formato cambiado: rate_limits.%s" % clave)
+        ventanas[_nombre_ventana(minutos)] = ven
+    lec = {"proveedor": "codex", "conocido": True, "fuente": fuente, "leido_en": leido_en,
+           "plan": rl.get("plan_type", rl.get("planType")), "ventanas": ventanas}
+    if origen:
+        lec["origen"] = origen
+    if extra:
+        lec.update(extra)
+    return lec
+
+
+def _ultimo_token_count(ruta, cola=512 * 1024):
+    """Último evento token_count con rate_limits.primary; lee primero la cola del archivo."""
+    tam = os.path.getsize(ruta)
+    for desde in ([tam - cola] if tam > cola else []) + [0]:
+        with open(ruta, "rb") as fh:
+            fh.seek(desde)
+            lineas = fh.read().splitlines()
+        if desde:
+            lineas = lineas[1:]  # la primera puede venir cortada
+        for linea in reversed(lineas):
+            if b'"token_count"' not in linea or b'"rate_limits"' not in linea:
+                continue
+            try:
+                ev = json.loads(linea)
+            except ValueError:
+                continue
+            p = ev.get("payload") if isinstance(ev, dict) else None
+            if (isinstance(p, dict) and p.get("type") == "token_count" and isinstance(p.get("rate_limits"), dict)
+                    and p["rate_limits"].get("primary") is not None):
+                return ev
+    return None
+
+
+def leer_codex(max_archivos=20):
+    """Cupo de Codex desde los rollouts. Nunca devuelve 0 % por defecto: si falla, desconocido."""
+    base = _dir_sesiones()
+    archivos = []
+    for ruta in glob.glob(os.path.join(base, "*", "*", "*", "rollout-*.jsonl")):
+        try:
+            archivos.append((os.path.getmtime(ruta), ruta))
+        except OSError:
+            pass
+    if not archivos:
+        return _desconocido("codex", "sin rollouts en %s" % base)
+    for _, ruta in sorted(archivos, reverse=True)[:max_archivos]:
+        try:
+            ev = _ultimo_token_count(ruta)
+        except OSError:
+            continue
+        if ev is not None:
+            return _lectura_codex(ev["payload"]["rate_limits"], "rollout", _epoch(ev.get("timestamp")), ruta)
+    return _desconocido("codex", "ningún token_count con rate_limits en los %d rollouts más recientes" % min(len(archivos), max_archivos))
+
+
+def leer_codex_vivo(timeout=25):
+    """Lectura fresca con `codex app-server` → account/rateLimits/read. None si no responde."""
+    if os.environ.get("CUPOS_SIN_APPSERVER") == "1":
+        return None
+    binario = os.environ.get("CUPOS_CODEX_BIN") or shutil.which("codex") or "/opt/homebrew/bin/codex"
+    try:
+        p = subprocess.Popen([binario, "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                             stderr=subprocess.DEVNULL)
+    except OSError:
+        return None
+    limite = time.time() + timeout
+    buf = b""
+
+    def enviar(o):
+        p.stdin.write((json.dumps(o) + "\n").encode())
+        p.stdin.flush()
+
+    def esperar(id_):
+        nonlocal buf
+        while time.time() < limite:
+            while b"\n" in buf:
+                linea, buf = buf.split(b"\n", 1)
+                try:
+                    m = json.loads(linea)
+                except ValueError:
+                    continue
+                if isinstance(m, dict) and m.get("id") == id_:
+                    return m
+            listos, _, _ = select.select([p.stdout], [], [], max(0.0, limite - time.time()))
+            if not listos:
+                return None
+            trozo = os.read(p.stdout.fileno(), 65536)
+            if not trozo:
+                return None
+            buf += trozo
+        return None
+
+    try:
+        enviar({"id": 0, "method": "initialize", "params": {"clientInfo": {"name": "cupos", "version": "1"}}})
+        if esperar(0) is None:
+            return None
+        enviar({"method": "initialized"})
+        enviar({"id": 1, "method": "account/rateLimits/read", "params": None})
+        r = esperar(1)
+    except (OSError, ValueError):
+        return None
+    finally:
+        try:
+            p.stdin.close()
+            p.terminate()
+            p.wait(5)
+        except (OSError, subprocess.SubprocessError):
+            p.kill()
+    res = (r or {}).get("result")
+    if not isinstance(res, dict) or not isinstance(res.get("rateLimits"), dict):
+        return None
+    lec = _lectura_codex(res["rateLimits"], "app-server", int(time.time()),
+                         extra={"uso_permitido": res.get("ordinaryUsageAllowed")})
+    return lec if lec["conocido"] else None
+
+
+def leer_claude():
+    """Cupo de Claude desde claude.json (lo escribe la barra de estado)."""
+    datos, error = _leer_json(_ruta("claude.json"))
+    if datos is None:
+        return _desconocido("claude", "claude.json %s" % error)
+    try:
+        rl = datos["rate_limits"]
+        ventanas = {}
+        for clave, nombre, minutos in (("five_hour", "5h", 300), ("seven_day", "sem", 10080)):
+            v = rl.get(clave)
+            if v is None:
+                continue
+            ven = _ventana(v.get("used_percentage"), v.get("resets_at"), minutos)
+            if ven is None:
+                raise ValueError(clave)
+            ventanas[nombre] = ven
+        if not ventanas:
+            raise ValueError("sin ventanas")
+    except (KeyError, TypeError, AttributeError, ValueError) as e:
+        return _desconocido("claude", "formato cambiado en claude.json (%s)" % e)
+    return {"proveedor": "claude", "conocido": True, "fuente": "barra", "leido_en": _epoch(datos.get("escrito")),
+            "ventanas": ventanas}
+
+
+def leer(proveedor):
+    _validar(proveedor)
+    return leer_codex() if proveedor == "codex" else leer_claude()
+
+
+def _validar(proveedor):
+    if proveedor not in PROVEEDORES:
+        raise ValueError("proveedor desconocido: %r (usa %s)" % (proveedor, " o ".join(PROVEEDORES)))
+
+
+def usado_efectivo(ventana, ahora):
+    """Una ventana cuyo resets_at ya pasó se da por reiniciada."""
+    return 0.0 if ventana["resets_at"] <= ahora else ventana["usado"]
+
+
+def _peor(lectura, ahora):
+    """(nombre, ventana, usado_efectivo) de la ventana más gastada."""
+    return max(((n, v, usado_efectivo(v, ahora)) for n, v in lectura["ventanas"].items()), key=lambda t: t[2])
+
+
+def costo_estimado(modelo):
+    """Puntos de cupo que se reservan antes de lanzar una tarea (medición del 20-dic-2026)."""
+    return 1 if "astra" in (modelo or "").lower() else 0
+
+
+def agotaria_antes(ventana, ahora):
+    """True si al ritmo medio desde que abrió la ventana el cupo se acaba antes de resets_at."""
+    inicio = ventana["resets_at"] - ventana["minutos"] * 60
+    transcurrido = ahora - inicio
+    if transcurrido <= 0 or ventana["usado"] <= 0 or ventana["resets_at"] <= ahora:
+        return False
+    ritmo = ventana["usado"] / transcurrido  # % por segundo
+    return ahora + (100 - ventana["usado"]) / ritmo < ventana["resets_at"]
+
+
+# ── interruptor ───────────────────────────────────────────────────────────────
+def _cargar_interruptor():
+    datos, error = _leer_json(_ruta("interruptor.json"))
+    if datos is None:
+        return {"proveedores": {}}, (None if error == "ausente" else "interruptor.json " + error)
+    if not isinstance(datos, dict) or not isinstance(datos.get("proveedores"), dict):
+        return {"proveedores": {}}, "interruptor.json con formato cambiado"
+    return datos, None
+
+
+def _estado_prov(inter, proveedor):
+    st = inter["proveedores"].get(proveedor)
+    if not isinstance(st, dict) or st.get("estado") not in ("encendido", "apagado", "prueba"):
+        return {"estado": "encendido"}
+    return st
+
+
+def _poner(inter, proveedor, estado, motivo, accion, **extra):
+    """Cambia el estado en memoria y lo anota si cambió algo."""
+    previo = _estado_prov(inter, proveedor)
+    nuevo = {"estado": estado, "motivo": motivo, "desde": int(time.time()),
+             "resets_at": extra.pop("resets_at", None), "ventana": extra.pop("ventana", None),
+             "forzado": extra.pop("forzado", False)}
+    nuevo.update(extra)
+    if (previo.get("estado"), previo.get("resets_at"), previo.get("forzado", False)) == \
+            (nuevo["estado"], nuevo["resets_at"], nuevo["forzado"]):
+        return False
+    inter["proveedores"][proveedor] = nuevo
+    _anotar(accion=accion, proveedor=proveedor, de=previo.get("estado"), a=estado, motivo=motivo,
+            resets_at=nuevo["resets_at"], forzado=nuevo["forzado"])
+    return True
+
+
+def _guardar_interruptor(inter):
+    inter["actualizado"] = int(time.time())
+    _escribir_json(_ruta("interruptor.json"), inter)
+
+
+def apagar(proveedor, motivo, resets_at=None, ventana=None, forzado=False):
+    _validar(proveedor)
+    with _Candado():
+        inter, _ = _cargar_interruptor()
+        if _poner(inter, proveedor, "apagado", motivo, "forzar" if forzado else "apagar",
+                  resets_at=resets_at, ventana=ventana, forzado=forzado):
+            _guardar_interruptor(inter)
+
+
+def encender(proveedor, motivo, forzado=False, resets_at=None, ventana=None):
+    _validar(proveedor)
+    with _Candado():
+        inter, _ = _cargar_interruptor()
+        if _poner(inter, proveedor, "encendido", motivo, "forzar" if forzado else "encender",
+                  resets_at=resets_at, ventana=ventana, forzado=forzado):
+            _guardar_interruptor(inter)
+
+
+def forzar(proveedor, encendido, motivo="a mano"):
+    """Encendido o apagado manual. Queda anotado en el registro."""
+    _validar(proveedor)
+    if encendido:
+        lec = leer(proveedor)
+        ra = ven = None
+        if lec["conocido"]:
+            ven, v, _ = _peor(lec, time.time())
+            ra = v["resets_at"]
+        encender(proveedor, "forzado: " + motivo, forzado=True, resets_at=ra, ventana=ven)
+    else:
+        apagar(proveedor, "forzado: " + motivo, forzado=True)
+
+
+def disponible(proveedor, costo_estimado_pct=0, ahora=None, lectura=None):
+    """¿Se puede mandar trabajo a este proveedor ahora? Desconocido nunca apaga."""
+    _validar(proveedor)
+    ahora = ahora or time.time()
+    st = _estado_prov(_cargar_interruptor()[0], proveedor)
+    if st["estado"] != "encendido":
+        return False
+    if st.get("forzado"):
+        return True
+    lec = lectura or leer(proveedor)
+    if not lec["conocido"]:
+        return True
+    return _peor(lec, ahora)[2] + costo_estimado_pct < UMBRAL
+
+
+# ── vigilante ─────────────────────────────────────────────────────────────────
+def _cargar_avisos():
+    datos, _ = _leer_json(_ruta("avisos.json"))
+    if not isinstance(datos, dict):
+        datos = {}
+    for clave in ("niveles", "desconocido"):
+        if not isinstance(datos.get(clave), dict):
+            datos[clave] = {}
+    return datos
+
+
+def _lectura_fresca(proveedor, lec, st):
+    """Lectura posterior al reinicio, o None si todavía no hay."""
+    ra = st.get("resets_at") or 0
+    if proveedor == "codex":
+        vivo = leer_codex_vivo()
+        if vivo is not None:
+            return vivo
+    if lec["conocido"] and (lec.get("leido_en") or 0) >= ra:
+        return lec
+    return None
+
+
+def _nombre(proveedor):
+    return proveedor.capitalize()
+
+
+def _vigilar_uno(proveedor, lec, inter, avisos, ahora):
+    st = _estado_prov(inter, proveedor)
+    if not lec["conocido"]:
+        if proveedor not in avisos["desconocido"]:
+            avisos["desconocido"][proveedor] = lec["motivo"]
+            avisar("Cupos: %s sin dato" % _nombre(proveedor),
+                   "No pude leer el cupo (%s). No apago nada." % lec["motivo"])
+            _anotar(accion="desconocido", proveedor=proveedor, motivo=lec["motivo"])
+    elif avisos["desconocido"].pop(proveedor, None) is not None:
+        _anotar(accion="conocido", proveedor=proveedor, motivo="se volvió a leer el cupo")
+
+    if st["estado"] in ("apagado", "prueba"):
+        ra = st.get("resets_at")
+        if (st.get("forzado") and st["estado"] == "apagado") or ra is None or ahora < ra + MARGEN_REINICIO:
+            return
+        fresca = _lectura_fresca(proveedor, lec, st)
+        if fresca is None:
+            _poner(inter, proveedor, "prueba", "pasó el reinicio; espero una lectura fresca", "prueba",
+                   resets_at=ra, ventana=st.get("ventana"))
+            return
+        ventana = st.get("ventana") if st.get("ventana") in fresca["ventanas"] else _peor(fresca, ahora)[0]
+        nuevo_ra = fresca["ventanas"][ventana]["resets_at"]
+        nombre, peor, usado = _peor(fresca, ahora)
+        if usado < UMBRAL and nuevo_ra > ra:
+            _poner(inter, proveedor, "encendido", "reinicio confirmado (%s %s)" % (nombre, _pct(usado)), "encender")
+            avisar("Cupos: %s de vuelta" % _nombre(proveedor), "Se reinició el cupo: %s %s." % (nombre, _pct(usado)))
+        else:
+            ventana_alta = nombre if usado >= UMBRAL else ventana
+            ra_alta = fresca["ventanas"][ventana_alta]["resets_at"]
+            _poner(inter, proveedor, "apagado", "sigue alto tras el reinicio (%s %s)" % (nombre, _pct(usado)),
+                   "apagar", resets_at=ra_alta, ventana=ventana_alta)
+        return
+
+    if not lec["conocido"]:
+        return
+    if st.get("forzado"):
+        v = lec["ventanas"].get(st.get("ventana") or "")
+        if v is None or st.get("resets_at") is None or v["resets_at"] <= st["resets_at"]:
+            return  # forzado a mano dentro de la misma ventana
+        st["forzado"] = False
+        _anotar(accion="fin_forzado", proveedor=proveedor, motivo="se reinició la ventana forzada")
+    nombre, peor, usado = _peor(lec, ahora)
+    if usado >= UMBRAL:
+        _poner(inter, proveedor, "apagado", "%s %s ≥ %d %%" % (nombre, _pct(usado), UMBRAL), "apagar",
+               resets_at=peor["resets_at"], ventana=nombre)
+        avisar("Cupos: %s apagado" % _nombre(proveedor),
+               "%s en %s. Vuelve tras el reinicio (%s)." % (nombre, _pct(usado), fecha_corta(peor["resets_at"], True)))
+        return
+    for n, v in lec["ventanas"].items():
+        u = usado_efectivo(v, ahora)
+        nivel = max([x for x in NIVELES_AVISO if u >= x], default=None)
+        clave = "%s:%s:%d" % (proveedor, n, v["resets_at"])
+        if nivel is None or nivel <= avisos["niveles"].get(clave, 0):
+            continue
+        if nivel == 70 and not agotaria_antes(v, ahora):
+            continue  # a este ritmo alcanza hasta el reinicio
+        avisos["niveles"][clave] = nivel
+        extra = " Al ritmo actual se agota antes del reinicio." if nivel == 70 else ""
+        avisar("Cupos: %s %s %s" % (_nombre(proveedor), n, _pct(u)),
+               "Reinicia el %s.%s" % (fecha_corta(v["resets_at"], True), extra))
+        _anotar(accion="aviso", proveedor=proveedor, ventana=n, nivel=nivel, usado=u, resets_at=v["resets_at"])
+
+
+def vigilar(ahora=None):
+    """Una pasada del vigilante: lee, avisa, apaga y enciende."""
+    ahora = ahora or time.time()
+    with _Candado():
+        inter, error = _cargar_interruptor()
+        avisos = _cargar_avisos()
+        if error:
+            if avisos.get("interruptor_roto") != error:
+                avisos["interruptor_roto"] = error
+                avisar("Cupos: interruptor ilegible", "%s. Lo aparto y sigo con todo encendido." % error)
+                _anotar(accion="desconocido", proveedor="interruptor", motivo=error)
+            try:
+                os.replace(_ruta("interruptor.json"), _ruta("interruptor.json.roto"))
+            except OSError:
+                pass
+        else:
+            avisos.pop("interruptor_roto", None)
+        for proveedor in PROVEEDORES:
+            _vigilar_uno(proveedor, leer(proveedor), inter, avisos, ahora)
+        avisos["niveles"] = {k: v for k, v in avisos["niveles"].items() if int(k.rsplit(":", 1)[1]) > ahora - 86400}
+        _guardar_interruptor(inter)
+        _escribir_json(_ruta("avisos.json"), avisos)
+
+
+# ── consulta ──────────────────────────────────────────────────────────────────
+def estado(ahora=None, vivo=False):
+    ahora = ahora or time.time()
+    inter, error = _cargar_interruptor()
+    salida = {"interruptor_error": error, "proveedores": {}}
+    for proveedor in PROVEEDORES:
+        lec = leer(proveedor)
+        if vivo and proveedor == "codex":
+            lec = leer_codex_vivo() or lec
+        salida["proveedores"][proveedor] = {"interruptor": _estado_prov(inter, proveedor), "lectura": lec,
+                                            "disponible": disponible(proveedor, ahora=ahora, lectura=lec)}
+    return salida
+
+
+def _texto_estado(e, ahora):
+    lineas = []
+    for proveedor, d in e["proveedores"].items():
+        st, lec = d["interruptor"], d["lectura"]
+        cab = "%-7s %-10s" % (_nombre(proveedor), st["estado"] + (" (forzado)" if st.get("forzado") else ""))
+        if not lec["conocido"]:
+            lineas.append("%s desconocido: %s" % (cab, lec["motivo"]))
+            continue
+        partes = []
+        for n, v in lec["ventanas"].items():
+            u = usado_efectivo(v, ahora)
+            nota = "" if u == v["usado"] else " (ya se reinició; último dato %s)" % _pct(v["usado"])
+            partes.append("%s %s, reinicia %s%s" % (n, _pct(u), fecha_corta(v["resets_at"], True), nota))
+        fuente = lec["fuente"]
+        if lec.get("leido_en"):
+            fuente += " hace " + _hace(max(0, ahora - lec["leido_en"]))
+        if lec.get("plan"):
+            fuente += ", plan " + str(lec["plan"])
+        lineas.append("%s %s · %s" % (cab, " · ".join(partes), fuente))
+        if st["estado"] != "encendido" and st.get("motivo"):
+            lineas.append("        motivo: %s" % st["motivo"])
+    if e["interruptor_error"]:
+        lineas.append("Aviso: %s (se toma todo como encendido)" % e["interruptor_error"])
+    return "\n".join(lineas)
+
+
+# ── barra de estado ───────────────────────────────────────────────────────────
+def _color(u):
+    return "\033[31m" if u >= 95 else "\033[33m" if u >= 70 else "\033[32m"
+
+
+def _tramo(etiqueta, u):
+    return "%s %s%s\033[0m" % (etiqueta, _color(u), _pct(u))
+
+
+def barra(texto, ahora=None):
+    """Guarda rate_limits en claude.json y devuelve la línea del semáforo."""
+    ahora = ahora or time.time()
+    try:
+        datos = json.loads(texto) if texto.strip() else {}
+    except ValueError:
+        datos = {}
+    rl = datos.get("rate_limits") if isinstance(datos, dict) else None
+    if isinstance(rl, dict) and rl:
+        try:
+            _escribir_json(_ruta("claude.json"), {"escrito": int(ahora), "rate_limits": rl})
+        except OSError:
+            pass
+    inter = _cargar_interruptor()[0]
+    trozos = []
+    for proveedor, lec in (("claude", leer_claude()), ("codex", leer_codex())):
+        st = _estado_prov(inter, proveedor)
+        if not lec["conocido"]:
+            trozos.append("%s ?" % _nombre(proveedor))
+            continue
+        t = " · ".join(_tramo(n, usado_efectivo(v, ahora)) for n, v in sorted(lec["ventanas"].items(), key=lambda kv: kv[1]["minutos"]))
+        if proveedor == "codex":
+            t += " (%s)" % fecha_corta(_peor(lec, ahora)[1]["resets_at"])
+        if st["estado"] != "encendido":
+            t += " \033[31m%s\033[0m" % ("OFF" if st["estado"] == "apagado" else "prueba")
+        trozos.append("%s %s" % (_nombre(proveedor), t))
+    return " │ ".join(trozos)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Medidor e interruptor de cupo de Claude y Codex.")
+    sub = ap.add_subparsers(dest="orden", required=True)
+    pe = sub.add_parser("estado")
+    pe.add_argument("--json", action="store_true")
+    pe.add_argument("--vivo", action="store_true", help="lee Codex en vivo con codex app-server")
+    sub.add_parser("vigilar")
+    pf = sub.add_parser("forzar")
+    pf.add_argument("proveedor", choices=PROVEEDORES)
+    pf.add_argument("valor", choices=("on", "off"))
+    pf.add_argument("motivo", nargs="*")
+    sub.add_parser("barra")
+    a = ap.parse_args(argv)
+    if a.orden == "barra":
+        try:
+            print(barra(sys.stdin.read()))
+        except Exception:  # la barra nunca debe fallar
+            print("cupos ?")
+        return 0
+    if a.orden == "estado":
+        e = estado(vivo=a.vivo)
+        print(json.dumps(e, ensure_ascii=False, indent=1) if a.json else _texto_estado(e, time.time()))
+    elif a.orden == "vigilar":
+        vigilar()
+    elif a.orden == "forzar":
+        forzar(a.proveedor, a.valor == "on", " ".join(a.motivo) or "a mano")
+        print("%s %s (forzado)" % (_nombre(a.proveedor), "encendido" if a.valor == "on" else "apagado"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -18,7 +18,7 @@ por tarea en % de cupo, que sale de la medición real que está corriendo
 | Proveedor | Fuente | Qué trae | Costo de leerlo |
 |---|---|---|---|
 | Codex | último evento `token_count` del rollout más reciente en `~/.codex/sessions/AAAA/MM/DD/rollout-*.jsonl` | `rate_limits.primary.used_percent` (entero, 1 % de resolución), `window_minutes: 10080` (semanal), `resets_at` (epoch), `plan_type` | cero: es leer un archivo |
-| Codex (confirmación) | `codex app-server`, método JSON-RPC `account/rateLimits/read` tras `initialize` | lo mismo, en vivo | sin turno de modelo; costo cero **por verificar** en la etapa 1 (leer antes y después) |
+| Codex (confirmación) | `codex app-server`, método JSON-RPC `account/rateLimits/read` tras `initialize` | lo mismo, en vivo | sin turno de modelo; medido el 20-dic-2026: 12 llamadas, ningún rollout nuevo y el cupo siguió en 2 % (resolución de 1 %). Se usa solo para la lectura fresca tras un reinicio y en `cupos.py estado --vivo` |
 | Claude | JSON que Claude Code le pasa al script de la barra de estado | `rate_limits.five_hour.used_percentage/resets_at` y `rate_limits.seven_day.used_percentage/resets_at` | cero; solo existe mientras haya una sesión abierta y tras la primera respuesta |
 
 Lo que **no** existe: ningún comando de `claude` que dé el cupo fuera de una sesión, y ningún
