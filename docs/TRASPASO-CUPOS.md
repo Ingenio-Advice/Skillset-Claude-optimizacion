@@ -31,7 +31,7 @@ escribió `~/.local/state/cupos/claude.json`**. Con eso el cupo de Claude queda 
 de E6 no se dispararía nunca. Hay que comprobarlo con `claude` en la terminal antes de E6.
 
 **Pendiente de Juan:**
-1. Fusionar E4 (#50) y E5 (#51). E2 (#47) y E3 (#48) ya están en main y el doctor los reconoce por sus marcas.
+1. Fusionar E5 (#51). E2 (#47), E3 (#48) y E4 (#50) ya están en main y el doctor los reconoce por sus marcas.
 2. Correr `python3 ~/.local/share/kit-cupos/herramientas/kit.py actualizar` (la primera vez, desde el
    worktree: la copia de E1 no trae `kit.py`).
 3. Correr `instalar-cupos.sh --aplicar [--codex] [--reiniciar-mcp]`.
