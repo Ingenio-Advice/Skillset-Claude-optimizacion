@@ -108,11 +108,11 @@ def generar(claude_md, titulos_existentes=(), origen="CLAUDE.md"):
     texto = _BLOQUE_SOLO_CLAUDE.sub("", claude_md)
     secciones = []
     for titulo, lineas in _secciones(texto.splitlines()):
-        if titulo is None:
-            continue  # el título de nivel 1 y lo previo a la primera sección se reemplazan
-        if any(titulo.startswith(s) for s in SECCIONES_SOLO_CLAUDE):
+        if titulo is None:  # lo previo a la primera sección: se conserva, sin el título de nivel 1
+            lineas = [x for x in lineas if not x.startswith("# ")]
+        elif any(titulo.startswith(s) for s in SECCIONES_SOLO_CLAUDE):
             continue
-        if any(titulo.startswith(t) or t.startswith(titulo) for t in titulos_existentes):
+        elif any(titulo.startswith(t) or t.startswith(titulo) for t in titulos_existentes):
             continue
         filtradas = _filtrar_seccion(lineas)
         if any(x.strip() and not x.startswith("#") for x in filtradas):

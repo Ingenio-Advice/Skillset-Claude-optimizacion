@@ -61,6 +61,40 @@ codex app-server (si hay duda)┘          (encendido/apagado por proveedor)    
      modelo lee el motivo y redirige.
    - `UserPromptSubmit`: inyecta `additionalContext` con el semáforo solo desde el 85 %, para no
      gastar contexto cuando todo está en verde.
+6. **`herramientas/revision_codex.py`** (E4): `codex review` como revisor barato antes del push.
+   Complementa al agente `revisor` (Haiku); no lo reemplaza.
+   - Corre `codex exec -s read-only -C <raíz> review -m <modelo> --base main --json -o <tmp>`.
+     Solo lectura; si el comando llegara a llevar una bandera de escritura o de saltar el sandbox,
+     la herramienta se niega antes de lanzarlo.
+   - Nivel por defecto `terra-medium` (`sol-medium` con `--nivel`; `astra-high` solo si se pide).
+   - Antes de lanzar: `cupos.disponible("codex", cupos.costo_estimado(modelo))`. Sin cupo, con
+     el interruptor apagado o sin el binario, sigue sin Codex y lo dice en una línea (código 0).
+   - No envía nada si el repo tiene `.sin-codex` en la raíz (convención para repos privados) o si
+     el diff toca archivos con pinta de secreto (`.env`, llaves, `credentials.json`…).
+   - Los secretos se buscan con `--no-renames` (un `.env` renombrado también cuenta) y también en lo
+     que está sin commit; lo sin commit no viaja (`--base` revisa solo `base...HEAD`) y se avisa.
+   - Devuelve solo los hallazgos (`[P1] título — archivo:línea`, máx. 15 líneas) y una fila en
+     `registro.jsonl` con `tipo: "codex_review"`, tokens, créditos, segundos y el cupo antes y después.
+   - Tokens: `codex exec review` revisa en un subhilo (`source: {subagent: "review"}`) y el `--json`
+     del hilo padre no trae uso. Se leen del rollout de ese subhilo (mismo cwd, escrito tras el
+     arranque). `output_tokens` ya incluye el razonamiento: no se suma dos veces al costo.
+   - Medido el 20-dic-2026 (terra-medium, esta rama): 109 k tokens de entrada (77 k en caché),
+     1 k de salida, ~0,04 USD ≈ 1 crédito, 11 s; cupo semanal de Codex 2,0 % → 2,0 %.
+   - Uso: `python3 herramientas/revision_codex.py [--base main] [--nivel sol-medium] [--repo RUTA]`.
+7. **`herramientas/sincronizar_agents.py`** (E4): reglas compartidas `CLAUDE.md` → `AGENTS.md`.
+   - Por defecto `~/.claude/CLAUDE.md` → `~/.codex/AGENTS.md`; `--repo RUTA` hace lo mismo con
+     el `CLAUDE.md` y el `AGENTS.md` de un repo.
+   - Conserva el preámbulo previo al primer `##` (sin el título `#`).
+   - Filtra lo que solo existe en Claude: las secciones de reparto y escalera de modelos, las
+     zonas `<!-- solo-claude -->…<!-- /solo-claude -->` y las oraciones que nombran agentes, hooks,
+     skills, la app, sesiones o `run_in_background`. Salta las secciones cuyo título ya está en el
+     destino fuera del bloque (las que copia `codex/install.py`).
+   - Añade «Solo para Codex»: no leer secretos, no saltar el sandbox, producción/VPS/SSH/dinero/
+     borrados quedan con Juan, los datos privados no se procesan.
+   - Escribe solo dentro de `<!-- claude-compartido:inicio sha256=… -->` … `<!-- claude-compartido:fin -->`.
+     Lo de fuera queda byte a byte. Sin `--aplicar` solo muestra el diff; con `--aplicar` copia
+     antes el archivo a `AGENTS.md.bak-AAAAmmdd-HHMMSS`. Si la huella no coincide (bloque editado
+     a mano), exige `--forzar`. Marcadores dobles o sueltos: error, no escribe.
 
 ## Medición real (20-dic-2026) y orden de la escalera
 
@@ -151,6 +185,10 @@ Todas usan rollouts y JSON de barra sintéticos; ninguna gasta cupo.
 - Una tarea privada con Claude apagado no va a Codex: falla con un mensaje claro.
 - El archivo de estado roto o ausente da "desconocido". Desconocido nunca apaga y avisa una vez.
 - El hook `PreToolUse` niega `Agent` solo cuando Claude está apagado.
+- E4 (`tests/test_revision_codex.py`, `tests/test_sincronizar_agents.py`): `codex` falso en el
+  PATH; repo con `.sin-codex` → Codex nunca se llama; cupo en 99 % o interruptor apagado → se
+  salta; `.env` en el diff → se salta; bandera prohibida → error. El sincronizador no toca lo que
+  está fuera del bloque, la vista previa no escribe y un bloque editado a mano exige `--forzar`.
 
 ## Etapas de implementación (una por sesión)
 
@@ -158,7 +196,9 @@ Todas usan rollouts y JSON de barra sintéticos; ninguna gasta cupo.
    interruptor, y se verifica que el costo de `app-server` sea cero.
 2. `codex_delegar` en el MCP `local` consultando el interruptor (E2).
 3. El enrutador dentro de `agentes.py` y `resolver_tarea`, con el orden que dicte la medición (E3).
-4. Los hooks `PreToolUse` y `UserPromptSubmit`, y el relevo E6.
+4. `codex review` como revisor barato y el `AGENTS.md` compartido (E4).
+5. Instalador y doctor: un solo comando que instala y revisa todas las piezas (E5).
+6. Los hooks `PreToolUse` y `UserPromptSubmit`, y el relevo a Codex (E6).
 
 ## Dependencias y riesgos
 

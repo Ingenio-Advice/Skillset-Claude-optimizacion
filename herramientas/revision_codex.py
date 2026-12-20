@@ -106,10 +106,50 @@ def usage_codex(stdout):
     return tok
 
 
+def _sesiones_codex():
+    return Path(os.environ.get("CUPOS_CODEX_SESSIONS") or Path.home() / ".codex" / "sessions")
+
+
+def usage_rollout_review(raiz, desde):
+    """`codex exec review` revisa en un subhilo (`source: {subagent: review}`) cuyo uso no sale en el
+    `--json` del hilo padre. Lo busca en los rollouts escritos desde `desde` con el mismo cwd."""
+    tok = {"entrada": 0, "cache": 0, "salida": 0, "razonamiento": 0}
+    try:
+        candidatos = [f for f in _sesiones_codex().glob("*/*/*/rollout-*.jsonl") if f.stat().st_mtime >= desde - 1]
+    except OSError:
+        return tok
+    for f in candidatos:
+        meta, total = None, None
+        try:
+            with open(f, encoding="utf-8", errors="replace") as fh:
+                for linea in fh:
+                    try:
+                        ev = json.loads(linea)
+                    except ValueError:
+                        continue
+                    p = ev.get("payload") or {}
+                    if ev.get("type") == "session_meta" and meta is None:
+                        meta = p
+                    elif p.get("type") == "token_count":
+                        total = ((p.get("info") or {}).get("total_token_usage")) or total
+        except OSError:
+            continue
+        fuente = (meta or {}).get("source")
+        if not (isinstance(fuente, dict) and fuente.get("subagent") == "review"):
+            continue
+        if (meta or {}).get("cwd") != str(raiz) or not total:
+            continue
+        tok["entrada"] += int(total.get("input_tokens") or 0)
+        tok["cache"] += int(total.get("cached_input_tokens") or 0)
+        tok["salida"] += int(total.get("output_tokens") or 0)
+        tok["razonamiento"] += int(total.get("reasoning_output_tokens") or 0)
+    return tok
+
+
 def costo_codex(tok, modelo):
     pin, pcache, pout = PRECIOS[modelo]
     sin_cache = max(tok["entrada"] - tok["cache"], 0)
-    usd = (sin_cache * pin + tok["cache"] * pcache + (tok["salida"] + tok["razonamiento"]) * pout) / 1e6
+    usd = (sin_cache * pin + tok["cache"] * pcache + tok["salida"] * pout) / 1e6
     return round(usd, 6), round(usd * CREDITOS_POR_USD, 3)
 
 
@@ -161,8 +201,19 @@ def resolver_base(raiz, base):
 
 def archivos_cambiados(raiz, base):
     nombres = set()
-    for args in (("diff", "--name-only", base + "...HEAD"), ("diff", "--name-only", "HEAD"),
-                 ("ls-files", "--others", "--exclude-standard")):
+    # --no-renames: un renombrado lista el nombre viejo y el nuevo, para revisar los dos.
+    for args in (("diff", "--name-only", "--no-renames", base + "...HEAD"),) + _SIN_COMMIT:
+        nombres.update(x for x in (_git(raiz, *args) or "").splitlines() if x)
+    return sorted(nombres)
+
+
+_SIN_COMMIT = (("diff", "--name-only", "--no-renames", "HEAD"), ("ls-files", "--others", "--exclude-standard"))
+
+
+def sin_commit(raiz):
+    """Archivos con cambios sin commit: se revisan por secretos, pero `--base` no los manda a Codex."""
+    nombres = set()
+    for args in _SIN_COMMIT:
         nombres.update(x for x in (_git(raiz, *args) or "").splitlines() if x)
     return sorted(nombres)
 
@@ -216,6 +267,8 @@ def hallazgos(stdout, ultimo_mensaje, raiz=None, max_lineas=MAX_LINEAS):
     marcados = [x for x in texto if re.match(r"^\s*(?:[-*]\s*)?\[P[0-3]\]", x)]
     n = len(marcados) if marcados else None
     elegidas = marcados or texto
+    if raiz:
+        elegidas = [x.replace(str(raiz) + "/", "") for x in elegidas]
     lineas = [x.strip()[:200] for x in elegidas[:max_lineas]]
     if len(elegidas) > max_lineas:
         lineas.append("… (%d líneas más)" % (len(elegidas) - max_lineas))
@@ -281,17 +334,19 @@ def revisar(repo=".", base="main", nivel=NIVEL_POR_DEFECTO, timeout=TIMEOUT, sal
     with tempfile.TemporaryDirectory(prefix="revision-codex-") as tmp:
         ultimo = os.path.join(tmp, "ultimo.md")
         cmd = comando(binario, raiz, modelo, esfuerzo, base_real, ultimo)
-        t0 = time.monotonic()
+        t0, inicio = time.monotonic(), time.time()
         codigo, out, err = correr(cmd, str(raiz), timeout)
         segundos = round(time.monotonic() - t0, 1)
         texto = Path(ultimo).read_text(encoding="utf-8", errors="replace") if os.path.exists(ultimo) else ""
     cupo_despues = cupo_codex(cupos)
     tok = usage_codex(out)
+    if not any(tok.values()):
+        tok = usage_rollout_review(raiz, inicio)
     usd, creditos = costo_codex(tok, modelo)
     exito = codigo == 0
     resultado = "ok" if exito else ("timeout" if codigo is None else "error")
     n, lineas = hallazgos(out, texto, raiz) if exito else (None, [])
-    fila = {**base_fila, "prompt_eval_count": tok["entrada"], "eval_count": tok["salida"] + tok["razonamiento"],
+    fila = {**base_fila, "prompt_eval_count": tok["entrada"], "eval_count": tok["salida"],
             "segundos": segundos, "costo_usd": usd, "creditos": creditos, "tokens": tok,
             "resultado": resultado, "exito": exito, "hallazgos": n, "base": base_real,
             "cupo_antes": cupo_antes, "cupo_despues": cupo_despues}
@@ -300,7 +355,7 @@ def revisar(repo=".", base="main", nivel=NIVEL_POR_DEFECTO, timeout=TIMEOUT, sal
     cupo = ""
     if cupo_antes is not None or cupo_despues is not None:
         cupo = " · cupo %s→%s %%" % (_pct(cupo_antes), _pct(cupo_despues))
-    total = tok["entrada"] + tok["salida"] + tok["razonamiento"]
+    total = tok["entrada"] + tok["salida"]
     if not exito:
         motivo = "se pasó de %d s" % timeout if codigo is None else "salió con %s" % codigo
         detalle = (err.strip().splitlines() or [""])[-1][:160]
@@ -313,6 +368,9 @@ def revisar(repo=".", base="main", nivel=NIVEL_POR_DEFECTO, timeout=TIMEOUT, sal
         salida("  Sin hallazgos.")
     for x in lineas:
         salida("  " + x)
+    pendientes = sin_commit(raiz)
+    if pendientes:
+        salida("  Ojo: %d archivo(s) sin commit no entraron en la revisión (solo %s...HEAD)." % (len(pendientes), base_real))
     return 0, fila
 
 

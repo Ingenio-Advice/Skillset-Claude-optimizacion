@@ -68,6 +68,11 @@ class Filtro(unittest.TestCase):
                       "La suite completa va de noche.", "## Orden: dónde vive cada cosa"):
             self.assertIn(queda, self.cuerpo, queda)
 
+    def test_conserva_el_preambulo_sin_el_h1(self):
+        cuerpo = sa.generar("# Proyecto X\nUsa siempre la rama main del cliente.\n\n## Disciplina de contexto\n- Lee poco.\n")
+        self.assertIn("Usa siempre la rama main del cliente.", cuerpo)
+        self.assertNotIn("# Proyecto X", cuerpo)
+
     def test_reglas_solo_codex(self):
         self.assertIn("## Solo para Codex", self.cuerpo)
         for regla in ("~/.codex/auth.json", "--dangerously-bypass-approvals-and-sandbox",

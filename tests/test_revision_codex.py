@@ -29,8 +29,19 @@ with open(salida, "w") as fh:
 print(json.dumps({"type": "thread.started", "thread_id": "x"}))
 if os.environ.get("FALSO_FINDINGS"):
     print(json.dumps({"type": "item.completed", "item": {"review_output": {"findings": json.loads(os.environ["FALSO_FINDINGS"])}}}))
-print(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 20000, "cached_input_tokens": 8000,
-                  "output_tokens": 900, "reasoning_output_tokens": 300}}))
+if os.environ.get("FALSO_SUBHILO"):
+    cwd = argv[argv.index("-C") + 1]
+    carpeta = os.path.join(os.environ["CUPOS_CODEX_SESSIONS"], "2026", "12", "20")
+    os.makedirs(carpeta, exist_ok=True)
+    with open(os.path.join(carpeta, "rollout-2026-12-20T09-00-00-review.jsonl"), "w") as fh:
+        fh.write(json.dumps({"type": "session_meta", "payload": {"cwd": cwd, "source": {"subagent": "review"}}}) + "\n")
+        fh.write(json.dumps({"type": "event_msg", "payload": {"type": "token_count", "info": {"total_token_usage": {
+            "input_tokens": 50000, "cached_input_tokens": 30000, "output_tokens": 700,
+            "reasoning_output_tokens": 50}}}}) + "\n")
+    print(json.dumps({"type": "turn.completed"}))
+else:
+    print(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 20000, "cached_input_tokens": 8000,
+                      "output_tokens": 900, "reasoning_output_tokens": 300}}))
 '''
 
 
@@ -52,7 +63,7 @@ class Base(unittest.TestCase):
             fh.write(CODEX_FALSO)
         os.chmod(falso, os.stat(falso).st_mode | stat.S_IEXEC)
         for var in ("REVISION_CODEX_BIN", "CUPOS_CODEX_BIN", "LOCAL_CODEX_BIN", "CUPOS_PY",
-                    "FALSO_FALLA", "FALSO_FINDINGS", "FALSO_MENSAJE"):
+                    "FALSO_FALLA", "FALSO_FINDINGS", "FALSO_MENSAJE", "FALSO_SUBHILO"):
             os.environ.pop(var, None)
         os.environ.update({
             "PATH": bin_dir + os.pathsep + os.environ["PATH"],
@@ -130,7 +141,7 @@ class Revision(Base):
         reg = self.registro()[-1]
         self.assertEqual(reg["tipo"], "codex_review")
         self.assertEqual(reg["prompt_eval_count"], 20000)
-        self.assertEqual(reg["eval_count"], 1200)
+        self.assertEqual(reg["eval_count"], 900)
         self.assertEqual(reg["cupo_antes"], 12)
         self.assertEqual(reg["hallazgos"], 1)
         self.assertGreater(reg["creditos"], 0)
@@ -200,6 +211,32 @@ class Negativas(Base):
         self.revisar()
         self.assertEqual(self.llamadas(), [])
         self.assertIn("sin cambios", self.lineas[0])
+
+    def test_lee_tokens_del_subhilo_de_review(self):
+        os.environ["FALSO_SUBHILO"] = "1"
+        codigo, fila = self.revisar()
+        self.assertEqual(codigo, 0)
+        reg = self.registro()[-1]
+        self.assertEqual(reg["prompt_eval_count"], 50000)
+        self.assertEqual(reg["eval_count"], 700)
+
+    def test_secreto_renombrado_no_sale(self):
+        _git(self.repo, "checkout", "-q", "main")
+        self.escribir(".env", "CLAVE=x\n")
+        _git(self.repo, "add", "-A")
+        _git(self.repo, "commit", "-qm", "env")
+        _git(self.repo, "checkout", "-q", "-b", "claude/renombra")
+        _git(self.repo, "mv", ".env", "notas.txt")
+        _git(self.repo, "commit", "-qm", "renombra")
+        codigo, fila = self.revisar()
+        self.assertEqual(self.llamadas(), [])
+        self.assertEqual(fila["resultado"], "secretos")
+
+    def test_avisa_cambios_sin_commit(self):
+        self.escribir("b.py", "y = 1\n")
+        codigo, _ = self.revisar()
+        self.assertEqual(codigo, 0)
+        self.assertTrue(any("sin commit" in x for x in self.lineas), self.lineas)
 
     def test_bandera_prohibida_aborta(self):
         with self.assertRaises(RuntimeError):
