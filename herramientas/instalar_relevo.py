@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Registra los hooks del relevo en settings.json del perfil seleccionado."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shlex
+import shutil
+import sys
+import tempfile
+import uuid
+
+
+def _paths():
+    kit = Path(os.environ.get('KIT_DIR') or Path(__file__).resolve().parent.parent).expanduser().resolve()
+    profile_raw = Path(os.environ.get('CLAUDE_CONFIG_DIR') or '~/.claude').expanduser()
+    state_raw = Path(os.environ.get('CUPOS_DIR') or '~/.local/state/cupos').expanduser()
+    if profile_raw.is_symlink() or state_raw.is_symlink():
+        raise ValueError('ruta simbólica rechazada')
+    profile = profile_raw.resolve()
+    state = state_raw.resolve()
+    return kit, profile / 'settings.json', state / 'relevo-hooks.json'
+
+
+def _safe(path):
+    for part in (path, *path.parents):
+        if part.is_symlink():
+            raise ValueError('ruta simbólica rechazada')
+
+
+def _read_json(path, default):
+    _safe(path)
+    if not path.exists():
+        return default
+    with path.open(encoding='utf-8') as fh:
+        return json.load(fh)
+
+
+def _atomic(path, data):
+    _safe(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    _safe(path)
+    fd, name = tempfile.mkstemp(prefix='.relevo-', dir=path.parent)
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+            json.dump(data, fh, ensure_ascii=False, indent=2)
+            fh.write('\n')
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(name, path)
+    finally:
+        if os.path.exists(name):
+            os.unlink(name)
+
+
+def _backup(path):
+    if path.exists():
+        target = path.with_name(path.name + '.relevo-' + uuid.uuid4().hex + '.bak')
+        _safe(target)
+        with path.open('rb') as src, target.open('xb') as dst:
+            os.chmod(target, 0o600)
+            shutil.copyfileobj(src, dst)
+
+
+def _spec(kit):
+    python = str(Path(shutil.which('python3') or sys.executable).absolute())
+    def command(name):
+        return shlex.join([python, str(kit / 'hooks' / name)])
+    return [
+        ('UserPromptSubmit', None, command('cupos-turno.py'), 10),
+        ('PreToolUse', 'Agent|Task', command('cupos-agente.py'), 5),
+        ('PreToolUse', None, command('cupos-turno.py'), 10),
+        ('StopFailure', '^rate_limit$', command('cupos-turno.py'), 10),
+    ]
+
+
+def _valid(settings):
+    if not isinstance(settings, dict):
+        raise ValueError('settings.json debe ser un objeto')
+    hooks = settings.setdefault('hooks', {})
+    if not isinstance(hooks, dict):
+        raise ValueError('hooks debe ser un objeto')
+    for event, groups in hooks.items():
+        if not isinstance(groups, list):
+            raise ValueError('grupo de hooks inválido')
+        for group in groups:
+            if not isinstance(group, dict) or not isinstance(group.get('hooks'), list):
+                raise ValueError('grupo de hooks inválido')
+            if 'matcher' in group and not isinstance(group['matcher'], str):
+                raise ValueError('matcher inválido')
+            if any(not isinstance(h, dict) for h in group['hooks']):
+                raise ValueError('hook inválido')
+    return hooks
+
+
+def _matches(event, group, hook, spec, kit):
+    wanted_event, matcher, command, _ = spec
+    if event != wanted_event or group.get('matcher') != matcher or hook.get('type') != 'command':
+        return False
+    if hook.get('command') == command:
+        return True
+    # Acepta el comando histórico y rutas estables de Python 3 en cualquier evento.
+    try:
+        args = shlex.split(hook.get('command', ''))
+    except (ValueError, TypeError):
+        return False
+    # El instalador histórico del Mac verifica que el archivo exista antes de
+    # ejecutar Python. Reconoce solo esa guarda completa, sin evaluar el shell.
+    if (args and args[0].startswith('f=') and args[0].endswith(';') and
+            args[1:] == ['[', '-f', '$f', ']', '||', 'exit', '0;', 'exec', 'python3', '$f']):
+        args = ['python3', args[0][2:-1]]
+    if len(args) != 2 or not (Path(args[0]).name == 'python3' or
+                                  Path(args[0]).name.startswith('python3.')):
+        return False
+    old = args[1].replace('${HOME}', str(Path.home())).replace('$HOME', str(Path.home()))
+    return Path(old).expanduser().resolve() == (kit / 'hooks' / Path(shlex.split(command)[1]).name).resolve()
+
+
+def _present(hooks, spec, kit):
+    event = spec[0]
+    return any(_matches(event, group, hook, spec, kit)
+               for group in hooks.get(event, []) for hook in group['hooks'])
+
+
+def _owned_key(event, matcher, command):
+    return {'event': event, 'matcher': matcher, 'command': command}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--aplicar', action='store_true')
+    modes.add_argument('--comprobar', action='store_true')
+    modes.add_argument('--quitar', action='store_true')
+    args = parser.parse_args(argv)
+    try:
+        kit, settings_path, marker_path = _paths()
+        settings = _read_json(settings_path, {})
+        hooks = _valid(settings)
+        marker = _read_json(marker_path, {'owned': []})
+        if not isinstance(marker, dict) or not isinstance(marker.get('owned'), list):
+            raise ValueError('marcador inválido')
+        specs = _spec(kit)
+        if args.aplicar and not all((kit / 'hooks' / name).is_file()
+                                    for name in ('cupos-turno.py', 'cupos-agente.py')):
+            raise ValueError('faltan hooks del kit')
+        missing = [spec for spec in specs if not _present(hooks, spec, kit)]
+        if args.comprobar:
+            activo = not missing and marker.get('activo', True)
+            print('relevo completo' if activo else 'relevo incompleto')
+            return 0 if activo else 1
+        if args.quitar:
+            owned = marker['owned']
+            changed = False
+            for event, groups in list(hooks.items()):
+                kept = []
+                for group in groups:
+                    remaining = []
+                    for hook in group['hooks']:
+                        key = _owned_key(event, group.get('matcher'), hook.get('command'))
+                        if key in owned and hook.get('type') == 'command':
+                            changed = True
+                        else:
+                            remaining.append(hook)
+                    if remaining or not group['hooks'] or len(remaining) == len(group['hooks']):
+                        if len(remaining) != len(group['hooks']):
+                            group = {**group, 'hooks': remaining}
+                        kept.append(group)
+                if kept != groups:
+                    if kept:
+                        hooks[event] = kept
+                    else:
+                        del hooks[event]
+            if changed:
+                _backup(settings_path)
+                _atomic(settings_path, settings)
+            # Si UserPromptSubmit ya existía en E6, se conserva pero sin lanzar Codex.
+            _atomic(marker_path, {'owned': [], 'activo': False})
+            print('hooks propios retirados' if changed else 'sin hooks propios')
+            return 0
+        if not args.aplicar:
+            print(f'vista previa: {len(missing)} hooks por añadir')
+            return 0
+        if not missing:
+            if not marker.get('activo', True):
+                _atomic(marker_path, {**marker, 'activo': True})
+            print('relevo ya instalado')
+            return 0
+        for event, matcher, command, timeout in missing:
+            group = {'hooks': [{'type': 'command', 'command': command, 'timeout': timeout}]}
+            if matcher is not None:
+                group['matcher'] = matcher
+            hooks.setdefault(event, []).append(group)
+            key = _owned_key(event, matcher, command)
+            if key not in marker['owned']:
+                marker['owned'].append(key)
+        _backup(settings_path)
+        _atomic(settings_path, settings)
+        _atomic(marker_path, {**marker, 'activo': True})
+        print(f'{len(missing)} hooks añadidos')
+        return 0
+    except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+        print(f'error de configuración: {type(exc).__name__}', file=sys.stderr)
+        return 2
+
+
+if __name__ == '__main__':
+    sys.exit(main())

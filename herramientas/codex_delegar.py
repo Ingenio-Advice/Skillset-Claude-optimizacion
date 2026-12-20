@@ -29,6 +29,7 @@ import shutil
 import signal
 import subprocess
 import tempfile
+import threading
 import time
 import uuid
 
@@ -207,7 +208,8 @@ def negado(motivo, detalle, nivel="", modo="", privado=False, registrar=None, ta
 
 
 def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=False, timeout_s=None,
-                  registrar=None, tarea_id=None):
+                  registrar=None, tarea_id=None, on_thread_started=None, env_extra=None,
+                  reglas_extra=""):
     """Delega `tarea` a `codex exec` en la carpeta `cwd` y devuelve un dict (nunca lanza).
 
     nivel: terra-medium | sol-medium | astra-high. escribir=False → sandbox read-only;
@@ -284,18 +286,50 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
             cmd[-1:-1] = ["-c", "sandbox_workspace_write.network_access=false"]
         try:
             p = subprocess.Popen(cmd, cwd=carpeta, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                 stderr=subprocess.PIPE, encoding="utf-8", errors="replace",
-                                 start_new_session=True)
+                                 stderr=subprocess.PIPE if on_thread_started is None else subprocess.DEVNULL,
+                                 encoding="utf-8", errors="replace",
+                                 start_new_session=True,
+                                 env={**os.environ, **(env_extra or {})})
         except OSError as e:
             return negado("sin_codex", f"no se pudo lanzar codex ({e}).", **neg)
         expiro = False
-        try:
-            out, err = p.communicate(tarea + REGLAS, timeout=limite)
-        except subprocess.TimeoutExpired:
-            expiro = True
-            with contextlib.suppress(ProcessLookupError, PermissionError):
-                os.killpg(p.pid, signal.SIGKILL)
-            out, err = p.communicate()
+        thread_id = None
+        if on_thread_started is None:
+            try:
+                out, err = p.communicate(tarea + REGLAS + reglas_extra, timeout=limite)
+            except subprocess.TimeoutExpired:
+                expiro = True
+                with contextlib.suppress(ProcessLookupError, PermissionError):
+                    os.killpg(p.pid, signal.SIGKILL)
+                out, err = p.communicate()
+        else:
+            # El callback permite confirmar una sesión real antes de que termine el trabajo.
+            lineas = []
+            def leer_eventos():
+                nonlocal thread_id
+                for linea in p.stdout:
+                    lineas.append(linea)
+                    try:
+                        evento = json.loads(linea)
+                        if evento.get("type") == "thread.started":
+                            identificador = str(uuid.UUID(evento.get("thread_id", "")))
+                            thread_id = identificador
+                            on_thread_started(identificador)
+                    except (ValueError, TypeError, AttributeError):
+                        pass
+            lector = threading.Thread(target=leer_eventos, daemon=True)
+            lector.start()
+            try:
+                p.stdin.write(tarea + REGLAS + reglas_extra)
+                p.stdin.close()
+                p.wait(timeout=limite)
+            except subprocess.TimeoutExpired:
+                expiro = True
+                with contextlib.suppress(ProcessLookupError, PermissionError):
+                    os.killpg(p.pid, signal.SIGKILL)
+                p.wait()
+            lector.join(timeout=2)
+            out, err = "".join(lineas), ""
         respuesta = ""
         if os.path.exists(ultimo):
             with open(ultimo, encoding="utf-8", errors="replace") as f:
@@ -317,6 +351,8 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
            "usd_equivalente": usd, "creditos": creditos,
            "cupo_codex_pct": {"antes": cupo_antes, "despues": cupo_despues},
            "respuesta": respuesta[-MAX_RESPUESTA:], "tarea_id": tid}
+    if thread_id:
+        res["thread_id"] = thread_id
     if resultado == "timeout":
         res["error"] = f"pasó el tiempo máximo ({limite} s): se mató el proceso."
     elif resultado == "error":

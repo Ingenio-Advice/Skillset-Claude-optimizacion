@@ -54,12 +54,9 @@ codex app-server (si hay duda)┘          (encendido/apagado por proveedor)    
      ocurre cuando Claude no responde.
    - La herramienta nueva `codex_delegar` del MCP `local` (etapa E2) pregunta `disponible("codex")`
      antes de lanzar `codex exec`.
-5. **Hooks de Claude** (hechos en E6; detalle en «Hooks de Claude y relevo (E6)»):
-   - `PreToolUse` en `Agent|Task`: si Claude está apagado, niega el subagente y el motivo manda a
-     `codex_delegar` o a los modelos locales. La documentación permite negar, no redirigir; el
-     modelo lee el motivo y redirige.
-   - `UserPromptSubmit`: inyecta `additionalContext` solo desde el 90 % o con Claude apagado, para
-     no gastar contexto cuando todo está en verde. Al cruzar el 98 % escribe el relevo.
+5. **Hooks de Claude (E6 y E7)**. Desde el 90 % avisan. Al 98 % un control local
+   pasa el pedido apto a una sesión nueva de Codex y detiene ese trabajo en Claude.
+   Si Codex tampoco tiene cupo, siguen disponibles los modelos locales.
 6. **`herramientas/revision_codex.py`** (E4): `codex review` como revisor barato antes del push.
    Complementa al agente `revisor` (Haiku); no lo reemplaza.
    - Corre `codex exec -s read-only -C <raíz> review -m <modelo> --base main --json -o <tmp>`.
@@ -195,53 +192,78 @@ Cada cambio de estado se anota en `~/Library/Caches/agentes/registro.jsonl`, el 
   tocan el aprendizaje por tipo (que solo lee `evento: "intento"`).
 - `agentes.py ahorro` separa tokens locales y de Codex y cuenta qué proveedor terminó cada subtarea.
 
-## Hooks de Claude y relevo (E6)
+## Relevo automático de Claude a Codex (E7)
 
-Archivos: `hooks/cupos-agente.py` (`PreToolUse`), `hooks/cupos-turno.py` (`UserPromptSubmit` y
-relevo) y `hooks/_cupos.py` (carga `herramientas/cupos.py` por `importlib`; `CUPOS_PY` lo cambia en
-pruebas). Solo leen `interruptor.json` y `claude.json`: sin red ni `app-server`. Ante cualquier
-error dejan pasar todo (salen con 0 y sin salida). Un `interruptor.json` roto cuenta como encendido,
-igual que en E1, y decide la lectura.
+Juan sigue trabajando en Claude Code. Al llegar al 98 % de la ventana de cinco horas
+o de la semana, el siguiente control con un pedido pendiente abre una sesión persistente
+de Codex. La app del Mac intenta mostrarla al terminar. No hace falta escribir «delega»
+ni copiar el texto a otro chat. Una conversación ociosa no se reanuda por su cuenta.
 
-**`cupos-agente.py`** (matcher `Agent|Task`, < 100 ms). Niega solo cuando
-`cupos.disponible("claude")` es falso. Encendido o desconocido: pasa. El motivo dice el uso y la
-hora de reinicio (o el motivo del interruptor si se apagó a mano) y manda la tarea a
-`codex_delegar` (`mcp__local__codex_delegar`) o, si es corta, a `local_*`. Recuerda que lo privado
-(`privado: true`) se queda en los modelos locales o falla. Bash, Read, Edit y las herramientas MCP
-no se tocan.
+### Cuándo se activa
 
-**`cupos-turno.py`** (cada turno). Bajo 90 % no inyecta nada. Desde 90 % o con Claude apagado
-inyecta un bloque corto (< 1,5 k caracteres): «Quedan X % y se reinicia el …», los agentes van a
-`codex_delegar`, lo privado no va a Codex, respuestas cortas. Si Codex también está apagado lo dice
-y deja solo los modelos locales.
+- La barra de Claude deja el consumo en `~/.local/state/cupos/claude.json`. El control
+  consulta esa lectura y el interruptor del kit. Una lectura ausente o vencida, un apagado
+  manual sin lectura suficiente o `forzar claude on` no disparan el relevo.
+- `UserPromptSubmit` entrega el pedido al llegar y lo bloquea en Claude si Codex lo toma.
+  Si el cruce ocurre trabajando, `PreToolUse` deniega la siguiente herramienta y detiene
+  el turno. Ante `StopFailure` con `rate_limit` también se intenta retomar si se cumple
+  el umbral. El control de E6 para subagentes `Agent|Task` se conserva.
+- En mitad de un turno se necesita un pedido recuperable de la misma sesión. Se pasa
+  el último pedido escrito, sin enviar la conversación completa, las salidas de herramientas
+  ni los adjuntos. Un «sigue» puede recuperar el pedido inmediatamente anterior si es apto.
+  Codex comprueba lo pendiente en la carpeta. Los acuerdos que solo constan en mensajes
+  anteriores pueden faltar en la sesión nueva.
+- Sin cupo de Codex se omite la ejecución. Si falla el inicio se conserva el aviso de E6
+  y, para un pedido de texto apto al entrar, un `TRASPASO.md` de respaldo por ventana.
+  Este archivo solo incluye el pedido actual y el estado de Git. Un arranque confirmado
+  no modifica ese archivo.
 
-**Relevo al 98 %.** Lo dispara `UserPromptSubmit`: corre en el Mac antes de llamar al modelo, una vez
-por turno, y trae `cwd` y `transcript_path`. Condición: Claude apagado y lectura ≥ 98 % (con
-`forzar claude on`, o apagado a mano sin lectura, no hay relevo).
-- Escribe `TRASPASO.md` en la raíz del repo (`git rev-parse --show-toplevel`) entre
-  `<!-- relevo-cupos:inicio -->` y `<!-- relevo-cupos:fin -->`. Si el archivo ya existe, conserva lo
-  demás: el bloque va arriba, o reemplaza el bloque anterior. Fuera de un repo va a
-  `~/.local/state/cupos/traspasos/TRASPASO-<sesión>.md`.
-- Contenido: carpeta, rama, último commit, commits sin subir, últimos pedidos del usuario (de la
-  cola del transcript), extracto de la última respuesta, el plan (TodoWrite o `update_plan`),
-  archivos con cambios sin commit y el siguiente paso. Con eso la app de Codex retoma.
-- Se hace una vez por ventana: la marca `ventana:resets_at:repo` queda en
-  `~/.local/state/cupos/relevo.json` (bajo `flock`). Avisa a Juan una vez con `cupos.avisar` y anota
-  `accion: "relevo"` en el registro. Ese turno el contexto pide al modelo completar el bloque con el
-  siguiente paso real.
+### Qué puede cambiar
 
-**Apagado de emergencia**: crear `~/.claude/apagar-hooks/cupos-agente` o
-`~/.claude/apagar-hooks/cupos-turno` (vacíos) desactiva cada hook sin tocar `settings.json`.
+`herramientas/relevo_codex.py` usa el conector del kit y `gpt-6.1-terra` con esfuerzo medio.
+El proceso se ejecuta separado de Claude. El modo habitual es `read-only`. Una petición
+explícita de edición puede usar `workspace-write` sin red en la raíz de una rama `codex/*`.
 
-**Registro en `~/.claude/settings.json`** (lo hace el instalador de E5; `$KIT` =
-`~/.local/share/kit-cupos`):
+En `main` o `claude/*`, `carpeta_relevo.py` prepara una carpeta hermana con una rama
+`codex/relevo-…` desde el último commit de la tarea, si incluye el último `main` conocido
+localmente. No cambia de rama en la carpeta de Claude. Puede trasladar al nuevo árbol
+modificaciones de código ya versionado, sin alterar el índice original. Si hay archivos
+nuevos, eliminados, cambios ajenos a código admitido o una base atrasada, Codex sigue en
+lectura e indica qué quedaría pendiente. Las carpetas de relevo quedan disponibles para
+revisión. Este mecanismo no publica cambios ni fusiona ramas.
 
-```json
-"PreToolUse": [{"matcher": "Agent|Task", "hooks": [{"type": "command",
-  "command": "python3 \"$HOME/.local/share/kit-cupos/hooks/cupos-agente.py\"", "timeout": 5}]}],
-"UserPromptSubmit": [{"hooks": [{"type": "command",
-  "command": "python3 \"$HOME/.local/share/kit-cupos/hooks/cupos-turno.py\"", "timeout": 10}]}]
+No se delegan adjuntos, pedidos identificados como privados o peligrosos, carpetas con
+`.sin-codex` en su ruta ni árboles internos de Claude. La detección por texto es preventiva
+y no identifica todo dato sensible. Para excluir un proyecto confidencial completo se
+usa `.sin-codex` en su raíz. Se conservan las reglas sobre secretos, dinero, borrados y
+producción. Codex utiliza el cupo de la cuenta conectada.
+
+### Cómo comprobarlo o desactivarlo
+
+El manifiesto incluye E7. Para registrar únicamente el relevo con el kit actualizado
+se usa el instalador siguiente. Sin argumentos muestra una vista previa.
+
+```sh
+python3 ~/.local/share/kit-cupos/herramientas/instalar_relevo.py --aplicar
+python3 ~/.local/share/kit-cupos/herramientas/instalar_relevo.py --comprobar
 ```
+
+Se guarda una copia privada de `~/.claude/settings.json` antes de cambiarlo y se respetan
+los controles existentes. `--quitar` retira solo los agregados por este instalador y apaga
+el arranque desde el control anterior. `CUPOS_SIN_RELEVO_CODEX=1` lo suspende para un
+proceso. El archivo `~/.claude/apagar-hooks/cupos-turno` apaga el control de turno completo.
+
+Cada pedido se identifica por sesión de Claude, ventana, reinicio y texto. Repetirlo en
+esa ventana reutiliza la referencia. Los trabajos de una carpeta esperan su turno.
+El control espera hasta cuatro segundos la confirmación `thread.started`. Si sigue
+pendiente, frena el turno duplicado y deja que el proceso termine en segundo plano.
+En `~/.local/state/cupos/sesiones-codex/` queda un JSON por pedido con estado, motivo,
+identificador del hilo cuando lo hay, carpeta alternativa si aplica y métricas al terminar.
+El texto del pedido se entrega por una tubería y no se guarda en ese JSON. La sesión
+persiste en Codex y puede abrirse con `codex://threads/<thread_id>`.
+
+Véanse la [referencia de controles de Claude Code](https://code.claude.com/docs/en/hooks)
+y la [ejecución no interactiva de Codex](https://developers.openai.com/codex/noninteractive/).
 
 ## Pruebas, en el mismo commit que cada pieza
 
@@ -266,6 +288,10 @@ Todas usan rollouts y JSON de barra sintéticos; ninguna gasta cupo.
 - E6: `tests/test_cupos_hooks.py` (20 pruebas, `CUPOS_DIR` temporal, `CUPOS_SIN_AVISOS=1`,
   `CUPOS_SIN_APPSERVER=1`): encendido, apagado, desconocido, interruptor roto, cruce del 98 % que
   escribe `TRASPASO.md` una sola vez y avisa una vez, y `PreToolUse` en menos de 100 ms.
+
+- E7 usa `tests/test_relevo_*.py` y `tests/test_instalar_relevo.py`. Simula cupos, sesiones
+  y binarios en directorios temporales. Comprueba el corte, la privacidad, el aislamiento,
+  la exclusión entre sesiones y la reinstalación sin duplicar entradas.
 
 ## Uso de `codex_delegar` (E2)
 
@@ -338,7 +364,8 @@ Ojo: casi todo el costo es la entrada fija de Codex (instrucciones y `AGENTS.md`
 3. El enrutador dentro de `agentes.py` (E3, hecho) y `resolver_tarea` (pendiente).
 4. `codex review` como revisor barato y el `AGENTS.md` compartido (E4).
 5. Instalador y doctor: un solo comando que instala y revisa todas las piezas (E5).
-6. Los hooks `PreToolUse` y `UserPromptSubmit`, y el relevo a Codex (E6, hecho).
+6. Los hooks `PreToolUse` y `UserPromptSubmit`, y el traspaso escrito (E6).
+7. La sesión automática de Codex y la entrega a mitad del turno (E7).
 
 ## Dependencias y riesgos
 

@@ -30,6 +30,7 @@ class Base(unittest.TestCase):
             "CUPOS_REGISTRO": self.registro,
             "CUPOS_SIN_AVISOS": "1",
             "CUPOS_SIN_APPSERVER": "1",
+            "CUPOS_SIN_RELEVO_CODEX": "1",
             "CLAUDE_CONFIG_DIR": os.path.join(d, "claude"),
         })
         self.ahora = time.time()
@@ -228,10 +229,11 @@ class Relevo(Base):
         with open(traspaso) as fh:
             texto = fh.read()
         for esperado in ("relevo-cupos:inicio", "relevo-cupos:fin", "claude/prueba", "modulo.py",
-                         "y ahora la columna", "Arregla el cálculo de la viga", "Voy con el cálculo",
-                         "[x] Leer el módulo", "[~] Corregir la fórmula", "Seguir con: Corregir la fórmula",
+                         "y ahora la columna",
                          "sesion-1234", "privados"):
             self.assertIn(esperado, texto)
+        for anterior in ("Arregla el cálculo de la viga", "Voy con el cálculo", "Corregir la fórmula"):
+            self.assertNotIn(anterior, texto)
         self.assertNotIn("ruido", texto)
         self.assertNotIn("salida larga", texto)
         self.assertEqual(len(self.relevos()), 1)
@@ -241,7 +243,6 @@ class Relevo(Base):
 
         # turnos siguientes: no reescribe ni vuelve a avisar, pero sigue diciendo dónde está
         mtime = os.path.getmtime(traspaso)
-        time.sleep(0.01)
         ctx2 = self.contexto(self.turno(cwd=raiz, prompt="otra cosa"))
         self.assertIn(traspaso, ctx2)
         self.assertEqual(os.path.getmtime(traspaso), mtime)

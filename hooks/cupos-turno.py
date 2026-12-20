@@ -1,19 +1,13 @@
 #!/usr/bin/env python3
-"""UserPromptSubmit: semáforo de cupo para el modelo principal y relevo a Codex (etapa E6).
+"""Hooks de cupos: UserPromptSubmit, PreToolUse y StopFailure.
 
 - Caso normal (Claude encendido y por debajo del 90 %, o cupo desconocido): no imprime nada,
   para no gastar contexto.
 - Claude apagado o ≥ 90 %: inyecta un `additionalContext` corto con las reglas para seguir
   (agentes → `codex_delegar`, lo privado → modelos locales o falla, cuánto queda y cuándo vuelve).
-- Relevo: la primera vez que la ventana más gastada de Claude llega al 98 %, escribe un bloque
-  de traspaso en TRASPASO.md de la raíz del repo de trabajo (qué se hacía, rama, archivos y
-  siguiente paso) para seguir desde la app de Codex, y avisa con la notificación del vigilante.
-  Una marca en <CUPOS_DIR>/relevo.json por (ventana, resets_at, repo) evita repetirlo en cada turno.
-  Si TRASPASO.md ya existe, el bloque va arriba entre marcadores y el resto se conserva.
-
-Por qué este hook y no PreToolUse: corre en la máquina antes de llamar al modelo, así que funciona
-aunque Claude ya no pueda responder; corre una vez por turno, trae `transcript_path` y `cwd`, y
-no carga el presupuesto de 100 ms del PreToolUse.
+- Al 98 %, un pedido apto pasa a una sesión persistente de Codex. El control del
+  turno o de la herramienta impide que ambos lo ejecuten. Si no hay relevo, el
+  aviso y TRASPASO.md de E6 siguen disponibles para pedidos no sensibles.
 
 Fail-open: ante cualquier error sale con código 0 sin imprimir nada.
 Apagar el hook: archivo ~/.claude/apagar-hooks/cupos-turno.
@@ -32,6 +26,9 @@ INICIO = "<!-- relevo-cupos:inicio -->"
 FIN = "<!-- relevo-cupos:fin -->"
 COLA_TRANSCRIPT = 1024 * 1024
 MAX_ARCHIVOS = 40
+KIT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+HERRAMIENTAS = os.path.join(KIT, "herramientas")
+sys.path.insert(0, HERRAMIENTAS)
 
 
 # ── contexto para el modelo ──────────────────────────────────────────────────
@@ -64,50 +61,45 @@ def _git(cwd, *args):
     return r.stdout.rstrip("\n") if r.returncode == 0 else None
 
 
-def _textos(contenido):
-    if isinstance(contenido, str):
-        return [contenido]
-    if isinstance(contenido, list):
-        return [b.get("text", "") for b in contenido if isinstance(b, dict) and b.get("type") == "text"]
-    return []
-
-
-def leer_transcript(ruta):
-    """(pedidos del usuario, última respuesta de Claude, último plan) desde el final del transcript."""
-    pedidos, respuesta, plan = [], None, None
-    if not ruta or not os.path.isfile(ruta):
-        return pedidos, respuesta, plan
+def pedidos_de_sesion(ruta, sesion):
+    """Últimos pedidos reales; None conserva un pedido con adjuntos/no apto como barrera."""
+    if not isinstance(ruta, str) or not isinstance(sesion, str) or not sesion:
+        return []
+    if (os.path.basename(ruta) != sesion + ".jsonl" or not os.path.isfile(ruta)
+            or os.path.islink(ruta)):
+        return []
     with open(ruta, "rb") as fh:
         fh.seek(0, 2)
         fh.seek(max(0, fh.tell() - COLA_TRANSCRIPT))
         lineas = fh.read().decode("utf-8", "replace").splitlines()
+    salida = []
     for linea in lineas:
         try:
             ev = json.loads(linea)
         except ValueError:
             continue
-        if not isinstance(ev, dict) or ev.get("isSidechain"):
+        if not isinstance(ev, dict) or ev.get("type") != "user" or ev.get("isMeta") or ev.get("isSidechain"):
             continue
         msg = ev.get("message") if isinstance(ev.get("message"), dict) else {}
-        if ev.get("type") == "user" and not ev.get("isMeta"):
-            for t in _textos(msg.get("content")):
-                t = t.strip()
-                if t and not t.startswith("<"):
-                    pedidos.append(t)
-        elif ev.get("type") == "assistant":
-            contenido = msg.get("content")
-            texto = "\n".join(t for t in _textos(contenido) if t.strip())
-            if texto.strip():
-                respuesta = texto.strip()
-            for b in contenido if isinstance(contenido, list) else []:
-                if not isinstance(b, dict) or b.get("type") != "tool_use":
-                    continue
-                entrada = b.get("input") if isinstance(b.get("input"), dict) else {}
-                pasos = entrada.get("todos") if b.get("name") == "TodoWrite" else (
-                    entrada.get("items") if str(b.get("name", "")).endswith("update_plan") else None)
-                if isinstance(pasos, list) and pasos:
-                    plan = [(str(p.get("content", "")), p.get("status")) for p in pasos if isinstance(p, dict)]
-    return pedidos, respuesta, plan
+        contenido = msg.get("content")
+        # Claude guarda las respuestas de herramientas como mensajes de tipo
+        # user. Nunca son un pedido ni deben enviarse a otro proveedor.
+        if (isinstance(contenido, list) and contenido and all(
+                isinstance(b, dict) and b.get("type") == "tool_result" for b in contenido)):
+            continue
+        if (ev.get("attachments") or msg.get("attachments") or
+                ev.get("sessionId", sesion) != sesion):
+            texto = None
+        elif isinstance(contenido, str):
+            texto = contenido
+        elif isinstance(contenido, list) and contenido and all(
+                isinstance(b, dict) and b.get("type") == "text" and isinstance(b.get("text"), str)
+                for b in contenido):
+            texto = "\n".join(b["text"] for b in contenido)
+        else:
+            texto = None
+        salida.append(texto.strip() if texto and texto.strip() else None)
+    return salida
 
 
 def _corto(texto, n):
@@ -121,10 +113,7 @@ def _cita(texto, n=600):
 
 def bloque(cupos, h, s, entrada, raiz, ahora):
     cwd = entrada.get("cwd") or os.getcwd()
-    pedidos, respuesta, plan = leer_transcript(entrada.get("transcript_path"))
     actual = (entrada.get("prompt") or "").strip()
-    if actual and (not pedidos or pedidos[-1] != actual):
-        pedidos.append(actual)
     l = [INICIO,
          "# Relevo a Codex: Claude sin cupo (%s)" % cupos.fecha_corta(ahora, True), "",
          "Claude llegó a %s. Lo escribió el hook de cupos para seguir desde la app de Codex." % h.resumen(cupos, s),
@@ -142,20 +131,7 @@ def bloque(cupos, h, s, entrada, raiz, ahora):
         l.append("- Carpeta: `%s` (no es un repo de git)" % cwd)
     if entrada.get("session_id"):
         l.append("- Sesión de Claude: `%s`" % entrada["session_id"])
-    l += ["", "## Qué se estaba haciendo"]
-    if pedidos:
-        l += ["Último pedido:", _cita(pedidos[-1])]
-        previos = pedidos[-4:-1]
-        if previos:
-            l += ["", "Pedidos anteriores:"] + ["- " + _corto(p, 200) for p in previos]
-    else:
-        l.append("(No pude leer el transcript.)")
-    if respuesta:
-        l += ["", "Última respuesta de Claude (extracto):", _cita(respuesta, 800)]
-    if plan:
-        l += ["", "## Plan"]
-        l += ["- [%s] %s" % ("x" if st == "completed" else ("~" if st == "in_progress" else " "), _corto(t, 160))
-              for t, st in plan]
+    l += ["", "## Qué se estaba haciendo", "Último pedido:", _cita(actual)]
     if raiz:
         estado = _git(raiz, "status", "--porcelain") or ""
         archivos = [x for x in estado.splitlines() if x.strip() and not x[3:].strip().endswith("TRASPASO.md")]
@@ -163,9 +139,7 @@ def bloque(cupos, h, s, entrada, raiz, ahora):
         l += ["- `%s`" % x for x in archivos[:MAX_ARCHIVOS]] or ["(ninguno)"]
         if len(archivos) > MAX_ARCHIVOS:
             l.append("- … y %d más" % (len(archivos) - MAX_ARCHIVOS))
-    pendiente = next((t for t, st in plan or [] if st != "completed"), None)
-    l += ["", "## Siguiente paso",
-          ("Seguir con: %s." % _corto(pendiente, 200)) if pendiente else "Retomar el último pedido (arriba).",
+    l += ["", "## Siguiente paso", "Retomar el último pedido (arriba).",
           "Antes de seguir, revisa `git status` y `git diff`. Borra este bloque cuando lo retomes.", FIN]
     return "\n".join(l) + "\n"
 
@@ -222,16 +196,22 @@ def relevo(cupos, h, s, entrada, ahora):
     cupos._anotar(accion="relevo", proveedor="claude", ventana=s["ventana"], usado=s["usado"],
                   resets_at=s["resets_at"], traspaso=ruta)
     cupos.avisar("Cupos: relevo a Codex",
-                 "Claude %s %s. Dejé el traspaso en %s; sigue en la app de Codex."
-                 % (s["ventana"], cupos._pct(s["usado"]), ruta))
+                     "Claude %s %s. Dejé el traspaso en %s; sigue en la app de Codex."
+                     % (s["ventana"], cupos._pct(s["usado"]), ruta))
     return ruta
 
 
 def main():
     import _comun as c
+    import _relevo as guardas
     if c.apagado("cupos-turno"):
         return
     entrada = c.leer_entrada()
+    evento = entrada.get("hook_event_name", "UserPromptSubmit")
+    if evento not in ("UserPromptSubmit", "PreToolUse", "StopFailure"):
+        return
+    if os.environ.get("CUPOS_RELEVO_ACTIVO") == "1" or entrada.get("agent_id") or entrada.get("agent_type"):
+        return
     import _cupos as h
     cupos = h.cargar()
     ahora = time.time()
@@ -239,19 +219,77 @@ def main():
     alto = s.get("usado") is not None and s["usado"] >= h.UMBRAL_AVISO
     if s["disponible"] and not alto:
         return
+    umbral = not s["disponible"] and s.get("usado") is not None and s["usado"] >= UMBRAL_RELEVO
+    cwd = entrada.get("cwd") or os.getcwd()
+    if umbral and not guardas.carpeta_segura(cwd):
+        if evento == "UserPromptSubmit":
+            c.contexto(evento, "[Cupos] Claude sin cupo. Relevo automático omitido: carpeta no apta para Codex.")
+        return
+    if evento == "StopFailure" and entrada.get("error") != "rate_limit":
+        return
+    if evento in ("PreToolUse", "StopFailure") and not umbral:
+        return
     traspaso = None
-    # Relevo solo por lectura real ≥ 98 %: ni con «forzar on» (disponible) ni con un apagado
-    # manual sin lectura.
-    if not s["disponible"] and s.get("usado") is not None and s["usado"] >= UMBRAL_RELEVO:
-        try:
-            traspaso = relevo(cupos, h, s, entrada, ahora)
-        except Exception:
-            traspaso = None
     try:
         codex_ok = cupos.disponible("codex", ahora=ahora)
     except Exception:
-        codex_ok = True
-    c.contexto("UserPromptSubmit", contexto(cupos, h, s, codex_ok, traspaso))
+        codex_ok = False
+    resultado = None
+    automatico = os.environ.get("CUPOS_SIN_RELEVO_CODEX") != "1"
+    if umbral and automatico:
+        marca, error = cupos._leer_json(cupos._ruta("relevo-hooks.json"))
+        automatico = error == "ausente" or (isinstance(marca, dict) and marca.get("activo", True))
+    if umbral and codex_ok and automatico and entrada.get("session_id"):
+        pedido = entrada.get("prompt") if evento == "UserPromptSubmit" else None
+        if any(entrada.get(k) for k in ("attachments", "files", "images")):
+            pedido = None
+        elif evento != "UserPromptSubmit":
+            pedidos = pedidos_de_sesion(entrada.get("transcript_path"), entrada.get("session_id"))
+            pedido = pedidos[-1] if pedidos else None
+        if isinstance(pedido, str) and pedido.strip().lower() in ("sigue", "continúa", "continua", "continue"):
+            pedidos = pedidos_de_sesion(entrada.get("transcript_path"), entrada.get("session_id"))
+            previos = pedidos[:-1] if pedidos and pedidos[-1] == pedido.strip() else pedidos
+            pedido = previos[-1] if previos and guardas.texto_seguro(previos[-1]) else None
+        if guardas.texto_seguro(pedido) and isinstance(entrada.get("session_id"), str):
+            tarea = pedido.strip() + "\n\nRetoma este pedido verificando primero los cambios pendientes relacionados."
+            clave = guardas.clave(entrada["session_id"], s["ventana"], s["resets_at"], pedido.strip())
+            try:
+                import relevo_codex
+                resultado = relevo_codex.lanzar(cwd, tarea, clave, escribir=guardas.escritura_solicitada(pedido))
+            except Exception:
+                resultado = {"estado": "error", "motivo": "No se pudo iniciar Codex"}
+    estado = resultado.get("estado") if isinstance(resultado, dict) else None
+    if estado in ("lanzado", "en_curso", "completado") or (isinstance(resultado, dict) and resultado.get("thread_id")):
+        if estado in ("lanzado", "completado"):
+            motivo = "Codex continúa este pedido en una sesión persistente."
+        elif estado == "en_curso":
+            motivo = "El inicio de Codex está pendiente de confirmación; este turno queda detenido."
+        else:
+            motivo = "Hay un hilo de Codex asociado a este pedido; verifica su estado antes de reintentar."
+        if isinstance(resultado, dict) and resultado.get("thread_id"):
+            motivo += " codex://threads/%s" % resultado["thread_id"]
+        if evento == "UserPromptSubmit":
+            print(json.dumps({"decision": "block", "reason": motivo,
+                              "hookSpecificOutput": {"hookEventName": evento,
+                                                     "suppressOriginalPrompt": True}}, ensure_ascii=False))
+        elif evento == "PreToolUse":
+            print(json.dumps({"continue": False, "stopReason": motivo,
+                              "hookSpecificOutput": {"hookEventName": evento,
+                                                     "permissionDecision": "deny",
+                                                     "permissionDecisionReason": motivo}}, ensure_ascii=False))
+        return
+    if evento == "UserPromptSubmit":
+        if (umbral and guardas.texto_seguro(entrada.get("prompt"))
+                and (resultado or {}).get("motivo") not in ("contenido_o_carpeta_vedada", "enlace_simbolico")
+                and not any(entrada.get(k) for k in ("attachments", "files", "images"))):
+            try:
+                traspaso = relevo(cupos, h, s, entrada, ahora)
+            except Exception:
+                traspaso = None
+        aviso = contexto(cupos, h, s, codex_ok, traspaso)
+        if umbral and automatico:
+            aviso += "\n- Relevo automático no iniciado; continúa con el traspaso cuando sea posible."
+        c.contexto(evento, aviso)
 
 
 if __name__ == "__main__":
