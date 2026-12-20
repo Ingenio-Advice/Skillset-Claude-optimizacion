@@ -16,8 +16,12 @@ import json
 import math
 import os
 import re
+import shutil
+import signal
 import socket
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -1051,6 +1055,260 @@ def h_segunda_opinion(args):
               "recalcula tú.]"}
 
 
+# ---------------------------------------------------------------- codex_delegar (enrutador E2)
+
+# Escalera medida el 20-dic-2026 (benchmarks/codex-vs-claude-2026-12/medir.py): nivel → (modelo, esfuerzo).
+CODEX_NIVELES = {
+    "terra-medium": ("gpt-6.1-terra", "medium"),
+    "sol-medium": ("gpt-6.2-sol", "medium"),
+    "astra-high": ("gpt-6.3-astra", "high"),
+}
+# USD por millón de tokens (entrada, caché, salida) y créditos por USD, como en medir.py.
+CODEX_PRECIOS = {"gpt-6.1-terra": (1, 0.05, 5), "gpt-6.2-sol": (2, 0.10, 10),
+                 "gpt-6.3-astra": (8, 0.40, 40)}
+CODEX_CREDITOS_POR_USD = 25
+CODEX_MODOS = ("read-only", "workspace-write")  # nunca danger-full-access ni el bypass
+CODEX_TIMEOUT = 600
+CODEX_TIMEOUT_MAX = 1800
+CODEX_MAX_RESPUESTA = 4000
+# Lo que nunca se delega, aunque el sandbox lo frenara: acceso remoto y producción (siempre) y,
+# cuando Codex puede escribir, además borrados, producción, VPS y dinero.
+CODEX_PROHIBIDO = re.compile(
+    r"\bssh\b|\bscp\b|\brsync\b|ingenio-vps|\bremoto\s+--produccion|docker\s+exec|"
+    r"\bkubectl\b|git\s+push\b", re.I)
+CODEX_PROHIBIDO_ESCRITURA = re.compile(
+    r"producci[oó]n|\bvps\b|\bremoto\b|\brm\s+-[a-z]*[rf]|\bbranch\s+-D\b|"
+    r"\b(drop|truncate)\s+(table|database)\b|\bborr(a|ar|alo|alos|ala|alas|es)\b|"
+    r"\belimin(a|ar|alo|alos|ala|alas|es)\b|\bdelete\b|\bpag(a|ar|o|os)\b|"
+    r"\btransfer(encia|encias|ir)\b|\bdinero\b|\bwallet\b|\bcripto", re.I)
+CODEX_CARPETAS_VEDADAS = ("~/.ssh", "~/.codex", "~/.gnupg", "~/.aws", "~/Library/Keychains")
+CODEX_REGLAS = ("\n\n---\nReglas de esta delegación: no uses red, SSH ni servicios remotos; no toques "
+                "producción, VPS, dinero ni credenciales; no borres archivos ni ramas. Si la tarea lo "
+                "exige, detente y explica por qué. Responde en español y al final lista los archivos "
+                "que cambiaste.")
+
+_cupos_mod = None
+
+
+def cargar_cupos():
+    """Importa herramientas/cupos.py del mismo kit (no es paquete). None si no está o no carga."""
+    global _cupos_mod
+    ruta = os.environ.get("CUPOS_PY") or os.path.join(AQUI, "..", "..", "..", "herramientas", "cupos.py")
+    ruta = os.path.realpath(ruta)
+    if _cupos_mod is not None and getattr(_cupos_mod, "__file__", None) == ruta:
+        return _cupos_mod
+    if not os.path.isfile(ruta):
+        return None
+    try:
+        spec = importlib.util.spec_from_file_location("cupos_kit", ruta)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    except Exception:  # un cupos.py roto no tumba el servidor: se niega la delegación
+        return None
+    _cupos_mod = mod
+    return mod
+
+
+def _cupo_codex(cupos):
+    """% semanal usado de Codex (lectura de rollouts, gratis) o None si no se sabe."""
+    try:
+        lec = cupos.leer("codex")
+        if not lec.get("conocido"):
+            return None
+        return max(v["usado"] for v in lec["ventanas"].values()) if lec.get("ventanas") else None
+    except Exception:
+        return None
+
+
+def _binario_codex():
+    return (os.environ.get("LOCAL_CODEX_BIN") or shutil.which("codex")
+            or ("/opt/homebrew/bin/codex" if os.path.exists("/opt/homebrew/bin/codex") else None))
+
+
+def _usage_codex(stdout):
+    """Suma la usage de los turn.completed del --json (como parsear_codex de medir.py) y
+    junta los archivos de los eventos file_change."""
+    turnos, otros, archivos = [], [], []
+    for linea in stdout.splitlines():
+        try:
+            ev = json.loads(linea)
+        except ValueError:
+            continue
+        if not isinstance(ev, dict):
+            continue
+        item = ev.get("item") if isinstance(ev.get("item"), dict) else {}
+        if item.get("type") == "file_change":
+            for c in item.get("changes") or []:
+                if isinstance(c, dict) and c.get("path") and c["path"] not in archivos:
+                    archivos.append(c["path"])
+        u = ev.get("usage") if isinstance(ev.get("usage"), dict) else None
+        if u and "input_tokens" in u and "output_tokens" in u:
+            (turnos if ev.get("type") == "turn.completed" else otros).append(u)
+    suma = {}
+    for u in turnos or otros[:1]:
+        for k, v in u.items():
+            if isinstance(v, (int, float)):
+                suma[k] = suma.get(k, 0) + v
+    if not suma:
+        return None, archivos
+    inp, cac = int(suma.get("input_tokens", 0)), int(suma.get("cached_input_tokens", 0))
+    out, rea = int(suma.get("output_tokens", 0)), int(suma.get("reasoning_output_tokens", 0))
+    tot = suma.get("total_tokens")
+    salida = out + rea if (tot is not None and tot == inp + out + rea and tot != inp + out) else out
+    return {"entrada": inp, "cacheada": cac, "salida": salida, "razonamiento": rea,
+            "total": inp + salida}, archivos
+
+
+def _costo_codex(tok, modelo):
+    pin, pcac, pout = CODEX_PRECIOS[modelo]
+    usd = (max(0, tok["entrada"] - tok["cacheada"]) * pin + tok["cacheada"] * pcac
+           + tok["salida"] * pout) / 1e6
+    return round(usd, 5), round(usd * CODEX_CREDITOS_POR_USD, 3)
+
+
+def _git_sucios(carpeta):
+    """Archivos con cambios según git (None si no es repo)."""
+    try:
+        p = subprocess.run(["git", "-C", carpeta, "status", "--porcelain", "--untracked-files=all"],
+                           capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if p.returncode != 0:
+        return None
+    return {l[3:].strip() for l in p.stdout.splitlines() if len(l) > 3}
+
+
+def _registrar_delegar(modelo, nivel, seg, tid, resultado, motivo="", tok=None, usd=None,
+                       creditos=None, modo="", privado=False, extra=None):
+    fila = {"evento": "delegar", "tipo": "codex_delegar", "proveedor": "codex",
+            "resultado": resultado, "exito": resultado == "ok", "modo": modo,
+            "privado": bool(privado)}
+    if motivo:
+        fila["motivo"] = motivo
+    if creditos is not None:
+        fila["creditos"] = creditos
+    if tok:
+        fila["tokens"] = tok
+    if extra:
+        fila.update(extra)
+    agentes.registrar(modelo or "codex", nivel or "codex", (tok or {}).get("entrada", 0),
+                      (tok or {}).get("salida", 0), seg, tid, costo=usd, extra=fila)
+
+
+def _negar(motivo, detalle, modelo, nivel, tid, t0, modo="", privado=False):
+    _registrar_delegar(modelo, nivel, time.time() - t0, tid, "negado", motivo=motivo, modo=modo,
+                       privado=privado)
+    return {"texto": f"NEGADO (codex_delegar · {motivo}): {detalle}", "error": True}
+
+
+def h_codex_delegar(args):
+    t0 = time.time()
+    tid = f"codex_delegar-{uuid.uuid4().hex[:8]}"
+    privado = _flag_privado(args)
+    nivel = args.get("nivel") or "terra-medium"
+    modelo, esfuerzo = CODEX_NIVELES.get(nivel, (None, None))
+    modo = args.get("modo") or "read-only"
+    # Regla 1: privado nunca va a Codex (OpenAI). Va antes que todo, sin mirar nada más.
+    if privado:
+        return _negar("privado", "los datos privados nunca van a Codex (OpenAI). Usa los modelos "
+                      "locales (local_*) o Claude.", modelo, nivel, tid, t0, modo, True)
+    tarea = args.get("tarea")
+    if not isinstance(tarea, str) or not tarea.strip():
+        raise ErrorLocal("Falta «tarea».")
+    if modelo is None:
+        raise ErrorLocal(f"Nivel desconocido: {nivel!r}. Usa uno de {', '.join(CODEX_NIVELES)}.")
+    if modo not in CODEX_MODOS:
+        return _negar("modo", f"modo {modo!r} no permitido; solo {' o '.join(CODEX_MODOS)}.",
+                      modelo, nivel, tid, t0, str(modo))
+    carpeta = os.path.realpath(os.path.expanduser(args.get("carpeta") or os.getcwd()))
+    if not os.path.isdir(carpeta):
+        raise ErrorLocal(f"La carpeta no existe: {carpeta}")
+    casa = os.path.realpath(os.path.expanduser("~"))
+    vedadas = [os.path.realpath(os.path.expanduser(c)) for c in CODEX_CARPETAS_VEDADAS]
+    if carpeta in ("/", casa) or any(carpeta == v or carpeta.startswith(v + os.sep) for v in vedadas) \
+            or SENSIBLES.search(carpeta + "/"):
+        return _negar("carpeta", f"no se delega en {carpeta}: usa la carpeta de un repo.",
+                      modelo, nivel, tid, t0, modo)
+    m = CODEX_PROHIBIDO.search(tarea) or (
+        CODEX_PROHIBIDO_ESCRITURA.search(tarea) if modo == "workspace-write" else None)
+    if m:
+        return _negar("prohibido", f"la tarea menciona «{m.group(0)}». Producción, VPS, SSH, dinero y "
+                      "borrados no se delegan a Codex: hazlo en Claude, con Juan.", modelo, nivel, tid,
+                      t0, modo)
+    # Regla 2: interruptor de cupo. Sin cupos.py no se delega; «desconocido» sí deja pasar.
+    cupos = cargar_cupos()
+    if cupos is None:
+        return _negar("sin_cupos", "no se encontró herramientas/cupos.py del kit; sin interruptor no "
+                      "se delega a Codex.", modelo, nivel, tid, t0, modo)
+    try:
+        costo = cupos.costo_estimado(modelo)
+        libre = cupos.disponible("codex", costo)
+    except Exception as e:
+        return _negar("sin_cupos", f"cupos.py falló ({type(e).__name__}: {e}).", modelo, nivel, tid,
+                      t0, modo)
+    if not libre:
+        return _negar("cupo", "Codex está apagado o sin cupo (corte al 98 %, reserva de "
+                      f"{costo} punto(s) para {modelo}). Mira `cupos.py estado`; sigue con Claude.",
+                      modelo, nivel, tid, t0, modo)
+    binario = _binario_codex()
+    if not binario:
+        return _negar("sin_codex", "no se encontró el binario `codex`.", modelo, nivel, tid, t0, modo)
+    try:
+        limite = int(args.get("timeout_s") or os.environ.get("LOCAL_CODEX_TIMEOUT") or CODEX_TIMEOUT)
+    except (TypeError, ValueError):
+        limite = CODEX_TIMEOUT
+    limite = max(1, min(limite, CODEX_TIMEOUT_MAX))
+    cupo_antes = _cupo_codex(cupos)
+    sucios_antes = _git_sucios(carpeta) if modo == "workspace-write" else None
+    with tempfile.TemporaryDirectory(prefix="codex_delegar_") as tmp:
+        ultimo = os.path.join(tmp, "ultimo.txt")
+        # La tarea va por stdin («-»): así nunca se lee como opción de la línea de comandos.
+        cmd = [binario, "exec", "-m", modelo, "-c", f'model_reasoning_effort="{esfuerzo}"',
+               "-s", modo, "-C", carpeta, "--skip-git-repo-check", "--json", "-o", ultimo, "-"]
+        if modo == "workspace-write":
+            cmd[-1:-1] = ["-c", "sandbox_workspace_write.network_access=false"]
+        try:
+            p = subprocess.Popen(cmd, cwd=carpeta, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                 stderr=subprocess.PIPE, encoding="utf-8", errors="replace",
+                                 start_new_session=True)
+        except OSError as e:
+            return _negar("sin_codex", f"no se pudo lanzar codex ({e}).", modelo, nivel, tid, t0, modo)
+        expiro = False
+        try:
+            out, err = p.communicate(tarea + CODEX_REGLAS, timeout=limite)
+        except subprocess.TimeoutExpired:
+            expiro = True
+            with contextlib.suppress(ProcessLookupError, PermissionError):
+                os.killpg(p.pid, signal.SIGKILL)
+            out, err = p.communicate()
+        respuesta = ""
+        if os.path.exists(ultimo):
+            with open(ultimo, encoding="utf-8", errors="replace") as f:
+                respuesta = f.read().strip()
+    seg = time.time() - t0
+    tok, archivos = _usage_codex(out or "")
+    if sucios_antes is not None:
+        despues = _git_sucios(carpeta) or set()
+        archivos += sorted(a for a in despues - sucios_antes if a not in archivos)
+    usd, creditos = _costo_codex(tok, modelo) if tok else (None, None)
+    resultado = "timeout" if expiro else ("ok" if p.returncode == 0 and respuesta else "error")
+    cupo_despues = _cupo_codex(cupos)
+    _registrar_delegar(modelo, nivel, seg, tid, resultado, tok=tok, usd=usd, creditos=creditos,
+                       modo=modo, motivo="" if resultado == "ok" else f"codigo {p.returncode}",
+                       extra={"archivos": archivos[:50], "cupo_antes": cupo_antes,
+                              "cupo_despues": cupo_despues})
+    resumen = {"resultado": resultado, "nivel": nivel, "modelo": modelo, "modo": modo,
+               "segundos": round(seg, 1), "archivos": archivos[:50],
+               "tokens": tok, "usd_equivalente": usd, "creditos": creditos,
+               "cupo_codex_pct": {"antes": cupo_antes, "despues": cupo_despues},
+               "respuesta": respuesta[-CODEX_MAX_RESPUESTA:]}
+    if resultado == "timeout":
+        resumen["error"] = f"pasó el tiempo máximo ({limite} s): se mató el proceso."
+    elif resultado == "error":
+        resumen["error"] = f"codex salió con código {p.returncode}: {(err or '').strip()[-600:]}"
+    return {"texto": json.dumps(resumen, ensure_ascii=False, indent=1), "error": resultado != "ok"}
+
+
 # ---------------------------------------------------------------- definición de herramientas MCP
 
 _PRIV = {"type": "boolean", "default": False,
@@ -1120,6 +1378,25 @@ HERRAMIENTAS = {
                         "properties": {
             "pregunta": {"type": "string"}, "respuesta_a": {"type": "string"},
             "respuesta_b": {"type": "string"}, "privado": _PRIV}}}),
+    "codex_delegar": (h_codex_delegar, {
+        "description": (
+            "Delega una tarea de código a Codex CLI (ChatGPT Pro) como respaldo de los agentes de "
+            "Claude, según la escalera medida: terra-medium (≈ Haiku), sol-medium (≈ Sonnet) y "
+            "astra-high (antes de Opus). Corre `codex exec` en la carpeta dada, en solo lectura por "
+            "defecto; `modo: workspace-write` deja que edite esa carpeta (sin red). Devuelve la "
+            "respuesta final, los archivos tocados, tokens y créditos. Se niega sin llamar a Codex "
+            "si la tarea es privada, si Codex está apagado o al 98 % de cupo, o si menciona "
+            "producción, VPS, SSH, dinero o borrados."),
+        "inputSchema": {"type": "object", "required": ["tarea", "carpeta"], "properties": {
+            "tarea": {"type": "string", "description": "Instrucción completa para Codex."},
+            "carpeta": {"type": "string", "description": "Carpeta de trabajo (repo), ruta absoluta o ~."},
+            "nivel": {"type": "string", "enum": list(CODEX_NIVELES), "default": "terra-medium"},
+            "modo": {"type": "string", "enum": list(CODEX_MODOS), "default": "read-only",
+                     "description": "read-only (por defecto) o workspace-write, que se pide explícito."},
+            "timeout_s": {"type": "integer", "default": CODEX_TIMEOUT,
+                          "description": f"Tiempo máximo en segundos (tope {CODEX_TIMEOUT_MAX})."},
+            "privado": {"type": "boolean", "default": False,
+                        "description": "true = dato confidencial: se niega siempre (nunca va a OpenAI)."}}}}),
 }
 
 INSTRUCCIONES = (
@@ -1127,7 +1404,8 @@ INSTRUCCIONES = (
     "local_resumir en vez de leer archivos o salidas largas enteros; local_clasificar y "
     "local_extraer para lotes y datos estructurados; local_cuentas para aritmética larga en pesos; "
     "local_segunda_opinion para desempatar. Con datos confidenciales usa privado: true. Si Ollama "
-    "está apagado devuelven un error claro.")
+    "está apagado devuelven un error claro. codex_delegar manda una tarea de código a Codex "
+    "(nunca datos privados) cuando Claude no conviene o está sin cupo.")
 
 
 def ejecutar_herramienta(nombre, args):

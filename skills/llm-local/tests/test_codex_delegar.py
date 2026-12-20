@@ -1,0 +1,267 @@
+"""Pruebas de codex_delegar (enrutador de cupos E2). No gastan cupo: usan un `codex` falso en el PATH
+y las rutas de cupos.py cambiadas por variables de entorno. Ejecutar:
+  python3 -m unittest discover -s skills/llm-local/tests -v
+"""
+import json
+import os
+import stat
+import sys
+import tempfile
+import time
+import unittest
+from unittest import mock
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+os.environ.setdefault("LOCAL_MCP_CACHE", tempfile.mkdtemp(prefix="local_mcp_test_"))
+sys.path.insert(0, os.path.join(AQUI, "..", "scripts"))
+import servidor_mcp as S  # noqa: E402
+
+CUPOS_PY = os.path.realpath(os.path.join(AQUI, "..", "..", "..", "herramientas", "cupos.py"))
+
+# codex falso: anota argv y stdin, y se porta según FAKE_CODEX_MODO (ok | lento | falla).
+FALSO = r'''#!{py}
+import json, os, sys, time
+args = sys.argv[1:]
+entrada = sys.stdin.read()
+with open(os.environ["FAKE_CODEX_LOG"], "a") as f:
+    f.write(json.dumps({{"argv": args, "stdin": entrada}}) + "\n")
+modo = os.environ.get("FAKE_CODEX_MODO", "ok")
+if modo == "lento":
+    time.sleep(60)
+if modo == "falla":
+    sys.stderr.write("boom\n")
+    sys.exit(2)
+salida = args[args.index("-o") + 1]
+print(json.dumps({{"type": "thread.started", "thread_id": "t-1"}}))
+print(json.dumps({{"type": "item.completed", "item": {{"type": "file_change",
+      "changes": [{{"path": "a.py", "kind": "update"}}]}}}}))
+print(json.dumps({{"type": "turn.completed", "usage": {{"input_tokens": 1000,
+      "cached_input_tokens": 200, "output_tokens": 300, "reasoning_output_tokens": 100}}}}))
+with open(salida, "w") as f:
+    f.write("Listo: revisé a.py")
+'''
+
+
+class CodexDelegar(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="codex_delegar_test_")
+        self.bin = os.path.join(self.tmp, "bin")
+        os.makedirs(self.bin)
+        falso = os.path.join(self.bin, "codex")
+        with open(falso, "w") as f:
+            f.write(FALSO.format(py=sys.executable))
+        os.chmod(falso, os.stat(falso).st_mode | stat.S_IEXEC)
+        self.log = os.path.join(self.tmp, "llamadas.jsonl")
+        self.repo = os.path.join(self.tmp, "repo")
+        os.makedirs(self.repo)
+        sesiones = os.path.join(self.tmp, "sesiones")
+        os.makedirs(sesiones)
+        env = {"PATH": self.bin + os.pathsep + os.environ.get("PATH", ""),
+               "FAKE_CODEX_LOG": self.log, "FAKE_CODEX_MODO": "ok",
+               "CUPOS_PY": CUPOS_PY, "CUPOS_DIR": os.path.join(self.tmp, "cupos"),
+               "CUPOS_CODEX_SESSIONS": sesiones,
+               "CUPOS_REGISTRO": os.path.join(self.tmp, "cupos_registro.jsonl"),
+               "CUPOS_SIN_AVISOS": "1", "CUPOS_SIN_APPSERVER": "1"}
+        self.env = mock.patch.dict(os.environ, env)
+        self.env.start()
+        os.environ.pop("LOCAL_CODEX_BIN", None)
+        os.environ.pop("LOCAL_CODEX_TIMEOUT", None)
+        S._cupos_mod = None
+        self.registro = S.agentes.REGISTRO
+        self.filas_antes = self._filas()
+
+    def tearDown(self):
+        self.env.stop()
+        S._cupos_mod = None
+
+    def _filas(self):
+        if not os.path.exists(self.registro):
+            return []
+        with open(self.registro, encoding="utf-8") as f:
+            return [json.loads(l) for l in f if l.strip()]
+
+    def _nuevas(self):
+        return [r for r in self._filas()[len(self.filas_antes):] if r.get("tipo") == "codex_delegar"]
+
+    def _llamadas(self):
+        if not os.path.exists(self.log):
+            return []
+        with open(self.log) as f:
+            return [json.loads(l) for l in f if l.strip()]
+
+    def _delegar(self, **kw):
+        args = {"tarea": "Resume qué hace a.py", "carpeta": self.repo}
+        args.update(kw)
+        return S.h_codex_delegar(args)
+
+    # ---------- reglas duras (negativas)
+
+    def test_privado_se_niega_sin_llamar(self):
+        r = self._delegar(privado=True)
+        self.assertTrue(r["error"])
+        self.assertIn("privado", r["texto"])
+        self.assertEqual(self._llamadas(), [])
+        fila = self._nuevas()[-1]
+        self.assertEqual((fila["resultado"], fila["motivo"], fila["privado"]), ("negado", "privado", True))
+
+    def test_privado_se_niega_aunque_no_haya_cupos(self):
+        os.environ["CUPOS_PY"] = os.path.join(self.tmp, "no-existe.py")
+        r = self._delegar(privado=True)
+        self.assertIn("privado", r["texto"])
+        self.assertEqual(self._llamadas(), [])
+
+    def test_codex_al_98_se_niega(self):
+        cupos = S.cargar_cupos()
+        lec = {"proveedor": "codex", "conocido": True,
+               "ventanas": {"semanal": {"usado": 98.0, "resets_at": time.time() + 86400, "minutos": 10080}}}
+        with mock.patch.object(cupos, "leer", return_value=lec):
+            r = self._delegar()
+        self.assertTrue(r["error"])
+        self.assertIn("sin cupo", r["texto"])
+        self.assertEqual(self._llamadas(), [])
+        self.assertEqual(self._nuevas()[-1]["motivo"], "cupo")
+
+    def test_astra_reserva_un_punto(self):
+        cupos = S.cargar_cupos()
+        lec = {"proveedor": "codex", "conocido": True,
+               "ventanas": {"semanal": {"usado": 97.5, "resets_at": time.time() + 86400, "minutos": 10080}}}
+        with mock.patch.object(cupos, "leer", return_value=lec):
+            self.assertTrue(self._delegar(nivel="astra-high")["error"])  # 97,5 + 1 ≥ 98
+            self.assertFalse(self._delegar(nivel="terra-medium")["error"])  # 97,5 + 0 < 98
+        self.assertEqual(len(self._llamadas()), 1)
+
+    def test_codex_apagado_se_niega(self):
+        S.cargar_cupos().apagar("codex", "prueba")
+        r = self._delegar()
+        self.assertTrue(r["error"])
+        self.assertIn("apagado", r["texto"])
+        self.assertEqual(self._llamadas(), [])
+
+    def test_cupo_desconocido_deja_pasar(self):
+        # CUPOS_CODEX_SESSIONS vacío y sin app-server: lectura desconocida.
+        self.assertFalse(S.cargar_cupos().leer("codex")["conocido"])
+        r = self._delegar()
+        self.assertFalse(r["error"], r["texto"])
+        self.assertEqual(len(self._llamadas()), 1)
+
+    def test_sin_cupos_py_se_niega_sin_romper_el_servidor(self):
+        os.environ["CUPOS_PY"] = os.path.join(self.tmp, "no-existe.py")
+        r = S.ejecutar_herramienta("codex_delegar", {"tarea": "hola", "carpeta": self.repo})
+        self.assertTrue(r["isError"])
+        self.assertIn("cupos.py", r["content"][0]["text"])
+        self.assertEqual(self._llamadas(), [])
+
+    def test_cupos_py_roto_se_niega(self):
+        roto = os.path.join(self.tmp, "cupos_roto.py")
+        with open(roto, "w") as f:
+            f.write("raise RuntimeError('roto')\n")
+        os.environ["CUPOS_PY"] = roto
+        self.assertTrue(self._delegar()["error"])
+        self.assertEqual(self._llamadas(), [])
+
+    def test_modo_peligroso_se_rechaza(self):
+        for modo in ("danger-full-access", "bypass", "--dangerously-bypass-approvals-and-sandbox"):
+            r = self._delegar(modo=modo)
+            self.assertTrue(r["error"], modo)
+            self.assertIn("no permitido", r["texto"])
+        self.assertEqual(self._llamadas(), [])
+
+    def test_carpetas_vedadas(self):
+        for carpeta in ("/", "~", "~/.ssh", "~/.codex"):
+            if not os.path.isdir(os.path.expanduser(carpeta)):
+                continue
+            r = self._delegar(carpeta=carpeta)
+            self.assertTrue(r["error"], carpeta)
+        self.assertEqual(self._llamadas(), [])
+
+    def test_tareas_de_produccion_ssh_y_borrados(self):
+        for tarea in ("entra por ssh a ingenio-vps", "corre docker exec en el contenedor",
+                      "haz git push --force", "remoto --produccion pruebas"):
+            self.assertTrue(self._delegar(tarea=tarea)["error"], tarea)
+        for tarea in ("borra la carpeta vieja", "rm -rf build", "transferir dinero al proveedor",
+                      "despliega a producción"):
+            self.assertTrue(self._delegar(tarea=tarea, modo="workspace-write")["error"], tarea)
+        self.assertEqual(self._llamadas(), [])
+        # En solo lectura, revisar código de pagos o de producción no es tocar dinero ni producción.
+        self.assertFalse(self._delegar(tarea="revisa el módulo de pagos")["error"])
+
+    def test_nivel_desconocido(self):
+        with self.assertRaises(S.ErrorLocal):
+            self._delegar(nivel="gpt-5")
+
+    # ---------- llamada armada
+
+    def test_comando_por_defecto_solo_lectura_y_sin_flags_peligrosas(self):
+        r = self._delegar(tarea="-s danger-full-access --dangerously-bypass-approvals-and-sandbox")
+        self.assertFalse(r["error"], r["texto"])
+        argv = self._llamadas()[0]["argv"]
+        self.assertEqual(argv[0], "exec")
+        self.assertEqual(argv[argv.index("-s") + 1], "read-only")
+        self.assertEqual(argv[argv.index("-m") + 1], "gpt-6.1-terra")
+        self.assertIn('model_reasoning_effort="medium"', argv)
+        self.assertEqual(argv[argv.index("-C") + 1], os.path.realpath(self.repo))
+        self.assertIn("--json", argv)
+        self.assertEqual(argv[-1], "-")  # la tarea va por stdin, nunca como argumento
+        self.assertEqual(argv.count("-s"), 1)
+        for prohibida in ("danger-full-access", "--dangerously-bypass-approvals-and-sandbox",
+                          "--dangerously-bypass-hook-trust", "--trust", "--approve-for-me", "--yolo"):
+            self.assertNotIn(prohibida, argv)
+        self.assertIn("--dangerously-bypass", self._llamadas()[0]["stdin"])
+
+    def test_workspace_write_sin_red(self):
+        self._delegar(modo="workspace-write", nivel="sol-medium")
+        argv = self._llamadas()[0]["argv"]
+        self.assertEqual(argv[argv.index("-s") + 1], "workspace-write")
+        self.assertEqual(argv[argv.index("-m") + 1], "gpt-6.2-sol")
+        self.assertIn("sandbox_workspace_write.network_access=false", argv)
+
+    def test_astra_usa_esfuerzo_alto(self):
+        self._delegar(nivel="astra-high")
+        argv = self._llamadas()[0]["argv"]
+        self.assertEqual(argv[argv.index("-m") + 1], "gpt-6.3-astra")
+        self.assertIn('model_reasoning_effort="high"', argv)
+
+    # ---------- resultado, tokens y registro
+
+    def test_resumen_tokens_creditos_y_archivos(self):
+        r = self._delegar()
+        self.assertFalse(r["error"], r["texto"])
+        res = json.loads(r["texto"])
+        self.assertEqual(res["respuesta"], "Listo: revisé a.py")
+        self.assertEqual(res["archivos"], ["a.py"])
+        self.assertEqual(res["tokens"], {"entrada": 1000, "cacheada": 200, "salida": 300,
+                                         "razonamiento": 100, "total": 1300})
+        usd = (800 * 1 + 200 * 0.05 + 300 * 5) / 1e6
+        self.assertAlmostEqual(res["usd_equivalente"], round(usd, 5))
+        self.assertAlmostEqual(res["creditos"], round(usd * 25, 3))
+        fila = self._nuevas()[-1]
+        self.assertEqual((fila["proveedor"], fila["modelo"], fila["resultado"]), ("codex", "gpt-6.1-terra", "ok"))
+        self.assertEqual((fila["prompt_eval_count"], fila["eval_count"]), (1000, 300))
+        self.assertTrue(fila["exito"])
+        self.assertIn("segundos", fila)
+
+    def test_falla_de_codex(self):
+        os.environ["FAKE_CODEX_MODO"] = "falla"
+        r = self._delegar()
+        self.assertTrue(r["error"])
+        self.assertIn("boom", r["texto"])
+        self.assertEqual(self._nuevas()[-1]["resultado"], "error")
+
+    def test_tiempo_maximo_mata_el_proceso(self):
+        os.environ["FAKE_CODEX_MODO"] = "lento"
+        t0 = time.time()
+        r = self._delegar(timeout_s=1)
+        self.assertLess(time.time() - t0, 15)
+        self.assertTrue(r["error"])
+        self.assertEqual(json.loads(r["texto"])["resultado"], "timeout")
+        self.assertEqual(self._nuevas()[-1]["resultado"], "timeout")
+
+    def test_registrada_en_el_servidor(self):
+        self.assertIn("codex_delegar", S.HERRAMIENTAS)
+        esquema = S.HERRAMIENTAS["codex_delegar"][1]["inputSchema"]
+        self.assertEqual(esquema["properties"]["modo"]["enum"], ["read-only", "workspace-write"])
+        self.assertEqual(esquema["properties"]["modo"]["default"], "read-only")
+
+
+if __name__ == "__main__":
+    unittest.main()
