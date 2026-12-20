@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import tomllib
 import unittest
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -94,6 +95,82 @@ class Instalador(unittest.TestCase):
     def test_sin_medicion(self):
         self.instalar("--sin-medicion")
         self.assertFalse(os.path.exists(self.la))
+
+
+class InstaladorCodex(unittest.TestCase):
+    def setUp(self):
+        self._t = tempfile.TemporaryDirectory()
+        self.home = self._t.name
+        self.codex = os.path.join(self.home, ".codex")
+        os.makedirs(self.codex)
+        self.config = os.path.join(self.codex, "config.toml")
+
+    def tearDown(self):
+        self._t.cleanup()
+
+    def instalar(self, *args):
+        r = subprocess.run(["python3", os.path.join(RAIZ, "codex", "install.py"),
+                            "--home", self.home, *args], capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return r
+
+    def leer(self):
+        with open(self.config, "rb") as fh:
+            return tomllib.load(fh)
+
+    def test_registro_preservacion_idempotencia_y_respaldo(self):
+        previo = ('model = "gpt-6"\n[mcp_servers.node_repl]\ncommand = "node"\n'
+                  '[mcp_servers.node_repl.env]\nOTRA = "valor"\n'
+                  '[mcp_servers.computer-use]\ncommand = "cua"\n')
+        with open(self.config, "w") as fh:
+            fh.write(previo)
+        self.instalar()
+        data = self.leer()
+        local = data["mcp_servers"]["local"]
+        self.assertEqual(local["command"], "python3")
+        self.assertEqual(local["args"], [os.path.join(RAIZ, "skills", "llm-local", "scripts", "servidor_mcp.py")])
+        self.assertEqual(local["env"], {"LOCAL_CLASIFICAR_MODELO": "nemotron-intenciones:int8"})
+        self.assertEqual(data["mcp_servers"]["node_repl"]["env"]["OTRA"], "valor")
+        self.assertEqual(data["mcp_servers"]["computer-use"]["command"], "cua")
+        backups = os.path.join(self.codex, "backups", "eficiencia-codex")
+        dirs = os.listdir(backups)
+        self.assertEqual(len(dirs), 1)
+        with open(os.path.join(backups, dirs[0], "codex", "config.toml")) as fh:
+            self.assertEqual(fh.read(), previo)
+        with open(self.config) as fh:
+            first = fh.read()
+        self.instalar()
+        with open(self.config) as fh:
+            self.assertEqual(fh.read(), first)
+        self.assertEqual(os.listdir(backups), dirs)
+
+    def test_args_multilinea_correctos_y_final_sin_salto(self):
+        script = os.path.join(RAIZ, "skills", "llm-local", "scripts", "servidor_mcp.py")
+        with open(self.config, "w") as fh:
+            fh.write('[mcp_servers.local]\ncommand = "python3"\nargs = [\n  "' + script + '",\n]')
+        self.instalar()
+        self.assertEqual(self.leer()["mcp_servers"]["local"]["args"], [script])
+        with open(self.config) as fh:
+            first = fh.read()
+        self.instalar()
+        with open(self.config) as fh:
+            self.assertEqual(fh.read(), first)
+
+    def test_tabla_vacia_final_sin_salto_y_env_ajena(self):
+        with open(self.config, "w") as fh:
+            fh.write('[agents]\n[mcp_servers.local]\ncommand = "otro"\n'
+                     'args = ["viejo"]\n[mcp_servers.local.env]\nOTRA = "conservar"')
+        self.instalar()
+        data = self.leer()
+        self.assertEqual(data["mcp_servers"]["local"]["command"], "python3")
+        self.assertEqual(data["mcp_servers"]["local"]["env"]["OTRA"], "conservar")
+        self.assertTrue(data["agents"]["enabled"])
+
+    def test_agentes_vacios_al_final_sin_salto(self):
+        with open(self.config, "w") as fh:
+            fh.write("[agents]")
+        self.instalar()
+        self.assertTrue(self.leer()["agents"]["enabled"])
 
 
 if __name__ == "__main__":
