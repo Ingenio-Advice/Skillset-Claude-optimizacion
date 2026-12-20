@@ -1,84 +1,60 @@
-# Traspaso: enrutador de cupos, etapa E5 cerrada (20-dic-2026)
+# Traspaso: enrutador de cupos, serie E1–E6 cerrada (20-dic-2026)
 
-**Hecho en E5** (rama `claude/cupos-e5`): instalador único y doctor.
-- `herramientas/kit.py` (solo stdlib):
-  - `actualizar [--forzar]`: refresca `~/.local/share/kit-cupos` desde `origin/main` con `git fetch` y
-    `git archive`, sin tocar el checkout. Escribe `VERSION`. Si no hay cambios, no hace nada. Deja tres
-    respaldos en `kit-cupos.respaldos/`.
-  - `instalar ver|aplicar|quitar [--codex] [--reiniciar-mcp]`: registra E2–E4.
-  - `doctor [--json]`: solo lectura, una línea ✓/⚠/✗ por punto con qué hacer. Sale con 1 si hay algún ✗.
-- `herramientas/kit-manifiesto.json`: qué se copia y cómo se registra cada componente. Lo que aún no
-  está en main sale «pendiente», sin fallar. Si E2–E4 cambian nombres de archivo, solo se toca el
-  manifiesto. E4 (PR #50) quedó así: `sincronizar_agents.py --aplicar` (con respaldo, solo con el OK de
-  Juan) y `--comprobar` (0 al día, 1 desactualizado → ⚠, 2 marcadores ambiguos → ✗). A
-  `revision_codex.py` el doctor solo lo compila en memoria: correrlo gasta cupo de Codex.
-- Pendiente fuera de E5: `codex/install.py` copia Esperas/Orden/GPU a su propio bloque de AGENTS.md;
-  el plan de E4 es que `shared_rules()` use `sincronizar_agents.generar()` (un solo bloque).
-- `instalar-cupos.sh` llama a `kit.py instalar` en sus tres modos. `--codex` permite tocar `~/.codex/`.
-  `--reiniciar-mcp` cierra los MCP `local` que corren con la ruta vieja. Sin esas opciones no se toca
-  nada de eso.
-- Registro de E2: cambia solo el script de `mcpServers.local` en `~/.claude.json` para que apunte a la
-  copia del kit (conserva `env`, con respaldo `.bak-cupos-*`). `config.toml` de Codex no se toca: el
-  doctor solo informa adónde apunta.
-- Registro de E3: `~/.claude/skills/agentes` pasa a ser enlace a la copia del kit. Una carpeta real no se
-  reemplaza.
-- `--quitar` restaura lo anterior (guardado en `$CUPOS_DIR/kit-instalacion.json`), salvo si alguien lo
-  cambió después. AGENTS.md no tiene `quitar`: va con marcadores y se borra a mano.
-- `tests/test_kit.py`: 16 pruebas en directorios temporales.
+E1 a E6 están fusionadas en `main`: E1 #46, E2 #47, E3 #48, E4 #50, E5 #51 y E6 #49. E1 está
+activo desde `~/.local/share/kit-cupos`; E2 a E6 quedan en `main` hasta activarlas. Este archivo cierra
+la serie: qué hizo E6 y cómo activar todo en el Mac.
 
-**Doctor real (20-dic-2026):** 9 ✓, 5 ⚠, 0 ✗. Las ⚠ eran E2–E4 aún sin fusionar y la barra: **Desktop nunca
-escribió `~/.local/state/cupos/claude.json`**. Con eso el cupo de Claude queda «desconocido» y el relevo
-de E6 no se dispararía nunca. Hay que comprobarlo con `claude` en la terminal antes de E6.
+**Hecho en E6** (rama `claude/cupos-e6`):
+- `hooks/cupos-agente.py` (`PreToolUse`, matcher `Agent|Task`). Niega subagentes de Claude solo si
+  `cupos.disponible("claude")` es falso, y manda a `codex_delegar` o a `local_*`. Tarda menos de
+  100 ms, no usa red y deja pasar todo ante cualquier error.
+- `hooks/cupos-turno.py` (`UserPromptSubmit`):
+  - Desde el 90 %, o con Claude apagado, inyecta un aviso corto: quedan X %, a qué hora se
+    reinicia, los agentes van a Codex y lo privado se queda en los modelos locales.
+  - Al 98 % escribe el relevo `TRASPASO.md` en la raíz del repo, una vez por ventana, y avisa una
+    vez.
+- `hooks/_cupos.py`: carga `herramientas/cupos.py` y arma la situación y el resumen.
+- `tests/test_cupos_hooks.py`: 20 pruebas sintéticas. Con `tests/test_cupos.py` pasan 45/45 con
+  `python3 -m unittest`.
+- Detalle en `docs/ENRUTADOR-CUPOS.md` → «Hooks de Claude y relevo (E6)».
 
-**Pendiente de Juan:**
-1. Fusionar E5 (#51). E2 (#47), E3 (#48) y E4 (#50) ya están en main y el doctor los reconoce por sus marcas.
-2. Correr `python3 ~/.local/share/kit-cupos/herramientas/kit.py actualizar` (la primera vez, desde el
-   worktree: la copia de E1 no trae `kit.py`).
-3. Correr `instalar-cupos.sh --aplicar [--codex] [--reiniciar-mcp]`.
-4. Correr `kit.py doctor`.
+**Fusión (hecha el 20-dic-2026, en orden E2 → E3 → E4 → E5 → E6):** los PR #47, #48, #50, #51 y #49
+entraron a `main` con merge commit. Solo chocaron los dos documentos, resueltos a mano.
 
-**Para E6 (relevo Claude → Codex con hooks):**
-- `PreToolUse` con matcher `Agent|Task`:
-  - lee `cupos.disponible("claude")` y, si da `False` (≥ 98 % o interruptor en `apagado`), niega con
-    `permissionDecision: "deny"` y el motivo «Claude al 98 %: usa `codex_delegar`»;
-  - desconocido → deja pasar.
-- `UserPromptSubmit`: semáforo desde el 85 % (`additionalContext` con el % y la ventana). Tiene que
-  costar menos de 50 ms: leer `claude.json` directo, sin app-server.
-- Instalar los hooks como un componente más del manifiesto (tipo nuevo `hook` en `kit.py`: entrada en
-  `settings.json` con respaldo y `quitar` que la retire), y sumar un punto al doctor.
-- Pruebas igual que `test_kit.py`: `CLAUDE_CONFIG_DIR`, `CUPOS_DIR` en tmp, `claude.json` sintético al
-  84/85/98 %.
+**Activación en el Mac (Juan, tras fusionar las cinco):**
+1. En el checkout principal (`~/Developer/skills-optimizacion`, hoy en `codex/llm-local-mcp`):
+   `git switch main && git pull`.
+2. Correr el instalador de E5. Debe:
+   - copiar el kit a `~/.local/share/kit-cupos`;
+   - registrar los dos hooks en `~/.claude/settings.json`, con respaldo;
+   - dejar la barra y el LaunchAgent de E1 (`herramientas/instalar-cupos.sh --aplicar`).
 
-## Etapa E3 (cerrada 20-dic-2026)
+   Líneas del manifiesto que E5 debe llevar:
+   - `PreToolUse`, matcher `Agent|Task` → `python3 "$HOME/.local/share/kit-cupos/hooks/cupos-agente.py"`,
+     timeout 5.
+   - `UserPromptSubmit` → `python3 "$HOME/.local/share/kit-cupos/hooks/cupos-turno.py"`, timeout 10.
+3. Reiniciar el MCP `local` para que aparezca `codex_delegar` (E2).
+4. Comprobar:
+   - `python3 ~/.local/share/kit-cupos/herramientas/cupos.py estado` muestra Claude y Codex.
+   - Tras un turno en la app de escritorio, `~/.local/state/cupos/claude.json` existe y es reciente.
+     Si no aparece, la app no corre la barra: Claude queda «desconocido», nada se apaga y los hooks
+     no hacen nada. Es seguro, pero no hay relevo; eso es lo que revisa E5.
+5. Prueba en seco, sin gastar cupo: `python3 ~/.local/share/kit-cupos/herramientas/cupos.py
+   forzar claude off`. Pedir un subagente debe dar la negativa con `codex_delegar`; el aviso aparece
+   en el contexto del turno. Volver con `forzar claude on`. Con el apagado a mano no se escribe
+   relevo, porque el relevo exige lectura ≥ 98 %.
 
-**Hecho en E3** (rama `claude/cupos-e3`):
-- `skills/agentes/scripts/agentes.py`: escalera medida `nemotron → haiku → terra-medium → sol-medium →
-  sonnet → astra-high → opus`. Antes de cada peldaño pregunta `cupos.disponible(proveedor,
-  cupos.costo_estimado(modelo))` y salta el que esté apagado. Flags nuevos `--privado` (nunca Codex) y
-  `--hasta` (por defecto `astra-high`). Cada decisión queda en el registro con `evento: "ruta"`.
-- Codex solo por `herramientas/codex_delegar.py` de E2 (`delegar_codex()`), sin `codex exec` propio.
-  Mientras #47 no se fusione, los peldaños Codex se saltan con «sin conector Codex (E2)»; al
-  fusionarse se conecta solo.
-- `skills/agentes/tests/test_enrutador.py`: 22 pruebas sintéticas, sin cupo (2 de integración con E2
-  se saltan si `codex_delegar.py` no está en la rama).
-- Detalle en `docs/ENRUTADOR-CUPOS.md`, sección «Enrutador en `agentes.py` (E3)».
+**Apagado de emergencia:** `touch ~/.claude/apagar-hooks/cupos-agente` o
+`touch ~/.claude/apagar-hooks/cupos-turno`. Borrar el archivo los vuelve a encender.
 
-**Orden de fusión:** #47 (E2) y luego E3. Los dos tocan las líneas de estado de
-`docs/ENRUTADOR-CUPOS.md` y reescriben este archivo: al fusionar el segundo, dejar el estado como
-«E1, E2 y E3 fusionadas; falta E4» y este traspaso (E3 → E4).
+**Decisiones de E6** (no estaban en el diseño):
+- El aviso arranca en 90 %, no en 85 %: menos contexto gastado en verde.
+- El relevo lo dispara `UserPromptSubmit` y no `PreToolUse`, que sigue bajo 100 ms y solo en
+  `Agent|Task`.
+- El relevo no se repite: una marca por `ventana:resets_at:repo` en `~/.local/state/cupos/relevo.json`.
+- Un `TRASPASO.md` existente no se pisa: el bloque del relevo va entre marcadores y lo demás se
+  conserva.
 
-**Para E4:**
-- `resolver_tarea` del MCP `local` (`skills/llm-local/scripts/servidor_mcp.py`): si Claude está
-  apagado, `nube()` usa `codex_delegar` (terra-medium) en lugar de Haiku; privado nunca va a Codex;
-  los dos apagados → solo Nemotron. Misma pregunta a `cupos.disponible` que en `agentes.py`.
-- Hook `PreToolUse` en `Agent|Task`: si `cupos.disponible("claude")` es `False`, negar con «Claude al
-  98 %: usa `codex_delegar`» (solo se puede negar, no redirigir). Prueba: niega solo con Claude apagado.
-- Hook `UserPromptSubmit`: `additionalContext` con el semáforo solo desde el 85 %.
-- `codex review` como revisor alterno cuando Claude esté apagado (vía `codex_delegar`, solo lectura).
-- `CLAUDE.md` / `AGENTS.md` compartidos: la misma escalera y reglas para Claude y Codex (privado nunca
-  a Codex, sin `--dangerously-bypass-approvals-and-sandbox`, no tocar `config.toml`).
-- Relevo E6 (Claude semanal ≥ 98 %): la conversación sigue en Codex con el traspaso hasta el reinicio.
-
-**Reglas que siguen vigentes:** datos privados nunca a Codex; no leer `~/.codex/auth.json`; no
-cambiar los valores por defecto de Codex; sin dependencias nuevas; pruebas sin gastar cupo
-(`CUPOS_DIR`, `CUPOS_CODEX_SESSIONS`, `CUPOS_REGISTRO`, `CUPOS_SIN_AVISOS=1`, `CUPOS_SIN_APPSERVER=1`).
+**Hecho en etapas anteriores:** E1 (#46) con medidor, interruptor, barra y vigilante; E2 (#47) con
+`codex_delegar`; E3 (#48) con la escalera en `agentes.py`. Sus traspasos quedan en el historial de
+git de este archivo.
