@@ -1,8 +1,8 @@
 # Enrutador Claude ↔ Codex con interruptor de cupo (diseño, 20-dic-2026)
 
-Estado: E1 fusionada en #46 (medidor e interruptor). E2 (`herramientas/codex_delegar.py`) en el
-PR #47. E3 (escalera medida en `agentes.py`) hecha en `claude/cupos-e3`; ver «Enrutador en
-`agentes.py` (E3)». Falta `resolver_tarea` del MCP `local` y la etapa E4 (hooks y relevo E6).
+Estado: E1 (medidor e interruptor) fusionada en #46. E2 (`herramientas/codex_delegar.py`, envuelta por
+el MCP `local`) fusionada en #47; ver «Uso de `codex_delegar`». E3 (escalera medida en `agentes.py`)
+en #48; ver «Enrutador en `agentes.py` (E3)». Siguen E4 (#50), E5 (#51) y E6 (#49).
 
 ## Qué resuelve
 
@@ -178,6 +178,69 @@ Todas usan rollouts y JSON de barra sintéticos; ninguna gasta cupo.
   encendidos, desconocido, tarea privada (también con Claude apagado), Astra al 97 % (el costo
   estimado de 1 la saca), Claude al 99 % medido, sin conector E2, filas del registro, `ahorro`, y de
   punta a punta con el `codex_delegar.py` real y un `codex` falso en el PATH.
+
+## Uso de `codex_delegar` (E2)
+
+La lógica vive en `herramientas/codex_delegar.py`, una función reutilizable que la herramienta del
+MCP `local` (`skills/llm-local/scripts/servidor_mcp.py`) solo envuelve y que `agentes.py` (E3)
+importa directo:
+
+```python
+spec = importlib.util.spec_from_file_location("codex_delegar", RUTA_KIT + "/herramientas/codex_delegar.py")
+cd = importlib.util.module_from_spec(spec); spec.loader.exec_module(cd)
+res = cd.delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=False,
+                       timeout_s=None, registrar=None, tarea_id=None)  # -> dict, nunca lanza
+```
+
+`res["resultado"]`: `ok`, `error`, `timeout`, `negado` (con `motivo`: privado, modo, carpeta,
+prohibido, sin_cupos, cupo, sin_codex) o `invalido` (falta tarea, nivel desconocido o carpeta
+inexistente; no se registra). `res["exito"]` es `True` solo con `ok`. `escribir=True` da
+`workspace-write` sin red; si no, `read-only`. `registrar` recibe la firma de `agentes.registrar`;
+sin él, la fila va a `CODEX_DELEGAR_REGISTRO` o `~/Library/Caches/agentes/registro.jsonl`.
+`cupos.py` se busca en `CUPOS_PY` o junto al módulo.
+
+La herramienta MCP `codex_delegar` manda una tarea de código a
+`codex exec` y devuelve un resumen corto en JSON: `resultado` (ok, error o timeout), `respuesta`
+(el último mensaje de Codex, máximo 4.000 caracteres), `archivos` tocados, `tokens` (entrada,
+cacheada, salida, razonamiento), `usd_equivalente`, `creditos` y `cupo_codex_pct` antes y después.
+
+| Parámetro | Valor |
+|---|---|
+| `tarea` | Instrucción completa. Va a Codex por stdin, nunca como argumento. |
+| `carpeta` | Carpeta de trabajo (repo). Se niega `/`, `~`, `~/.ssh`, `~/.codex` y rutas sensibles. |
+| `nivel` | `terra-medium` (por defecto, `gpt-6.1-terra`), `sol-medium` (`gpt-6.2-sol`), `astra-high` (`gpt-6.3-astra`). |
+| `modo` | `read-only` por defecto. `workspace-write` solo si se pide, y sin red. |
+| `timeout_s` | 600 por defecto, tope 1.800 (`LOCAL_CODEX_TIMEOUT`). Al vencerse mata el grupo de procesos. |
+| `privado` | `true` se niega siempre: los datos privados nunca van a OpenAI. |
+
+Llamada armada (la misma de `medir.py`):
+`codex exec -m MODELO -c model_reasoning_effort="ESFUERZO" -s MODO -C CARPETA --skip-git-repo-check --json -o ARCHIVO -`.
+
+Se niega, sin llamar a Codex y dejando la fila en el registro con `resultado: "negado"` y `motivo`:
+- `privado`: la tarea es privada.
+- `cupo`: `cupos.disponible("codex", cupos.costo_estimado(modelo))` da falso (interruptor
+  apagado o en prueba, o uso + costo ≥ 98 %). Astra reserva 1 punto. Cupo desconocido deja pasar.
+- `sin_cupos`: no encuentra `herramientas/cupos.py` del kit (o `CUPOS_PY`), o falla al cargarlo.
+- `modo`: cualquier modo distinto de `read-only` o `workspace-write`. Nunca usa
+  `danger-full-access` ni `--dangerously-bypass-approvals-and-sandbox`.
+- `carpeta`: carpeta vedada.
+- `prohibido`: la tarea menciona SSH, scp, rsync, `ingenio-vps`, `remoto --produccion`,
+  `docker exec`, `kubectl` o `git push`. En `workspace-write` también producción, VPS, `remoto`,
+  borrados (`rm -rf`, borrar, eliminar, `delete`, `drop table`) y dinero (pagar, transferir).
+
+Cada llamada queda en `~/Library/Caches/agentes/registro.jsonl` con `evento: "delegar"`,
+`tipo: "codex_delegar"`, `proveedor: "codex"`, modelo, tokens, `costo_usd`, `creditos`, segundos y
+`resultado`. Usa otro evento distinto de `intento` para no mover las estadísticas del despachador;
+`agentes.py ahorro` la cuenta por modelo.
+
+Pruebas: `python3 -m unittest discover -s skills/llm-local/tests` (`test_codex_delegar.py`, con un
+`codex` falso en el PATH y las rutas de `cupos` apuntando a un directorio temporal: no gastan cupo).
+
+Prueba de humo real (20-dic-2026, una sola llamada): `terra-medium`, `read-only`, «di en una línea
+qué hace `herramientas/cupos.py`». Respondió bien en 6,3 s con 48.334 tokens de entrada (23.825 en
+caché) y 186 de salida: 0,027 USD equivalentes, 0,67 créditos. El cupo semanal de Codex quedó en
+2 % antes y después: a la resolución de 1 % de los rollouts, una tarea corta de Terra no se nota.
+Ojo: casi todo el costo es la entrada fija de Codex (instrucciones y `AGENTS.md`), no la tarea.
 
 ## Etapas de implementación (una por sesión)
 
