@@ -157,6 +157,19 @@ def main(argv=None):
         if args.quitar:
             owned = marker['owned']
             changed = False
+            previos = [p for p in marker.get('tiempos_previos', [])
+                       if isinstance(p, dict) and isinstance(p.get('hook'), dict)]
+            for event, groups in hooks.items():
+                for group in groups:
+                    for hook in group['hooks']:
+                        key = _owned_key(event, group.get('matcher'), hook.get('command'))
+                        for p in previos:
+                            if p['hook'] == key and key not in owned:
+                                if p.get('timeout') is None:
+                                    hook.pop('timeout', None)
+                                else:
+                                    hook['timeout'] = p['timeout']
+                                changed = True
             for event, groups in list(hooks.items()):
                 kept = []
                 for group in groups:
@@ -186,16 +199,24 @@ def main(argv=None):
         if not args.aplicar:
             print(f'vista previa: {len(missing)} hooks por añadir')
             return 0
-        tiempos = {(e, m, c): t for e, m, c, t in specs}
+        # Sube el tiempo de espera de todo hook del kit, propio o heredado de E6
+        # (la guarda histórica del Mac): con 10 s Claude cortaría a Codex.
         retocados = 0
+        previos = marker.setdefault('tiempos_previos', [])
         for event, groups in hooks.items():
             for group in groups:
                 for hook in group['hooks']:
-                    llave = (event, group.get('matcher'), hook.get('command'))
-                    if (llave in tiempos and _owned_key(*llave) in marker['owned']
-                            and hook.get('type') == 'command' and hook.get('timeout') != tiempos[llave]):
-                        hook['timeout'] = tiempos[llave]
-                        retocados += 1
+                    for spec in specs:
+                        if _matches(event, group, hook, spec, kit):
+                            if hook.get('timeout') != spec[3]:
+                                key = _owned_key(event, group.get('matcher'), hook.get('command'))
+                                if key not in marker['owned'] and not any(
+                                        p['hook'] == key for p in previos):
+                                    # Hook heredado: se anota su tiempo para devolverlo al quitar.
+                                    previos.append({'hook': key, 'timeout': hook.get('timeout')})
+                                hook['timeout'] = spec[3]
+                                retocados += 1
+                            break
         if retocados and not missing:
             _backup(settings_path)
             _atomic(settings_path, settings)
