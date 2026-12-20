@@ -1,0 +1,9 @@
+# nemotron-intenciones: Nemotron 3.5 Bolt e4b + LoRA de intenciones de Nati (lr 5e-5, semilla 0),
+# fusionado con mlx_lm.fuse --dequantize. Crear con --quantize int8 (nvfp4 pierde recall de fuera de alcance).
+# Ver ../README.md, §5.6.
+FROM /Users/jj/.local/share/modelos-mlx-fusionados/nemotron-intenciones-bf16
+RENDERER gemma4-nemotron
+PARSER gemma4
+PARAMETER temperature 1
+PARAMETER top_k 64
+PARAMETER top_p 0.95

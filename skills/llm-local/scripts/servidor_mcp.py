@@ -235,6 +235,14 @@ def umbral_clasificar():
     return u if 0 < u < 1 else None
 
 
+def modelo_clasificar():
+    """LOCAL_CLASIFICAR_MODELO: modelo de Ollama para local_clasificar (p. ej. nemotron-intenciones:int8,
+    el LoRA de intenciones de Nati fusionado). Sin la variable, apagado: se usa el Nemotron base.
+    Ese LoRA está afinado para las etiquetas de Nati; con otras listas, mídelo antes de dejarlo puesto.
+    Cómo se crea: benchmarks/intenciones-2026-12/README.md, §5.6."""
+    return os.environ.get("LOCAL_CLASIFICAR_MODELO", "").strip() or MODELOS["nemotron"]
+
+
 def confianza_etiqueta(contenido, etiqueta, logprobs):
     """Probabilidad conjunta de los tokens que escriben la etiqueta dentro del JSON
     (exp de la suma de sus logprobs). Sin logprobs utilizables devuelve None."""
@@ -822,6 +830,7 @@ def h_clasificar(args):
                f"una de estas etiquetas: {lista}." + (f" {instruccion}" if instruccion else ""))
     historial = Historial("clasificar")
     umbral = umbral_clasificar()
+    modelo = modelo_clasificar()
     t0 = time.time()
     clave = memoria.clave_de("clasificar", json.dumps(sorted(etiquetas), ensure_ascii=False), instruccion)
     vectores, ejemplos_por = recordar("clasificar", clave, textos, privado)
@@ -831,10 +840,10 @@ def h_clasificar(args):
         ejemplos = recortar(ejemplos_por[i], MAX_MEM_UNO, MAX_MEM_TOTAL)
 
         def local(tid, texto=texto, ejemplos=ejemplos):
-            with intento("clasificar", "nemotron", MODELOS["nemotron"], tid, privado) as res:
+            with intento("clasificar", "nemotron", modelo, tid, privado) as res:
                 res["ejemplos"] = len(ejemplos)
                 pregunta = lambda t: f"TEXTO:\n{t}\n\n¿Cuál es la etiqueta?"  # noqa: E731
-                msg = llamar(MODELOS["nemotron"], [
+                msg = llamar(modelo, [
                     {"role": "system", "content": sistema},
                     *pares(ejemplos, lambda e: pregunta(e["entrada"])),
                     {"role": "user", "content": pregunta(texto)}],

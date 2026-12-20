@@ -278,6 +278,8 @@ def main():
     ap.add_argument("--adaptador", default=None)
     ap.add_argument("--limite", type=int, default=0)
     ap.add_argument("--motor", default="mlx", choices=["mlx", "ollama"])
+    ap.add_argument("--modelo-ollama", default="nemotron-3.5-bolt:e4b",
+                    help="modelo de Ollama (p. ej. nemotron-intenciones, el LoRA fusionado)")
     ap.add_argument("--cache-prefijo", action="store_true",
                     help="reutiliza la caché KV del system prompt entre mensajes (solo mlx)")
     args = ap.parse_args()
@@ -291,7 +293,7 @@ def main():
         banco = Banco("train")
         vq = vectores(args.conjunto)[:len(casos)]
     import mlx.core as mx
-    clf = Ollama(defs) if args.motor == "ollama" else Nemotron(defs, args.adaptador, cache_prefijo=args.cache_prefijo)
+    clf = Ollama(defs, args.modelo_ollama) if args.motor == "ollama" else Nemotron(defs, args.adaptador, cache_prefijo=args.cache_prefijo)
     pico0 = mx.get_peak_memory() if hasattr(mx, "get_peak_memory") else 0
     preds, seg = evaluar(clf, casos, defs, banco, args.k, args.por_etiqueta, vq)
     pico = (mx.get_peak_memory() if hasattr(mx, "get_peak_memory") else 0) / 1e9
@@ -299,7 +301,7 @@ def main():
     pico = getattr(clf, "memoria_gb", pico)
     r = resumen(preds, list(defs))
     r.update({"variante": vars(args), "segundos": round(seg, 1), "memoria_pico_gb": round(pico, 2)})
-    registrar({"etapa": f"evaluar-{args.conjunto}-{args.nombre}", "modelo": "nemotron-3.5-bolt:e4b-ollama" if args.motor == "ollama" else "nemotron-e4b-4bit-mlx",
+    registrar({"etapa": f"evaluar-{args.conjunto}-{args.nombre}", "modelo": f"{args.modelo_ollama}-ollama" if args.motor == "ollama" else "nemotron-e4b-4bit-mlx",
                "prompt_eval_count": sum(v["prompt_tokens"] for v in preds.values()),
                "eval_count": sum(v["gen_tokens"] for v in preds.values()), "seg": round(seg, 1)})
     carpeta = RESULTADOS / args.conjunto
