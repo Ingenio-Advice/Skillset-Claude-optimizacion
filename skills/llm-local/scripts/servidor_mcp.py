@@ -1051,6 +1051,71 @@ def h_segunda_opinion(args):
               "recalcula tú.]"}
 
 
+# ---------------------------------------------------------------- codex_delegar (enrutador E2)
+# La lógica vive en herramientas/codex_delegar.py (delegar_codex), que también importa agentes.py
+# (E3). Aquí solo se envuelve como herramienta MCP.
+
+_codex_mod = None
+
+
+def cargar_codex():
+    """Importa herramientas/codex_delegar.py del kit (no es paquete). None si no está o no carga."""
+    global _codex_mod
+    ruta = os.path.realpath(os.environ.get("CODEX_DELEGAR_PY") or os.path.join(
+        AQUI, "..", "..", "..", "herramientas", "codex_delegar.py"))
+    if _codex_mod is not None and getattr(_codex_mod, "__file__", None) == ruta:
+        return _codex_mod
+    if not os.path.isfile(ruta):
+        return None
+    try:
+        spec = importlib.util.spec_from_file_location("codex_delegar", ruta)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    except Exception:  # un módulo roto no tumba el servidor: se niega la delegación
+        return None
+    _codex_mod = mod
+    return mod
+
+
+# Valores del esquema MCP: del módulo si carga; si no, los mismos fijos (la herramienta se negará).
+_cm = cargar_codex()
+CODEX_NIVELES = list(_cm.NIVELES) if _cm else ["terra-medium", "sol-medium", "astra-high"]
+CODEX_MODOS = list(_cm.MODOS) if _cm else ["read-only", "workspace-write"]
+CODEX_TIMEOUT = _cm.TIMEOUT if _cm else 600
+CODEX_TIMEOUT_MAX = _cm.TIMEOUT_MAX if _cm else 1800
+del _cm
+
+
+def cargar_cupos():
+    mod = cargar_codex()
+    return mod.cargar_cupos() if mod else None
+
+
+def h_codex_delegar(args):
+    privado = _flag_privado(args)
+    nivel = args.get("nivel") or "terra-medium"
+    modo = args.get("modo") or "read-only"
+    mod = cargar_codex()
+    if mod is None:
+        agentes.registrar("codex", nivel, 0, 0, 0, f"codex_delegar-{uuid.uuid4().hex[:8]}", extra={
+            "evento": "delegar", "tipo": "codex_delegar", "proveedor": "codex",
+            "resultado": "negado", "exito": False, "motivo": "sin_modulo", "privado": privado})
+        return {"texto": "NEGADO (codex_delegar · sin_modulo): no se encontró "
+                         "herramientas/codex_delegar.py del kit.", "error": True}
+    if modo not in mod.MODOS and not privado:
+        res = mod.negado("modo", f"modo {modo!r} no permitido; solo {' o '.join(mod.MODOS)}.",
+                         nivel=nivel, modo=str(modo), registrar=agentes.registrar)
+    else:
+        res = mod.delegar_codex(args.get("tarea"), args.get("carpeta"), nivel, privado=privado,
+                                escribir=modo == "workspace-write", timeout_s=args.get("timeout_s"),
+                                registrar=agentes.registrar)
+    if res["resultado"] == "invalido":
+        raise ErrorLocal(res["error"])
+    if res["resultado"] == "negado":
+        return {"texto": f"NEGADO (codex_delegar · {res['motivo']}): {res['error']}", "error": True}
+    return {"texto": json.dumps(res, ensure_ascii=False, indent=1), "error": not res["exito"]}
+
+
 # ---------------------------------------------------------------- definición de herramientas MCP
 
 _PRIV = {"type": "boolean", "default": False,
@@ -1120,6 +1185,25 @@ HERRAMIENTAS = {
                         "properties": {
             "pregunta": {"type": "string"}, "respuesta_a": {"type": "string"},
             "respuesta_b": {"type": "string"}, "privado": _PRIV}}}),
+    "codex_delegar": (h_codex_delegar, {
+        "description": (
+            "Delega una tarea de código a Codex CLI (ChatGPT Pro) como respaldo de los agentes de "
+            "Claude, según la escalera medida: terra-medium (≈ Haiku), sol-medium (≈ Sonnet) y "
+            "astra-high (antes de Opus). Corre `codex exec` en la carpeta dada, en solo lectura por "
+            "defecto; `modo: workspace-write` deja que edite esa carpeta (sin red). Devuelve la "
+            "respuesta final, los archivos tocados, tokens y créditos. Se niega sin llamar a Codex "
+            "si la tarea es privada, si Codex está apagado o al 98 % de cupo, o si menciona "
+            "producción, VPS, SSH, dinero o borrados."),
+        "inputSchema": {"type": "object", "required": ["tarea", "carpeta"], "properties": {
+            "tarea": {"type": "string", "description": "Instrucción completa para Codex."},
+            "carpeta": {"type": "string", "description": "Carpeta de trabajo (repo), ruta absoluta o ~."},
+            "nivel": {"type": "string", "enum": list(CODEX_NIVELES), "default": "terra-medium"},
+            "modo": {"type": "string", "enum": list(CODEX_MODOS), "default": "read-only",
+                     "description": "read-only (por defecto) o workspace-write, que se pide explícito."},
+            "timeout_s": {"type": "integer", "default": CODEX_TIMEOUT,
+                          "description": f"Tiempo máximo en segundos (tope {CODEX_TIMEOUT_MAX})."},
+            "privado": {"type": "boolean", "default": False,
+                        "description": "true = dato confidencial: se niega siempre (nunca va a OpenAI)."}}}}),
 }
 
 INSTRUCCIONES = (
@@ -1127,7 +1211,8 @@ INSTRUCCIONES = (
     "local_resumir en vez de leer archivos o salidas largas enteros; local_clasificar y "
     "local_extraer para lotes y datos estructurados; local_cuentas para aritmética larga en pesos; "
     "local_segunda_opinion para desempatar. Con datos confidenciales usa privado: true. Si Ollama "
-    "está apagado devuelven un error claro.")
+    "está apagado devuelven un error claro. codex_delegar manda una tarea de código a Codex "
+    "(nunca datos privados) cuando Claude no conviene o está sin cupo.")
 
 
 def ejecutar_herramienta(nombre, args):
