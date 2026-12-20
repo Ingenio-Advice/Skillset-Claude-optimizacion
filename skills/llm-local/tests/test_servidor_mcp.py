@@ -7,6 +7,7 @@ import json
 import math
 import os
 import sys
+import contextlib
 import tempfile
 import unittest
 from unittest import mock
@@ -194,6 +195,50 @@ class UmbralClasificar(unittest.TestCase):
         self.assertEqual(nube, [])
         self.assertFalse(item["verificado"])
         self.assertIn("confianza baja", item["fallo"])
+
+
+class ModeloClasificar(unittest.TestCase):
+    """LOCAL_CLASIFICAR_MODELO: el LoRA de intenciones fusionado en Ollama, apagado por defecto."""
+
+    def correr(self, entorno):
+        modelos = []
+
+        def llamar(modelo, mensajes, formato=None, logprobs=0, **kw):
+            modelos.append(modelo)
+            return {"content": '{"etiqueta": "precio"}'}
+
+        @contextlib.contextmanager
+        def intento(tipo, nivel, modelo, tid, privado=False):
+            modelos.append(f"registro:{modelo}")  # sin escribir en el registro compartido
+            yield {}
+
+        with mock.patch.dict(os.environ, entorno, clear=False), \
+                mock.patch.object(S, "llamar", llamar), \
+                mock.patch.object(S, "intento", intento), \
+                mock.patch.object(S, "exigir_ollama", lambda: None), \
+                mock.patch.object(S, "recordar", lambda *a: ([None], [[]])), \
+                mock.patch.object(S, "memorizar", lambda *a, **k: None), \
+                mock.patch.object(S.Historial, "__init__", lambda self, tipo: setattr(self, "filas", []) or setattr(self, "tipo", tipo)):
+            if "LOCAL_CLASIFICAR_MODELO" not in entorno:
+                os.environ.pop("LOCAL_CLASIFICAR_MODELO", None)
+            r = S.h_clasificar({"textos": ["¿cuánto vale?"], "etiquetas": ["precio", "horario"]})
+        return json.loads(r["texto"])["resultados"][0], modelos
+
+    def test_sin_variable_usa_el_nemotron_base(self):
+        item, modelos = self.correr({})
+        m = S.MODELOS["nemotron"]
+        self.assertEqual(modelos, [f"registro:{m}", m])
+        self.assertEqual((item["etiqueta"], item["nivel"]), ("precio", "nemotron"))
+
+    def test_vacia_cuenta_como_apagada(self):
+        _, modelos = self.correr({"LOCAL_CLASIFICAR_MODELO": "  "})
+        m = S.MODELOS["nemotron"]
+        self.assertEqual(modelos, [f"registro:{m}", m])
+
+    def test_con_variable_usa_el_modelo_indicado(self):
+        item, modelos = self.correr({"LOCAL_CLASIFICAR_MODELO": "nemotron-intenciones"})
+        self.assertEqual(modelos, ["registro:nemotron-intenciones", "nemotron-intenciones"])
+        self.assertEqual(item["etiqueta"], "precio")
 
 
 class Registro(unittest.TestCase):

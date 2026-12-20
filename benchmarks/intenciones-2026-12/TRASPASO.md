@@ -13,15 +13,20 @@ Cerrada. Banco, corridas, informe y README completos; PR abierto contra `main` d
   (1–2 casos de ~30 por etiqueta, no significativo).
 - Producción hoy (Ollama, sin LoRA): mejor prompt + `LOCAL_CLASIFICAR_UMBRAL=0.96` → 94,1 %, 5,6 % a Haiku.
 
+## LoRA en Ollama (rama `claude/lora-ollama`)
+- `nemotron-intenciones:int8` en Ollama: dev 95,6 % (MLX 95,9 %), fda 91,2 %, 98,3 % de etiquetas
+  iguales a MLX, 0,34 s/mensaje. nvfp4 (`nemotron-intenciones:latest`) pierde fda (82,4 %): no usar.
+- `local_clasificar` lo usa con `LOCAL_CLASIFICAR_MODELO=nemotron-intenciones:int8`; apagado por defecto.
+
 ## Pendiente (en orden)
-1. Exportar el adaptador LoRA a Ollama (fusionar en el modelo base, convertir a GGUF, `Modelfile`) y
-   repetir `evaluar.py --motor ollama` en test para confirmar que se sostiene el 94,7 %.
-2. Decidir si se activa `LOCAL_CLASIFICAR_UMBRAL=0.96` en el MCP con el prompt contrastivo + kNN.
-3. Medir con mensajes reales de clientes de NATIVO (anonimizados) antes de publicar cifras.
+1. Juan mide con mensajes reales de NATIVO (anonimizados) con `LOCAL_CLASIFICAR_MODELO` puesto.
+2. Según eso, decidir si se activa el modelo y `LOCAL_CLASIFICAR_UMBRAL` en el MCP.
+3. Decidir si se borra `nemotron-intenciones:latest` (nvfp4, 8,9 GB) y la copia bf16 (14 GB).
 4. Destilar el LoRA en el clasificador TF-IDF de Nati (repo `nativo-minimarket`): propuesto como
    sesión aparte.
 
 ## Dónde está todo
 - Adaptadores: `adaptadores/lr5e-5_s{0,1,2}/mejor` (fuera de git por .gitignore; ≈ 78 MB cada uno).
 - Modelos MLX: `~/.local/share/modelos-mlx/` (no borrar).
+- LoRA fusionado en bf16: `~/.local/share/modelos-mlx-fusionados/nemotron-intenciones-bf16` (14 GB).
 - Presupuesto Haiku usado: 1.108 de 2.000 llamadas.

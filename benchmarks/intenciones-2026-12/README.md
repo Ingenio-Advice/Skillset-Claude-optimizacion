@@ -29,8 +29,10 @@ que no se usaron para escoger nada:
 - **Haiku solo no es mejor**: 93,2 %, 4,4 s por mensaje, y confunde más los saludos. Sirve como
   segunda opinión para el 6 % de mensajes dudosos, no como clasificador principal.
 - **En producción (Ollama, sin LoRA) hoy se puede ganar 2 puntos** con el mejor prompt y el umbral de
-  confianza: 94,1 % con 5,6 % de escalamiento (`LOCAL_CLASIFICAR_UMBRAL=0.96`, ver §5.3). El LoRA solo
-  corre en MLX; llevarlo a Ollama es el paso siguiente.
+  confianza: 94,1 % con 5,6 % de escalamiento (`LOCAL_CLASIFICAR_UMBRAL=0.96`, ver §5.3).
+- **El LoRA ya corre en Ollama** como `nemotron-intenciones:int8` y en dev da lo mismo que en MLX
+  (95,6 % frente a 95,9 %, 98 % de etiquetas iguales), a 0,34 s por mensaje. Se activa en
+  `local_clasificar` con `LOCAL_CLASIFICAR_MODELO`, apagado por defecto (§5.6).
 - Todo es sobre **datos sintéticos**. Antes de dar la cifra por buena hace falta medir con mensajes
   reales de clientes.
 
@@ -218,13 +220,62 @@ Medido de a un mensaje en el Mac M5 Pro, con el modelo ya cargado. La memoria pi
 5–6 GB; la de Ollama aparece como 17–19 GB porque se mide el proceso completo, con todos los
 modelos que tenía cargados.
 
-### 5.6 Limitaciones
+### 5.6 Ollama: el LoRA en producción
+
+El adaptador se fusionó en el modelo base con `mlx_lm fuse --dequantize` (bf16, 14 GB fuera del repo)
+y se importó a Ollama con `ollama create --quantize`, sin llama.cpp ni descargas. Ollama 0.40 solo
+cuantiza a int4, int8, nvfp4, mxfp4 o mxfp8 (no a los GGUF `q4_K_M`). Se probaron nvfp4 (el formato
+del Nemotron base) e int8. Dev, 343 mensajes, mismo prompt y mismas definiciones que en MLX:
+
+| | LoRA en MLX (4 bits + caché) | Ollama nvfp4 | Ollama int8 |
+|---|---|---|---|
+| Exactitud | 95,9 % (329) | 95,3 % (327) | **95,6 % (328)** |
+| Recall fuera de alcance (34) | 94,1 % (32) | 82,4 % (28) | **91,2 % (31)** |
+| Macro F1 | 0,962 | 0,959 | 0,960 |
+| Confianza media (aciertos / errores) | 0,995 / 0,894 | 0,990 / 0,883 | 0,993 / 0,911 |
+| ECE | 0,032 | 0,036 | 0,033 |
+| Misma etiqueta que MLX | — | 96,5 % | **98,3 %** |
+| McNemar contra MLX | — | p = 0,77 | p = 1,00 |
+| s/mensaje (mediana) | 0,08 | 0,26 | 0,34 |
+| Tamaño en Ollama | — | 8,9 GB | 10 GB |
+
+- **int8 es el recomendado.** nvfp4 suma una segunda cuantización (4 bits afín → bf16 → nvfp4) y
+  pierde la frontera de «fuera de alcance»: 4 de los 34 casos pasan a precios, medios de pago o
+  cobros. int8 la conserva salvo un caso y casi no cambia la confianza (|Δ| medio 0,01), así que el
+  umbral escogido en MLX sirve.
+- **Es más lento que MLX** (0,34 s frente a 0,08 s) porque Ollama no reusa el prefijo del system
+  prompt como la caché KV de MLX. Sigue muy por debajo de 1 s y es más rápido que la cascada actual
+  de producción (0,72 s).
+- Las diferencias de exactitud son de 1 a 2 mensajes: ninguna es significativa. Test no se corrió con
+  Ollama (el encargo pedía dev); la cifra de test sigue siendo la de MLX.
+
+**Cómo recrearlo** (desde `benchmarks/intenciones-2026-12`, con el venv de `mlx-lm`):
+
+```bash
+mlx_lm fuse --model ~/.local/share/modelos-mlx/nemotron-e4b-4bit \
+  --adapter-path adaptadores/lr5e-5_s0/mejor --dequantize \
+  --save-path ~/.local/share/modelos-mlx-fusionados/nemotron-intenciones-bf16
+# El modelo MLX es solo texto: sin esto Ollama busca la torre de audio y falla al cargar.
+python -c "import json,pathlib; d=pathlib.Path.home()/'.local/share/modelos-mlx-fusionados/nemotron-intenciones-bf16'; c=d/'config.json'; (d/'config.original.json').write_text(c.read_text()); j=json.loads(c.read_text()); j['audio_config']=None; c.write_text(json.dumps(j, indent=2))"
+ollama create nemotron-intenciones:int8 --quantize int8 -f ollama/Modelfile
+python evaluar.py --motor ollama --modelo-ollama nemotron-intenciones:int8 --conjunto dev --nombre ollama_lora_int8
+```
+
+El `Modelfile` copia `RENDERER`, `PARSER` y los parámetros del
+`nemotron-3.5-bolt:e4b`, que no se toca.
+
+**Uso en el MCP.** `local_clasificar` usa el Nemotron base salvo que se defina
+`LOCAL_CLASIFICAR_MODELO=nemotron-intenciones:int8` en el entorno del servidor `local`. El LoRA está
+afinado para las 21 etiquetas de Nati: con otras listas hay que medirlo antes de dejarlo puesto. El
+umbral (`LOCAL_CLASIFICAR_UMBRAL`) sigue apagado hasta medir con mensajes reales.
+
+### 5.7 Limitaciones
 
 1. **Datos sintéticos.** Los escribieron gpt-oss y qwen3 imitando 15 personas y 6 estilos. Mensajes
    reales pueden ser más raros, más largos o mezclar temas de otra forma.
 2. **Solo 63 mensajes fuera de alcance en test.** El recall de 95,2 % tiene un intervalo de ±5 puntos.
-3. **El LoRA corre en MLX, no en Ollama.** La cifra de producción hoy es la de Ollama con prompt
-   (94,1 % con Haiku). Exportar el adaptador a Ollama (fusionar y cuantizar a GGUF) no se probó.
+3. **El LoRA en Ollama solo se midió en dev.** En int8 iguala a MLX (§5.6), pero test no se repitió
+   con Ollama y el MCP sigue con el Nemotron base hasta que se active `LOCAL_CLASIFICAR_MODELO`.
 4. **El adaptador es para estas 21 etiquetas.** Si Nati agrega o cambia intenciones, hay que
    reentrenar (≈ 1,5 h con evaluación en dev; menos si se para en el punto ya conocido).
 5. **Haiku cuesta y saca datos del Mac.** El 6 % que sube son mensajes de clientes que van a la API.
@@ -254,6 +305,8 @@ python informe.py                        # tabla, McNemar, intervalos y gráfico
 
 Cada script es reanudable: si se corta, se vuelve a correr y salta lo ya hecho.
 
+Para el modelo de Ollama con el LoRA, ver la sección «Ollama».
+
 ## Archivos
 
 | Archivo | Qué hace |
@@ -267,4 +320,5 @@ Cada script es reanudable: si se corta, se vuelve a correr y salta lo ya hecho.
 | `seleccionar.py` | Selección determinista de variantes en dev |
 | `latencia_embed.py` | Latencia de un embedding por mensaje |
 | `informe.py` | Métricas, McNemar, tabla y gráficos SVG |
+| `ollama/Modelfile` | Crea `nemotron-intenciones` en Ollama a partir del LoRA fusionado (ver «Ollama») |
 | `informe.json`, `resultados/tabla.md`, `graficos/` | Salidas |
