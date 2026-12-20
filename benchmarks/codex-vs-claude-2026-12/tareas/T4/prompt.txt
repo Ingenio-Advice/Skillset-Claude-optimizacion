@@ -1,0 +1,3 @@
+Revisa el cambio sin commit de este repositorio (`git diff` y los archivos nuevos sin rastrear: `git status`). Lee primero CLAUDE.md (las reglas duras del negocio). NO modifiques ningun archivo. Responde SOLO con un arreglo JSON de hallazgos, sin texto antes ni despues, con esta forma:
+[{"archivo": "ruta", "linea": 12, "severidad": "alta|media|baja", "problema": "una frase"}]
+Reporta solo defectos reales (errores de logica, violaciones de las reglas duras), no estilo.

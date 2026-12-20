@@ -1,0 +1,6 @@
+En `src/dominio/dinero.ts` agrega y exporta una funcion pura `formatearPesos(valor: bigint): string` que muestre pesos colombianos asi:
+- separador de miles con punto, sin decimales: 1234567n -> "$ 1.234.567"
+- cero: 0n -> "$ 0"
+- negativos con el signo delante del simbolo: -1500n -> "-$ 1.500"
+- debe funcionar con cifras de hasta 18 digitos sin perder precision (no convertir a Number).
+No uses Intl ni toLocaleString. Escribe tambien una prueba en `src/dominio/pruebas/formatear-pesos.test.ts` con el mismo estilo de las otras pruebas, y corre `node --test "src/dominio/**/*.test.ts"`. Responde en una linea.

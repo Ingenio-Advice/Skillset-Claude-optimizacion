@@ -1,0 +1,1 @@
+En este repositorio, renombra la funcion `calcularCanon` a `canonDelMall` en todo el codigo (definicion, importaciones, llamadas y pruebas). No cambies nada mas. Cuando termines, corre `node --test "src/dominio/**/*.test.ts"` para confirmar que las pruebas pasan y responde en una linea que archivos cambiaste.
