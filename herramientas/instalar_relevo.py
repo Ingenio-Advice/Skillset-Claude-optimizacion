@@ -105,6 +105,11 @@ def _matches(event, group, hook, spec, kit):
         args = shlex.split(hook.get('command', ''))
     except (ValueError, TypeError):
         return False
+    # El instalador histórico del Mac verifica que el archivo exista antes de
+    # ejecutar Python. Reconoce solo esa guarda completa, sin evaluar el shell.
+    if (args and args[0].startswith('f=') and args[0].endswith(';') and
+            args[1:] == ['[', '-f', '$f', ']', '||', 'exit', '0;', 'exec', 'python3', '$f']):
+        args = ['python3', args[0][2:-1]]
     if len(args) != 2 or not (Path(args[0]).name == 'python3' or
                                   Path(args[0]).name.startswith('python3.')):
         return False

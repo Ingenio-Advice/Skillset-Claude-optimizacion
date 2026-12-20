@@ -79,6 +79,26 @@ class InstalarRelevoTest(unittest.TestCase):
         self.run_script('--aplicar')
         self.assertTrue(json.loads(marca.read_text())['activo'])
 
+    def test_guarda_historica_del_mac_solo_agrega_los_dos_eventos_nuevos(self):
+        self.env['HOME'] = str(self.kit.parent)
+        def grupo(nombre):
+            cmd = ('f="$HOME/kit/hooks/cupos-' + nombre + '.py"; '
+                   '[ -f "$f" ] || exit 0; exec python3 "$f"')
+            return {'hooks': [{'type': 'command', 'command': cmd}]}
+        original = {'hooks': {
+            'UserPromptSubmit': [grupo('turno')],
+            'PreToolUse': [{'matcher': 'Agent|Task', **grupo('agente')}]}}
+        self.settings.write_text(json.dumps(original))
+        self.assertIn('2 hooks', self.run_script().stdout)
+        self.run_script('--aplicar')
+        self.run_script('--aplicar')
+        self.run_script('--comprobar')
+        self.assertEqual(len(self.read()['hooks']['UserPromptSubmit']), 1)
+        self.assertEqual(len(self.read()['hooks']['PreToolUse']), 2)
+        self.assertEqual(len(self.read()['hooks']['StopFailure']), 1)
+        self.run_script('--quitar')
+        self.assertEqual(self.read(), original)
+
     def test_faltan_scripts_y_preserva_grupo_vacio(self):
         original = {'hooks': {'PreToolUse': [{'matcher': 'Bash', 'hooks': []}]}}
         self.settings.write_text(json.dumps(original))
