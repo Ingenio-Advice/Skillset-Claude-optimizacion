@@ -1,7 +1,8 @@
 # Enrutador Claude ↔ Codex con interruptor de cupo (diseño, 20-dic-2026)
 
-Estado: E1 (medidor, interruptor, barra y vigilante) fusionada en el PR #46. E2 (`codex_delegar`
-en el MCP `local`) hecha; ver «Uso de `codex_delegar`». Falta E3: el enrutador en `agentes.py`.
+Estado: E1 (medidor e interruptor) fusionada en #46. E2 (`herramientas/codex_delegar.py`, envuelta por
+el MCP `local`) fusionada en #47; ver «Uso de `codex_delegar`». E3 (escalera medida en `agentes.py`)
+en #48; ver «Enrutador en `agentes.py` (E3)». Siguen E4 (#50), E5 (#51) y E6 (#49).
 
 ## Qué resuelve
 
@@ -46,8 +47,9 @@ codex app-server (si hay duda)┘          (encendido/apagado por proveedor)    
 3. **Vigilante**: `launchd` con `co.ingenio.vigilante-cupos.plist`, cada 300 s, que corre
    `cupos.py vigilar`. Lo corre el sistema operativo, no la conversación, así que gasta cero tokens.
    Recalcula, avisa y enciende o apaga.
-4. **Enrutador**: la función `elegir(tipo, privado, costo)` en `cupos.py`. La usan:
-   - `agentes.py: resolver()`: la escalera pasa de `nemotron → haiku → sonnet` a
+4. **Enrutador**: no hizo falta una función `elegir()`; cada consumidor pregunta
+   `cupos.disponible(proveedor, cupos.costo_estimado(modelo))` antes de cada peldaño.
+   - `agentes.py: resolver()` (E3, hecho): la escalera pasa de `nemotron → haiku → sonnet` a
      la escalera medida (ver «Medición real»). Cada peldaño cuyo proveedor esté apagado se salta.
    - `servidor_mcp.py: resolver_tarea()`: si Claude está apagado, `nube()` llama a
      `codex_delegar` en lugar de Haiku. Si los dos están apagados, queda solo Nemotron, como ya
@@ -138,6 +140,28 @@ un día del reinicio no es problema; un 40 % el primer día sí puede serlo.
 Cada cambio de estado se anota en `~/Library/Caches/agentes/registro.jsonl`, el mismo registro de
 `agentes.py ahorro`. Así el reporte de ahorro muestra cuántas tareas se desviaron y a dónde.
 
+## Enrutador en `agentes.py` (E3)
+
+- Escalera (`ESCALERA` en `skills/agentes/scripts/agentes.py`): `nemotron → haiku → terra-medium →
+  sol-medium → sonnet → astra-high → opus`. Luna no está (no arregla código) ni astra-ultra.
+- Antes de cada peldaño: `cupos.disponible(proveedor, cupos.costo_estimado(modelo))`. `cupos.py` se
+  carga con `importlib` (ruta: `AGENTES_CUPOS_PY`, `CUPOS_PY` o `herramientas/cupos.py`). Si no se
+  puede cargar o la lectura es desconocida, nada se apaga.
+- Claude apagado: quedan terra-medium y sol-medium donde estaban Haiku y Sonnet (y astra-high).
+  Codex apagado: la escalera Claude de siempre. Los dos apagados: vuelve a la conversación (Opus).
+- `--privado`: nunca Codex. Con Claude apagado, una tarea privada no sale del Mac: vuelve a Opus
+  con el motivo «tarea privada con Claude apagado».
+- `--hasta <peldaño>` corta la escalera (por defecto `astra-high`; `--hasta sonnet` = sin Astra).
+- Codex se llama solo por `codex_delegar.delegar_codex()` de E2 (`herramientas/codex_delegar.py`,
+  ruta cambiable con `AGENTES_CODEX_DELEGAR_PY`), con `escribir` según `--escribir` y el mismo
+  `registrar` de `agentes.py`. Si el archivo no existe (E2 sin fusionar) los peldaños Codex se
+  saltan con «sin conector Codex (E2)». Una negativa, error o timeout de E2 cuenta como rechazo y
+  la escalera sigue.
+- Registro: cada decisión es una fila `evento: "ruta"` con `peldano`, `proveedor`, `modelo_ruta`,
+  `accion` ∈ salto, intento, rechazo, resuelto, fin, y `motivo`. No llevan `modelo`, así que no
+  tocan el aprendizaje por tipo (que solo lee `evento: "intento"`).
+- `agentes.py ahorro` separa tokens locales y de Codex y cuenta qué proveedor terminó cada subtarea.
+
 ## Pruebas, en el mismo commit que cada pieza
 
 Todas usan rollouts y JSON de barra sintéticos; ninguna gasta cupo.
@@ -150,6 +174,10 @@ Todas usan rollouts y JSON de barra sintéticos; ninguna gasta cupo.
 - Una tarea privada con Claude apagado no va a Codex: falla con un mensaje claro.
 - El archivo de estado roto o ausente da "desconocido". Desconocido nunca apaga y avisa una vez.
 - El hook `PreToolUse` niega `Agent` solo cuando Claude está apagado.
+- E3 (`skills/agentes/tests/test_enrutador.py`, 22 pruebas): Claude apagado, Codex apagado, los dos
+  encendidos, desconocido, tarea privada (también con Claude apagado), Astra al 97 % (el costo
+  estimado de 1 la saca), Claude al 99 % medido, sin conector E2, filas del registro, `ahorro`, y de
+  punta a punta con el `codex_delegar.py` real y un `codex` falso en el PATH.
 
 ## Uso de `codex_delegar` (E2)
 
@@ -219,7 +247,7 @@ Ojo: casi todo el costo es la entrada fija de Codex (instrucciones y `AGENTS.md`
 1. `cupos.py`, la barra de estado, el vigilante y los avisos. Es la etapa E1 (medidor) más el
    interruptor, y se verifica que el costo de `app-server` sea cero.
 2. `codex_delegar` en el MCP `local` consultando el interruptor (E2).
-3. El enrutador dentro de `agentes.py` y `resolver_tarea`, con el orden que dicte la medición (E3).
+3. El enrutador dentro de `agentes.py` (E3, hecho) y `resolver_tarea` (pendiente, pasa a E4).
 4. Los hooks `PreToolUse` y `UserPromptSubmit`, y el relevo E6.
 
 ## Dependencias y riesgos

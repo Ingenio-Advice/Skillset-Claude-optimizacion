@@ -1,38 +1,33 @@
-# Traspaso: enrutador de cupos, etapa E2 cerrada (20-dic-2026)
+# Traspaso: enrutador de cupos, etapa E3 cerrada (20-dic-2026)
 
-**Hecho en E1** (PR #46, fusionado y activo en el Mac desde `~/.local/share/kit-cupos`):
-`herramientas/cupos.py` (medidor, interruptor, `disponible()`, `costo_estimado()`, vigilante, barra),
-`hooks/barra-cupos.sh`, el LaunchAgent y `tests/test_cupos.py`.
+**Hecho en E3** (rama `claude/cupos-e3`):
+- `skills/agentes/scripts/agentes.py`: escalera medida `nemotron → haiku → terra-medium → sol-medium →
+  sonnet → astra-high → opus`. Antes de cada peldaño pregunta `cupos.disponible(proveedor,
+  cupos.costo_estimado(modelo))` y salta el que esté apagado. Flags nuevos `--privado` (nunca Codex) y
+  `--hasta` (por defecto `astra-high`). Cada decisión queda en el registro con `evento: "ruta"`.
+- Codex solo por `herramientas/codex_delegar.py` de E2 (`delegar_codex()`), sin `codex exec` propio.
+  Mientras #47 no se fusione, los peldaños Codex se saltan con «sin conector Codex (E2)»; al
+  fusionarse se conecta solo.
+- `skills/agentes/tests/test_enrutador.py`: 22 pruebas sintéticas, sin cupo (2 de integración con E2
+  se saltan si `codex_delegar.py` no está en la rama).
+- Detalle en `docs/ENRUTADOR-CUPOS.md`, sección «Enrutador en `agentes.py` (E3)».
 
-**Hecho en E2** (rama `claude/cupos-e2-7e6b53`):
-- `codex_delegar` en `skills/llm-local/scripts/servidor_mcp.py`. Uso, reglas y prueba de humo en
-  `docs/ENRUTADOR-CUPOS.md` → «Uso de `codex_delegar`».
-- Para E3: `herramientas/codex_delegar.py` con
-  `delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=False, timeout_s=None,
-  registrar=None, tarea_id=None) -> dict` (nunca lanza). `agentes.py` lo importa por importlib; la
-  herramienta MCP es solo su envoltura. Campos del dict y ejemplo en `docs/ENRUTADOR-CUPOS.md`.
-- `skills/llm-local/tests/test_codex_delegar.py`: 26 pruebas (19 por el MCP, 7 directas al
-  módulo) con `codex` falso en el PATH. Las 79 del módulo pasan.
-- Prueba de humo real: Terra, solo lectura, 6,3 s, 48 k tokens de entrada, 0,67 créditos; el cupo
-  semanal de Codex siguió en 2 %.
+**Orden de fusión:** #47 (E2) y luego E3. Los dos tocan las líneas de estado de
+`docs/ENRUTADOR-CUPOS.md` y reescriben este archivo: al fusionar el segundo, dejar el estado como
+«E1, E2 y E3 fusionadas; falta E4» y este traspaso (E3 → E4).
 
-**Pendiente de Juan:** reiniciar el MCP `local` para que aparezca `codex_delegar` (hasta entonces
-corre la versión vieja, sin la herramienta). El servidor corre desde la copia que tenga configurada
-el MCP; tras fusionar, actualizar esa copia y reiniciar.
+**Para E4:**
+- `resolver_tarea` del MCP `local` (`skills/llm-local/scripts/servidor_mcp.py`): si Claude está
+  apagado, `nube()` usa `codex_delegar` (terra-medium) en lugar de Haiku; privado nunca va a Codex;
+  los dos apagados → solo Nemotron. Misma pregunta a `cupos.disponible` que en `agentes.py`.
+- Hook `PreToolUse` en `Agent|Task`: si `cupos.disponible("claude")` es `False`, negar con «Claude al
+  98 %: usa `codex_delegar`» (solo se puede negar, no redirigir). Prueba: niega solo con Claude apagado.
+- Hook `UserPromptSubmit`: `additionalContext` con el semáforo solo desde el 85 %.
+- `codex review` como revisor alterno cuando Claude esté apagado (vía `codex_delegar`, solo lectura).
+- `CLAUDE.md` / `AGENTS.md` compartidos: la misma escalera y reglas para Claude y Codex (privado nunca
+  a Codex, sin `--dangerously-bypass-approvals-and-sandbox`, no tocar `config.toml`).
+- Relevo E6 (Claude semanal ≥ 98 %): la conversación sigue en Codex con el traspaso hasta el reinicio.
 
-**Para E3 (enrutador en `agentes.py` y `resolver_tarea`):**
-- Escalera medida: nemotron → haiku → terra-medium → sol-medium → sonnet → astra-high → opus. Con
-  Claude apagado (`cupos.disponible("claude")` falso), el peldaño de Haiku pasa a terra-medium y el
-  de Sonnet a sol-medium. Cada peldaño cuyo proveedor esté apagado se salta.
-- Llamar a Codex reutilizando `h_codex_delegar` (o su núcleo) en vez de armar otro `codex exec`:
-  ya trae las negativas (privado, cupo, modo, carpeta, tareas prohibidas), el tiempo máximo y el
-  registro. En `agentes.py`, cargar `servidor_mcp` o mover el núcleo a un módulo común; no duplicar.
-- Privado nunca sube a Codex: con Claude apagado y tarea privada, se devuelve el fallo.
-- El registro de `codex_delegar` usa `evento: "delegar"`. Si E3 cuenta los intentos de Codex en el
-  despachador (`leer_intentos`, que filtra `evento: "intento"`), escribir además la fila de intento
-  con `nivel` = terra-medium / sol-medium / astra-high.
-- `costo_estimado()` hoy reserva 1 punto solo para Astra. La prueba de humo indica que Terra corta
-  cuesta < 1 %; afinar con `medicion/resultados.jsonl` si hace falta.
-
-**Conflictos:** la rama `codex/llm-local-mcp` (checkout principal) no toca `skills/llm-local`, así que
-E2 no choca con ella.
+**Reglas que siguen vigentes:** datos privados nunca a Codex; no leer `~/.codex/auth.json`; no
+cambiar los valores por defecto de Codex; sin dependencias nuevas; pruebas sin gastar cupo
+(`CUPOS_DIR`, `CUPOS_CODEX_SESSIONS`, `CUPOS_REGISTRO`, `CUPOS_SIN_AVISOS=1`, `CUPOS_SIN_APPSERVER=1`).

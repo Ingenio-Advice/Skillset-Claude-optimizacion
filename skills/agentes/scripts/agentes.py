@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Orquestador de agentes: Nemotron local (Ollama) primero; escala a Haiku y luego a Sonnet
-solo cuando la verificación falla. Nunca llama a Opus.
+"""Orquestador de agentes: Nemotron local (Ollama) primero; escala por la escalera medida
+(Haiku, Codex terra, Codex sol, Sonnet, Codex astra) solo cuando la verificación falla, y salta
+cada peldaño cuyo proveedor esté apagado por el interruptor de cupos. Nunca llama a Opus: lo que
+nadie resuelve vuelve como PARA_OPUS.
 
 Solo biblioteca estándar de Python 3.
 """
@@ -10,6 +12,7 @@ import contextlib
 import datetime
 import fcntl
 import html.parser
+import importlib.util
 import json
 import os
 import re
@@ -27,7 +30,19 @@ MODELO = os.environ.get("AGENTES_MODELO", "nemotron-3.5-bolt:e4b")
 CACHE = os.path.expanduser("~/Library/Caches/agentes")
 REGISTRO = os.path.join(CACHE, "registro.jsonl")
 MODELOS_CLAUDE = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5"}
-NIVELES = ["nemotron", "haiku", "sonnet"]
+NIVELES = ["nemotron", "haiku", "sonnet"]  # escalera de antes; se conserva por compatibilidad
+# Escalera medida (docs/ENRUTADOR-CUPOS.md, 20-dic-2026), después de Nemotron. Opus no es un
+# peldaño: es la conversación principal, que recibe lo que nadie resolvió (PARA_OPUS).
+# Luna no entra (falló al corregir código) y Astra «ultra» no se usa por defecto.
+ESCALERA = [
+    ("haiku", "claude", MODELOS_CLAUDE["haiku"]),
+    ("terra-medium", "codex", "gpt-6.1-terra"),
+    ("sol-medium", "codex", "gpt-6.2-sol"),
+    ("sonnet", "claude", MODELOS_CLAUDE["sonnet"]),
+    ("astra-high", "codex", "gpt-6.3-astra"),
+]
+PELDANOS = ["nemotron"] + [p for p, _, _ in ESCALERA]
+AQUI = os.path.dirname(os.path.realpath(__file__))
 MAX_SUBTAREAS = 6
 LIMITE_TEXTO = 12000
 LIMITE_SALIDA_CMD = 8000
@@ -37,9 +52,10 @@ CFG = {
     "dir": os.getcwd(),
     "paralelo": int(os.environ.get("OLLAMA_NUM_PARALLEL", "2") or 2),
     "max_pasos": 12,
-    "hasta": "sonnet",
+    "hasta": "astra-high",
     "escribir": False,
     "ejecutar": False,
+    "privado": False,
 }
 
 _lock_log = threading.Lock()
@@ -433,33 +449,203 @@ def escalar_claude(nivel, tarea, previa, motivo, tarea_id, extra=None):
     return (datos.get("result") or "").strip()
 
 
+# ---------------------------------------------------------------- enrutador de cupos (E3)
+
+_cupos_mod = None
+_codex_mod = None
+_codex_ruta = None
+_lock_carga = threading.Lock()
+
+
+def cargar_cupos():
+    """Carga herramientas/cupos.py (E1) con importlib. None si no está o no carga."""
+    global _cupos_mod
+    ruta = (os.environ.get("AGENTES_CUPOS_PY") or os.environ.get("CUPOS_PY")
+            or os.path.join(AQUI, "..", "..", "..", "herramientas", "cupos.py"))
+    ruta = os.path.realpath(ruta)
+    with _lock_carga:
+        if _cupos_mod is not None and getattr(_cupos_mod, "__file__", None) == ruta:
+            return _cupos_mod
+        if not os.path.isfile(ruta):
+            return None
+        try:
+            spec = importlib.util.spec_from_file_location("cupos_agentes", ruta)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+        except Exception:
+            return None
+        _cupos_mod = mod
+        return mod
+
+
+def peldano_disponible(proveedor, modelo):
+    """(disponible, motivo). Pregunta a cupos.disponible(proveedor, costo_estimado(modelo)).
+    Sin cupos.py o si falla, el cupo es desconocido y desconocido nunca apaga."""
+    cupos = cargar_cupos()
+    if cupos is None:
+        return True, "cupo desconocido (sin cupos.py)"
+    try:
+        costo = cupos.costo_estimado(modelo)
+        libre = cupos.disponible(proveedor, costo)
+    except Exception as e:
+        return True, f"cupo desconocido (cupos.py falló: {type(e).__name__})"
+    if libre:
+        return True, ""
+    return False, f"{proveedor} apagado o sin cupo (corte 98 %, costo estimado {costo})"
+
+
+def anotar_ruta(tarea_id, peldano, proveedor, modelo, accion, motivo=""):
+    """Fila de decisión de ruta en el registro. Usa evento «ruta» (sin «modelo» de tokens):
+    no cuenta como llamada ni como «intento» del despachador por tipo del MCP local."""
+    os.makedirs(CACHE, exist_ok=True)
+    fila = {
+        "fecha": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "evento": "ruta",
+        "tarea_id": str(tarea_id),
+        "peldano": peldano,
+        "proveedor": proveedor,
+        "modelo_ruta": modelo,
+        "accion": accion,  # salto | intento | rechazo | resuelto | fin
+        "privado": bool(CFG.get("privado")),
+    }
+    if motivo:
+        fila["motivo"] = str(motivo)[:300]
+    with _lock_registro:
+        with open(REGISTRO, "a", encoding="utf-8") as f:
+            f.write(json.dumps(fila, ensure_ascii=False) + "\n")
+
+
+def cargar_codex_delegar():
+    """Carga herramientas/codex_delegar.py (etapa E2), dueño de `codex exec`: revisa privado,
+    carpeta, palabras vedadas y cupo, corre Codex y registra tokens. None si no está, no carga o
+    no trae delegar_codex (E2 sin fusionar). El resultado, bueno o malo, queda en caché por ruta."""
+    global _codex_mod, _codex_ruta
+    ruta = (os.environ.get("AGENTES_CODEX_DELEGAR_PY")
+            or os.path.join(AQUI, "..", "..", "..", "herramientas", "codex_delegar.py"))
+    ruta = os.path.realpath(ruta)
+    with _lock_carga:
+        if _codex_ruta == ruta:
+            return _codex_mod
+        _codex_ruta, _codex_mod = ruta, None
+        if not os.path.isfile(ruta):
+            return None
+        try:
+            spec = importlib.util.spec_from_file_location("codex_delegar_agentes", ruta)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+        except Exception as e:
+            log(f"  [codex] no cargó codex_delegar.py: {type(e).__name__}")
+            return None
+        if not callable(getattr(mod, "delegar_codex", None)):
+            return None
+        _codex_mod = mod
+        return mod
+
+
+def conector_codex():
+    """True si herramientas/codex_delegar.py (E2) está y trae delegar_codex."""
+    return cargar_codex_delegar() is not None
+
+
+def delegar_codex(nivel, tarea, previa, motivo, tarea_id):
+    """Único punto de enganche con Codex: llama a codex_delegar.delegar_codex (E2). Este script
+    nunca arma su propio `codex exec`. Devuelve el texto de la respuesta o None si falla o se niega."""
+    if CFG.get("privado"):  # doble guarda: los datos privados nunca van a Codex
+        return None
+    cd = cargar_codex_delegar()
+    if cd is None:
+        log(f"  [{nivel}] sin conector Codex (codex_delegar.py no disponible)")
+        return None
+    prompt = (
+        "Resuelve esta subtarea en español sobre la carpeta de trabajo. Responde solo con el "
+        "resultado y su evidencia (líneas citadas, salida de comandos o URL).\n\n"
+        f"SUBTAREA:\n{tarea}\n\nRESPUESTA ANTERIOR (no aceptada):\n{previa or '(ninguna)'}\n\n"
+        f"MOTIVO DEL RECHAZO:\n{motivo or '(sin motivo)'}"
+    )
+    try:
+        r = cd.delegar_codex(prompt, CFG["dir"], nivel=nivel, privado=False,
+                             escribir=bool(CFG.get("escribir")), registrar=registrar,
+                             tarea_id=str(tarea_id))
+    except Exception as e:  # delegar_codex no debería lanzar; si lo hace, el peldaño se rechaza
+        log(f"  [{nivel}] codex_delegar falló: {type(e).__name__}: {str(e)[:120]}")
+        return None
+    r = r if isinstance(r, dict) else {}
+    if r.get("resultado") != "ok":
+        log(f"  [{nivel}] codex_delegar: {r.get('resultado')} {r.get('motivo', '')} "
+            f"{str(r.get('error', ''))[:120]}")
+        return None
+    return (r.get("respuesta") or "").strip() or None
+
+
+def escalera_activa():
+    """Peldaños de ESCALERA hasta CFG['hasta']."""
+    hasta = CFG.get("hasta") or PELDANOS[-1]
+    if hasta not in PELDANOS:
+        hasta = PELDANOS[-1]
+    return [p for p in ESCALERA if PELDANOS.index(p[0]) <= PELDANOS.index(hasta)]
+
+
 def resolver(sub_id, tarea, esquemas, funciones):
-    """Nemotron primero; escala por niveles solo si la verificación falla."""
-    niveles = [n for n in NIVELES if NIVELES.index(n) <= NIVELES.index(CFG["hasta"])]
-    previa, motivo, nivel_ok, respuesta_final = "", "", None, ""
+    """Nemotron primero; si la verificación falla, sube por la escalera medida. Antes de cada
+    peldaño pregunta al interruptor de cupos y salta el que esté apagado. Cada decisión queda
+    en el registro (evento «ruta»)."""
+    privado = bool(CFG.get("privado"))
     respuesta, evidencia = subagente(tarea, sub_id, funciones, esquemas)
     log(f"[{sub_id}] nemotron respondió; verificando")
     ok, motivo = verificar(tarea, respuesta, sub_id, evidencia)
     if ok:
+        anotar_ruta(sub_id, "nemotron", "local", MODELO, "resuelto")
+        anotar_ruta(sub_id, "nemotron", "local", MODELO, "fin", "resuelta")
         return {"id": sub_id, "tarea": tarea, "nivel_que_resolvió": "nemotron",
-                "ok": True, "respuesta": respuesta}
-    previa = respuesta
-    for nivel in niveles[1:]:
-        log(f"[{sub_id}] verificación falló ({motivo[:80]}); escala a {nivel}")
-        nueva = escalar_claude(nivel, tarea, previa, motivo, sub_id)
+                "proveedor": "local", "ok": True, "respuesta": respuesta}
+    anotar_ruta(sub_id, "nemotron", "local", MODELO, "rechazo", motivo)
+    previa, saltos = respuesta, []
+    for peldano, proveedor, modelo in escalera_activa():
+        if privado and proveedor == "codex":
+            anotar_ruta(sub_id, peldano, proveedor, modelo, "salto", "privado: nunca va a Codex")
+            saltos.append(f"{peldano}: privado")
+            continue
+        libre, por_que = peldano_disponible(proveedor, modelo)
+        if not libre:
+            log(f"[{sub_id}] salta {peldano}: {por_que}")
+            anotar_ruta(sub_id, peldano, proveedor, modelo, "salto", por_que)
+            saltos.append(f"{peldano}: {proveedor} apagado")
+            continue
+        if proveedor == "codex" and not conector_codex():
+            anotar_ruta(sub_id, peldano, proveedor, modelo, "salto", "sin conector Codex (E2)")
+            saltos.append(f"{peldano}: sin conector")
+            continue
+        log(f"[{sub_id}] verificación falló ({motivo[:80]}); escala a {peldano}")
+        anotar_ruta(sub_id, peldano, proveedor, modelo, "intento", por_que or motivo)
+        if proveedor == "claude":
+            nueva = escalar_claude(peldano, tarea, previa, motivo, sub_id)
+        else:
+            nueva = delegar_codex(peldano, tarea, previa, motivo, sub_id)
         if nueva is None:
+            anotar_ruta(sub_id, peldano, proveedor, modelo, "rechazo", "sin respuesta")
             continue
         ok, motivo = verificar(tarea, nueva, sub_id, (
-            f"(Respuesta de {nivel}, que leyó los archivos y la web con sus propias herramientas; "
+            f"(Respuesta de {peldano}, que leyó los archivos y la web con sus propias herramientas; "
             "sus citas cuentan como evidencia. Rechaza solo si no cubre lo que pide la subtarea, "
             "si se contradice o si reconoce que no encontró lo pedido.)"))
         previa = nueva
         if ok:
-            return {"id": sub_id, "tarea": tarea, "nivel_que_resolvió": nivel,
-                    "ok": True, "respuesta": nueva}
+            anotar_ruta(sub_id, peldano, proveedor, modelo, "resuelto")
+            anotar_ruta(sub_id, peldano, proveedor, modelo, "fin", "resuelta")
+            return {"id": sub_id, "tarea": tarea, "nivel_que_resolvió": peldano,
+                    "proveedor": proveedor, "ok": True, "respuesta": nueva}
+        anotar_ruta(sub_id, peldano, proveedor, modelo, "rechazo", motivo)
+    if saltos:
+        motivo = f"{motivo} [peldaños saltados: {'; '.join(saltos)}]".strip()
+        if privado and not any(p == "claude" and peldano_disponible(p, m)[0]
+                               for _, p, m in escalera_activa()):
+            motivo = ("tarea privada con Claude apagado: no se manda a Codex. "
+                      "Resuélvela en la conversación principal o espera el reinicio de Claude. "
+                      + motivo)
     log(f"[{sub_id}] sin verificación; marcada PARA_OPUS")
+    anotar_ruta(sub_id, "opus", "claude", "opus", "fin", motivo)
     return {"id": sub_id, "tarea": tarea, "nivel_que_resolvió": "PARA_OPUS",
-            "ok": False, "respuesta": previa, "motivo": motivo}
+            "proveedor": "opus", "ok": False, "respuesta": previa, "motivo": motivo}
 
 
 # ---------------------------------------------------------------- comandos
@@ -527,6 +713,7 @@ def cmd_tarea(args):
             "final": final,
             "subtareas": [{"id": r["id"], "tarea": r["tarea"],
                            "nivel_que_resolvió": r["nivel_que_resolvió"],
+                           "proveedor": r.get("proveedor"),
                            "ok": r["ok"], "respuesta": r["respuesta"]} for r in resultados],
             "tokens_por_modelo": USO_CORRIDA,
         }
@@ -568,7 +755,7 @@ def cmd_lote(args):
         prompt = f"{args.instruccion}\n\nÍtem:\n{texto}"
         r = resolver(iid, prompt, esquemas, funciones)
         return {"id": iid, "nivel_que_resolvió": r["nivel_que_resolvió"],
-                "ok": r["ok"], "respuesta": r["respuesta"]}
+                "proveedor": r.get("proveedor"), "ok": r["ok"], "respuesta": r["respuesta"]}
 
     os.makedirs(os.path.dirname(os.path.abspath(args.salida)), exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=CFG["paralelo"]) as ex:
@@ -581,29 +768,55 @@ def cmd_lote(args):
     log("lote terminado")
 
 
+def es_codex(fila):
+    return fila.get("proveedor") == "codex" or str(fila.get("modelo", "")).startswith("gpt-6")
+
+
 def cmd_ahorro(args):
     corte = datetime.datetime.now().astimezone() - datetime.timedelta(days=args.dias)
-    tot = {}
+    tot, codex, rutas = {}, set(), {"salto": 0, "por_proveedor": {}}
     if os.path.exists(REGISTRO):
         with open(REGISTRO, encoding="utf-8") as f:
             for linea in f:
                 if not linea.strip():
                     continue
-                fila = json.loads(linea)
-                if datetime.datetime.fromisoformat(fila["fecha"]) < corte:
+                try:
+                    fila = json.loads(linea)
+                    if datetime.datetime.fromisoformat(fila["fecha"]) < corte:
+                        continue
+                except (ValueError, KeyError, TypeError):
                     continue
+                if fila.get("evento") == "ruta":
+                    if fila.get("accion") == "salto":
+                        rutas["salto"] += 1
+                    elif fila.get("accion") == "fin":
+                        p = fila.get("proveedor", "?")
+                        rutas["por_proveedor"][p] = rutas["por_proveedor"].get(p, 0) + 1
+                    continue
+                if "modelo" not in fila:  # filas de evento sin tokens (p. ej. «cupo» de cupos.py)
+                    continue
+                if es_codex(fila):
+                    codex.add(fila["modelo"])
                 m = tot.setdefault(fila["modelo"], {"llamadas": 0, "prompt": 0, "eval": 0})
                 m["llamadas"] += 1
                 m["prompt"] += fila.get("prompt_eval_count", 0)
                 m["eval"] += fila.get("eval_count", 0)
     for modelo, m in sorted(tot.items()):
         print(f"{modelo}: {m['llamadas']} llamadas, entrada {m['prompt']}, salida {m['eval']}")
-    # Local = cualquier modelo de Ollama (nemotron, qwen3, gpt-oss); Claude = los claude-*.
-    tokens_local = sum(m["prompt"] + m["eval"] for k, m in tot.items() if not k.startswith("claude"))
-    gastado_claude = sum(m["prompt"] + m["eval"] for k, m in tot.items() if k.startswith("claude"))
+    # Local = modelos de Ollama (nemotron, qwen3, gpt-oss); Claude = claude-*; Codex = gpt-6.x.
+    def suma(cond):
+        return sum(m["prompt"] + m["eval"] for k, m in tot.items() if cond(k))
+    tokens_local = suma(lambda k: not k.startswith("claude") and k not in codex)
+    gastado_claude = suma(lambda k: k.startswith("claude"))
+    gastado_codex = suma(lambda k: k in codex)
     print(f"Tokens locales (Ollama): {tokens_local}")
     print(f"Tokens Claude gastados: {gastado_claude}")
+    print(f"Tokens Codex gastados: {gastado_codex}")
     print(f"Tokens de Claude evitados (estimado, = tokens locales): {tokens_local}")
+    if rutas["salto"] or rutas["por_proveedor"]:
+        fin = ", ".join(f"{k} {v}" for k, v in sorted(rutas["por_proveedor"].items()))
+        print(f"Enrutador: {rutas['salto']} peldaños saltados por cupo o privacidad; "
+              f"subtareas terminadas por proveedor: {fin or 'ninguna'}")
 
 
 def cmd_estado(args):
@@ -637,7 +850,10 @@ def opciones_comunes(parser, suprimir=False):
     parser.add_argument("--paralelo", type=int, default=d(CFG["paralelo"]),
                         help="llamadas simultáneas a Ollama (OLLAMA_NUM_PARALLEL)")
     parser.add_argument("--max-pasos", type=int, default=d(12), help="pasos máximos del subagente")
-    parser.add_argument("--hasta", choices=NIVELES, default=d("sonnet"), help="escalada máxima")
+    parser.add_argument("--hasta", choices=PELDANOS, default=d("astra-high"),
+                        help="escalada máxima (sonnet = sin Astra)")
+    parser.add_argument("--privado", action="store_true", default=d(False),
+                        help="datos privados: nunca van a Codex")
     parser.add_argument("--escribir", action="store_true", default=d(False),
                         help="habilita escribir_archivo")
     parser.add_argument("--ejecutar", action="store_true", default=d(False),
@@ -647,7 +863,7 @@ def opciones_comunes(parser, suprimir=False):
 
 def construir_parser():
     p = opciones_comunes(argparse.ArgumentParser(
-        description="Orquestador de agentes (Nemotron -> Haiku -> Sonnet)"))
+        description="Orquestador de agentes (Nemotron -> Haiku -> Codex terra/sol -> Sonnet -> Codex astra)"))
     sub = p.add_subparsers(dest="cmd", required=True)
     # Las mismas opciones también después del subcomando; el valor del subcomando prevalece.
     comun = opciones_comunes(argparse.ArgumentParser(add_help=False), suprimir=True)
@@ -681,6 +897,7 @@ def main(argv=None):
         "hasta": args.hasta,
         "escribir": args.escribir,
         "ejecutar": args.ejecutar,
+        "privado": args.privado,
     })
     resultado = args.fn(args)
     return resultado if isinstance(resultado, int) else 0
