@@ -1,4 +1,11 @@
-# Traspaso: enrutador de cupos, serie E1–E6 cerrada (20-dic-2026)
+# Relevo automático en el Mac (E7)
+
+La continuación automática está en [ENRUTADOR-CUPOS.md](ENRUTADOR-CUPOS.md#relevo-automático-de-claude-a-codex-e7).
+El control inicia Codex en el siguiente pedido o acción pendiente al 98 %. El archivo de
+traspaso manual queda como respaldo. Para instalar solo E7 se usa `instalar_relevo.py`
+desde la copia actualizada del kit. Las instrucciones siguientes documentan la etapa anterior.
+
+## Historial de E1 a E6
 
 E1 a E6 están fusionadas en `main`: E1 #46, E2 #47, E3 #48, E4 #50, E5 #51 y E6 #49. E1 está
 activo desde `~/.local/share/kit-cupos`; E2 a E6 quedan en `main` hasta activarlas. Este archivo cierra

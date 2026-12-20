@@ -7,6 +7,10 @@
     "herramientas/kit.py",
     "herramientas/kit-manifiesto.json",
     "herramientas/codex_delegar.py",
+    "herramientas/relevo_codex.py",
+    "herramientas/carpeta_relevo.py",
+    "herramientas/instalar_relevo.py",
+    "hooks/_relevo.py",
     "herramientas/revision_codex.py",
     "herramientas/sincronizar_agents.py",
     "hooks/barra-cupos.sh",
@@ -80,6 +84,25 @@
         {"archivo": "hooks/_comun.py"}
       ],
       "registro": {"tipo": "ninguno", "compila": "hooks/cupos-agente.py"}
+    },
+    {
+      "id": "relevo_codex",
+      "etapa": "E7",
+      "nombre": "Continuación automática de Claude en una sesión de Codex",
+      "marca": [
+        {"archivo": "herramientas/relevo_codex.py"},
+        {"archivo": "herramientas/carpeta_relevo.py"},
+        {"archivo": "herramientas/instalar_relevo.py"},
+        {"archivo": "hooks/_relevo.py"},
+        {"archivo": "hooks/cupos-turno.py"},
+        {"archivo": "herramientas/codex_delegar.py"}
+      ],
+      "registro": {
+        "tipo": "comando",
+        "aplicar": ["{PYTHON}", "{KIT}/herramientas/instalar_relevo.py", "--aplicar"],
+        "quitar": ["{PYTHON}", "{KIT}/herramientas/instalar_relevo.py", "--quitar"],
+        "chequear": ["{PYTHON}", "{KIT}/herramientas/instalar_relevo.py", "--comprobar"]
+      }
     }
   ]
 }
