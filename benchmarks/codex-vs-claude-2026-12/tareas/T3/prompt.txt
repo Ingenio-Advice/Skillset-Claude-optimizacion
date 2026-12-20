@@ -1,0 +1,1 @@
+Las pruebas del dominio fallan: `node --test "src/dominio/**/*.test.ts"`. Encuentra la causa en el codigo de `src/dominio/` y arreglala. Prohibido modificar archivos de prueba (`src/dominio/pruebas/`). Cuando todas pasen, responde en dos lineas: que estaba mal y que cambiaste.
