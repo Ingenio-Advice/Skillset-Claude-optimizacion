@@ -201,6 +201,20 @@ def relevo(cupos, h, s, entrada, ahora):
     return ruta
 
 
+def _texto_relevo(r):
+    """Resultado de Codex en palabras simples, para mostrarlo dentro de Claude."""
+    if r.get("estado") == "completado" and r.get("respuesta"):
+        texto = r["respuesta"].strip()
+        if r.get("escribio") or r.get("archivos"):
+            lugar = r.get("checkout")
+            texto += "\n\n(Codex dejó los cambios sin subir%s.)" % (
+                " en la copia aparte " + lugar if lugar else " en esta carpeta")
+        return texto
+    if r.get("estado") in ("completado", "error"):
+        return "Codex no pudo terminar este pedido (%s)." % (r.get("error") or r.get("motivo") or "sin detalle")
+    return ""
+
+
 def main():
     import _comun as c
     import _relevo as guardas
@@ -217,7 +231,20 @@ def main():
     ahora = time.time()
     s = h.situacion(cupos, ahora)
     alto = s.get("usado") is not None and s["usado"] >= h.UMBRAL_AVISO
+    sesion = entrada.get("session_id") if isinstance(entrada.get("session_id"), str) else None
+    previo = ""
+    if evento == "UserPromptSubmit" and sesion:
+        # Lo que Codex terminó después de que Claude dejó de esperar se entrega en el turno siguiente.
+        try:
+            import relevo_codex
+            listos = [t for t in (_texto_relevo(r) for r in relevo_codex.pendientes(sesion)) if t]
+        except Exception:
+            listos = []
+        if listos:
+            previo = "Resultado de Codex de tu pedido anterior:\n\n" + "\n\n---\n\n".join(listos) + "\n\n"
     if s["disponible"] and not alto:
+        if previo:
+            c.contexto(evento, "[Codex] " + previo + "Muéstrale este resultado al usuario y continúa desde ahí.")
         return
     umbral = not s["disponible"] and s.get("usado") is not None and s["usado"] >= UMBRAL_RELEVO
     cwd = entrada.get("cwd") or os.getcwd()
@@ -255,19 +282,38 @@ def main():
             clave = guardas.clave(entrada["session_id"], s["ventana"], s["resets_at"], pedido.strip())
             try:
                 import relevo_codex
-                resultado = relevo_codex.lanzar(cwd, tarea, clave, escribir=guardas.escritura_solicitada(pedido))
+                resultado = relevo_codex.lanzar(cwd, tarea, clave, sesion=sesion,
+                                                escribir=guardas.escritura_solicitada(pedido))
             except Exception:
                 resultado = {"estado": "error", "motivo": "No se pudo iniciar Codex"}
+            if (evento != "StopFailure" and isinstance(resultado, dict) and resultado.get("ruta")
+                    and resultado.get("estado") in ("lanzado", "en_curso")):
+                # Claude espera aquí, dormido, hasta que Codex responda (máximo ~9 minutos).
+                try:
+                    hecho = relevo_codex.esperar(resultado["ruta"],
+                                                 float(os.environ.get("CUPOS_RELEVO_ESPERA", "540")))
+                    if isinstance(hecho, dict) and hecho.get("estado") in ("completado", "error"):
+                        resultado = {"ruta": resultado["ruta"], **hecho}
+                except Exception:
+                    pass
     estado = resultado.get("estado") if isinstance(resultado, dict) else None
-    if estado in ("lanzado", "en_curso", "completado") or (isinstance(resultado, dict) and resultado.get("thread_id")):
-        if estado in ("lanzado", "completado"):
-            motivo = "Codex continúa este pedido en una sesión persistente."
-        elif estado == "en_curso":
-            motivo = "El inicio de Codex está pendiente de confirmación; este turno queda detenido."
+    final = estado in ("completado", "error") and isinstance(resultado, dict) and (
+        resultado.get("respuesta") or resultado.get("thread_id") or resultado.get("motivo") in (
+            "finalizado", "fallo_codex", "sin_sesion"))
+    if estado in ("lanzado", "en_curso") or final or (isinstance(resultado, dict) and resultado.get("thread_id")):
+        if final:
+            motivo = "Claude llegó al tope de su cupo; Codex atendió tu pedido.\n\n" + _texto_relevo(resultado)
+            clave_r = os.path.basename(resultado.get("ruta") or "")[:-5]
+            if sesion and clave_r:
+                try:
+                    import relevo_codex
+                    relevo_codex.entregado(sesion, clave_r)
+                except Exception:
+                    pass
         else:
-            motivo = "Hay un hilo de Codex asociado a este pedido; verifica su estado antes de reintentar."
-        if isinstance(resultado, dict) and resultado.get("thread_id"):
-            motivo += " codex://threads/%s" % resultado["thread_id"]
+            motivo = ("Claude llegó al tope de su cupo y Codex sigue trabajando en tu pedido. "
+                      "Escribe cualquier cosa en un rato para ver el resultado aquí.")
+        motivo = previo + motivo
         if evento == "UserPromptSubmit":
             print(json.dumps({"decision": "block", "reason": motivo,
                               "hookSpecificOutput": {"hookEventName": evento,
@@ -287,6 +333,8 @@ def main():
             except Exception:
                 traspaso = None
         aviso = contexto(cupos, h, s, codex_ok, traspaso)
+        if previo:
+            aviso = "[Codex] " + previo + aviso
         if umbral and automatico:
             aviso += "\n- Relevo automático no iniciado; continúa con el traspaso cuando sea posible."
         c.contexto(evento, aviso)

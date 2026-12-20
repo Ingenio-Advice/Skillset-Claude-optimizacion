@@ -57,6 +57,21 @@ class InstalarRelevoTest(unittest.TestCase):
         self.assertEqual(self.read(), original)
         self.run_script('--quitar')
 
+    def test_actualiza_tiempo_de_espera_de_hooks_propios(self):
+        self.settings.write_text('{}')
+        self.run_script('--aplicar')
+        datos = self.read()
+        for grupos in datos['hooks'].values():
+            for g in grupos:
+                for h in g['hooks']:
+                    if 'cupos-turno' in h['command']:
+                        h['timeout'] = 10
+        self.settings.write_text(json.dumps(datos))
+        self.run_script('--aplicar')
+        tiempos = [h['timeout'] for grupos in self.read()['hooks'].values() for g in grupos
+                   for h in g['hooks'] if 'cupos-turno' in h['command']]
+        self.assertEqual(tiempos, [600, 600, 600])
+
     def test_preserva_hooks_anteriores_y_grupo_mixto(self):
         old_turn = f'python3.15 "{self.kit}/hooks/cupos-turno.py"'
         old_agent = f'python3 "{self.kit}/hooks/cupos-agente.py"'

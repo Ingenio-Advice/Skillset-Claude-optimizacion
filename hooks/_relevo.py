@@ -8,11 +8,8 @@ PROHIBIDO = re.compile(
     r"(?i)(\.env\b|\.ssh\b|(?:api[_ -]?key|token|password|contrase[ñn]a|"
     r"\b(?:sk-|gh[pousr]_|github_pat_|AKIA|Bearer\s+)|PRIVATE KEY|\.pem\b|\.p12\b|"
     r"auth\.json|\.claude\.json|\.aws\b|\.gnupg\b|clave\s+de\s+acceso|"
-    r"secret[oa]?|credencial|n[oó]mina|c[eé]dula|expediente|confidencial|privad[oa]|"
-    r"producci[oó]n|\bVPS\b|\bSSH\b|dinero|pago|factur|"
-    r"borr\w*|elimin\w*|\bdelete\b|\bdrop\b|\brm\s+-|"
-    r"\b(?:sube|env[ií]a|publica|despliega|transfiere|paga|cobra)\b|"
-    r"\.claude/worktrees|<[^>]+>|\[\s*(?:image|file|attachment|imagen|archivo)[^]]*\]))"
+    r"\bsecret[oa]?s?\b|credencial|n[oó]mina|c[eé]dula|expediente\s+de\s+cliente|confidencial|"
+    r"\brm\s+-|\[\s*(?:image|file|attachment|imagen|archivo)[^]]*\]))"
 )
 
 

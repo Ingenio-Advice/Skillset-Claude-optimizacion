@@ -32,7 +32,7 @@ def _modificados(origen, estado):
 def preparar(carpeta, clave):
     """Crea una rama codex/ en un árbol hermano o indica que toca seguir en lectura."""
     origen = Path(carpeta).resolve()
-    if (not re.fullmatch(r"[0-9a-f]{64}", clave) or ".claude" in origen.parts or
+    if (not re.fullmatch(r"[0-9a-f]{64}", clave) or
             any((p / ".sin-codex").exists() for p in (origen, *origen.parents))):
         return None
 

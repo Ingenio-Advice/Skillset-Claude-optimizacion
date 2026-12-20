@@ -51,15 +51,14 @@ TIMEOUT_MAX = 1800
 MAX_RESPUESTA = 4000
 REGISTRO = os.path.expanduser("~/Library/Caches/agentes/registro.jsonl")
 # Lo que nunca se delega, aunque el sandbox lo frenara: acceso remoto y producción (siempre) y,
-# cuando Codex puede escribir, además borrados, producción, VPS y dinero.
+# cuando Codex puede escribir, además órdenes destructivas. Palabras corrientes como «pagos»,
+# «producción» o «eliminar» no bloquean: el sandbox no tiene red y REGLAS prohíbe esos actos.
 PROHIBIDO = re.compile(
     r"\bssh\b|\bscp\b|\brsync\b|ingenio-vps|\bremoto\s+--produccion|docker\s+exec|"
     r"\bkubectl\b|git\s+push\b", re.I)
 PROHIBIDO_ESCRITURA = re.compile(
-    r"producci[oó]n|\bvps\b|\bremoto\b|\brm\s+-[a-z]*[rf]|\bbranch\s+-D\b|"
-    r"\b(drop|truncate)\s+(table|database)\b|\bborr(a|ar|alo|alos|ala|alas|es)\b|"
-    r"\belimin(a|ar|alo|alos|ala|alas|es)\b|\bdelete\b|\bpag(a|ar|o|os)\b|"
-    r"\btransfer(encia|encias|ir)\b|\bdinero\b|\bwallet\b|\bcripto", re.I)
+    r"\brm\s+-[a-z]*[rf]|\bbranch\s+-D\b|\b(drop|truncate)\s+(table|database)\b|"
+    r"\bgit\s+(reset\s+--hard|clean\s+-[a-z]*f)", re.I)
 CARPETAS_VEDADAS = ("~/.ssh", "~/.codex", "~/.gnupg", "~/.aws", "~/Library/Keychains")
 SENSIBLES = re.compile(
     r"(/\.ssh/|/\.gnupg/|/\.aws/|/Library/Keychains/|(^|/)\.env(\.[^/]*)?$|"
@@ -209,7 +208,7 @@ def negado(motivo, detalle, nivel="", modo="", privado=False, registrar=None, ta
 
 def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=False, timeout_s=None,
                   registrar=None, tarea_id=None, on_thread_started=None, env_extra=None,
-                  reglas_extra=""):
+                  reglas_extra="", reanudar=None):
     """Delega `tarea` a `codex exec` en la carpeta `cwd` y devuelve un dict (nunca lanza).
 
     nivel: terra-medium | sol-medium | astra-high. escribir=False → sandbox read-only;
@@ -240,6 +239,11 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
                 "error": f"Nivel desconocido: {nivel!r}. Usa uno de {', '.join(NIVELES)}."}
     if escribir not in (True, False):
         return negado("modo", f"escribir debe ser True o False, no {escribir!r}.", **neg)
+    if reanudar is not None:
+        try:
+            reanudar = str(uuid.UUID(str(reanudar)))
+        except ValueError:
+            return negado("modo", f"reanudar debe ser el id de un hilo de Codex, no {reanudar!r}.", **neg)
     carpeta = os.path.realpath(os.path.expanduser(cwd or os.getcwd()))
     if not os.path.isdir(carpeta):
         return {"resultado": "invalido", "exito": False, "error": f"La carpeta no existe: {carpeta}"}
@@ -280,10 +284,19 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
     with tempfile.TemporaryDirectory(prefix="codex_delegar_") as tmp:
         ultimo = os.path.join(tmp, "ultimo.txt")
         # La tarea va por stdin («-»): así nunca se lee como opción de la línea de comandos.
-        cmd = [binario, "exec", "-m", modelo, "-c", f'model_reasoning_effort="{esfuerzo}"',
-               "-s", modo, "-C", carpeta, "--skip-git-repo-check", "--json", "-o", ultimo, "-"]
-        if escribir:
-            cmd[-1:-1] = ["-c", "sandbox_workspace_write.network_access=false"]
+        if reanudar:
+            # Retoma la misma conversación de Codex: `exec resume` no acepta -s ni -C, así que
+            # el modo va por configuración y la carpeta es el directorio del proceso.
+            cmd = [binario, "exec", "resume", "-m", modelo,
+                   "-c", f'model_reasoning_effort="{esfuerzo}"', "-c", f'sandbox_mode="{modo}"',
+                   "--skip-git-repo-check", "--json", "-o", ultimo, reanudar, "-"]
+            if escribir:
+                cmd[-2:-2] = ["-c", "sandbox_workspace_write.network_access=false"]
+        else:
+            cmd = [binario, "exec", "-m", modelo, "-c", f'model_reasoning_effort="{esfuerzo}"',
+                   "-s", modo, "-C", carpeta, "--skip-git-repo-check", "--json", "-o", ultimo, "-"]
+            if escribir:
+                cmd[-1:-1] = ["-c", "sandbox_workspace_write.network_access=false"]
         try:
             p = subprocess.Popen(cmd, cwd=carpeta, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                  stderr=subprocess.PIPE if on_thread_started is None else subprocess.DEVNULL,
@@ -293,7 +306,11 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
         except OSError as e:
             return negado("sin_codex", f"no se pudo lanzar codex ({e}).", **neg)
         expiro = False
-        thread_id = None
+        thread_id = reanudar or None
+        if reanudar and on_thread_started is not None:
+            # `resume` no siempre repite «thread.started»: la sesión ya existe.
+            with contextlib.suppress(Exception):
+                on_thread_started(reanudar)
         if on_thread_started is None:
             try:
                 out, err = p.communicate(tarea + REGLAS + reglas_extra, timeout=limite)
@@ -315,7 +332,8 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
                             identificador = str(uuid.UUID(evento.get("thread_id", "")))
                             thread_id = identificador
                             on_thread_started(identificador)
-                    except (ValueError, TypeError, AttributeError):
+                    except Exception:
+                        # Ningún fallo del aviso puede dejar de vaciar la salida de Codex.
                         pass
             lector = threading.Thread(target=leer_eventos, daemon=True)
             lector.start()
