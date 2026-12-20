@@ -10,6 +10,10 @@
     "herramientas/revision_codex.py",
     "herramientas/sincronizar_agents.py",
     "hooks/barra-cupos.sh",
+    "hooks/_comun.py",
+    "hooks/_cupos.py",
+    "hooks/cupos-agente.py",
+    "hooks/cupos-turno.py",
     "launchd/co.ingenio.vigilante-cupos.plist",
     "skills/agentes",
     "skills/llm-local"
@@ -64,6 +68,18 @@
         "aplicar": ["{PYTHON}", "{KIT}/herramientas/sincronizar_agents.py", "--aplicar"],
         "chequear": ["{PYTHON}", "{KIT}/herramientas/sincronizar_agents.py", "--comprobar"]
       }
+    },
+    {
+      "id": "hooks_relevo",
+      "etapa": "E6",
+      "nombre": "Hooks de relevo (cupos-agente y cupos-turno)",
+      "marca": [
+        {"archivo": "hooks/cupos-agente.py"},
+        {"archivo": "hooks/cupos-turno.py"},
+        {"archivo": "hooks/_cupos.py"},
+        {"archivo": "hooks/_comun.py"}
+      ],
+      "registro": {"tipo": "ninguno", "compila": "hooks/cupos-agente.py"}
     }
   ]
 }
