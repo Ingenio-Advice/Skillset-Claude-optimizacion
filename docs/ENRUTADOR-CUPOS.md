@@ -49,7 +49,7 @@ codex app-server (si hay duda)┘          (encendido/apagado por proveedor)    
    `cupos.disponible(proveedor, cupos.costo_estimado(modelo))` antes de cada peldaño.
    - `agentes.py: resolver()` (E3, hecho): la escalera pasa de `nemotron → haiku → sonnet` a
      la escalera medida (ver «Medición real»). Cada peldaño cuyo proveedor esté apagado se salta.
-   - `servidor_mcp.py: resolver_tarea()`: si Claude está apagado, `nube()` llama a
+   - `servidor_mcp.py: resolver_tarea()` (pendiente): si Claude está apagado, `nube()` llama a
      `codex_delegar` en lugar de Haiku. Si los dos están apagados, queda solo Nemotron, como ya
      ocurre cuando Claude no responde.
    - La herramienta nueva `codex_delegar` del MCP `local` (etapa E2) pregunta `disponible("codex")`
