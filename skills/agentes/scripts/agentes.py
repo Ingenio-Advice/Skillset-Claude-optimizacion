@@ -775,6 +775,7 @@ def es_codex(fila):
 def cmd_ahorro(args):
     corte = datetime.datetime.now().astimezone() - datetime.timedelta(days=args.dias)
     tot, codex, rutas = {}, set(), {"salto": 0, "por_proveedor": {}}
+    escalera = {}  # proyecto -> {sesiones, agentes}: agentes de Claude lanzados sin pasar por /agentes
     if os.path.exists(REGISTRO):
         with open(REGISTRO, encoding="utf-8") as f:
             for linea in f:
@@ -792,6 +793,12 @@ def cmd_ahorro(args):
                     elif fila.get("accion") == "fin":
                         p = fila.get("proveedor", "?")
                         rutas["por_proveedor"][p] = rutas["por_proveedor"].get(p, 0) + 1
+                    continue
+                if fila.get("evento") == "escalera" and fila.get("accion") == "sin_agentes":
+                    e = escalera.setdefault(os.path.basename(fila.get("cwd") or "") or "?",
+                                            {"agentes": 0, "sesiones": set()})
+                    e["agentes"] += 1
+                    e["sesiones"].add(fila.get("sesion", ""))
                     continue
                 if "modelo" not in fila:  # filas de evento sin tokens (p. ej. «cupo» de cupos.py)
                     continue
@@ -817,6 +824,11 @@ def cmd_ahorro(args):
         fin = ", ".join(f"{k} {v}" for k, v in sorted(rutas["por_proveedor"].items()))
         print(f"Enrutador: {rutas['salto']} peldaños saltados por cupo o privacidad; "
               f"subtareas terminadas por proveedor: {fin or 'ninguna'}")
+    if escalera:
+        n = sum(v["agentes"] for v in escalera.values())
+        det = ", ".join(f"{k} {v['agentes']} ({len(v['sesiones'])} sesiones)"
+                        for k, v in sorted(escalera.items(), key=lambda kv: -kv[1]["agentes"]))
+        print(f"Escalera: {n} agentes de Claude lanzados sin pasar por /agentes: {det}")
 
 
 def cmd_estado(args):
