@@ -285,6 +285,86 @@ class Relevo(Base):
         self.assertFalse(os.path.exists(os.path.join(raiz, "TRASPASO.md")))
 
 
+class Escalera(Base):
+    """Con cupo, un agente de Claude lanzado sin pasar por /agentes recibe un recordatorio y queda anotado."""
+
+    def setUp(self):
+        super().setUp()
+        self.claude(10)
+        self.interruptor({"proveedores": {"claude": {"estado": "encendido"}}})
+
+    def transcripcion(self, *lineas):
+        ruta = os.path.join(self.tmp.name, "t.jsonl")
+        # La lista de herramientas y el CLAUDE.md nombran local_* y agentes.py: eso no cuenta como uso.
+        base = [json.dumps({"type": "system", "content": "mcp__local__local_resumir agentes.py estado"})]
+        with open(ruta, "w") as fh:
+            fh.write("\n".join(base + list(lineas)) + "\n")
+        return ruta
+
+    def uso(self, nombre, entrada):
+        return json.dumps({"message": {"content": [{"type": "tool_use", "id": "t1", "name": nombre,
+                                                     "input": entrada}]}}, separators=(",", ":"))
+
+    def agente(self, transcript, tipo="explorador", nombre="Agent"):
+        return self.correr(AGENTE, {"hook_event_name": "PreToolUse", "tool_name": nombre,
+                                    "tool_input": {"subagent_type": tipo, "description": "buscar X"},
+                                    "session_id": "s1", "cwd": self.cwd, "transcript_path": transcript})
+
+    def saltos(self):
+        if not os.path.exists(self.registro):
+            return []
+        with open(self.registro) as fh:
+            return [l for l in map(json.loads, fh) if l.get("evento") == "escalera"]
+
+    def test_sin_escalera_recuerda_sin_tocar_permisos_y_anota(self):
+        for nombre in ("Agent", "Task"):
+            hso = json.loads(self.agente(self.transcripcion(), nombre=nombre))["hookSpecificOutput"]
+            self.assertEqual(hso["hookEventName"], "PreToolUse")
+            self.assertNotIn("permissionDecision", hso)
+            self.assertIn("agentes.py tarea", hso["additionalContext"])
+        filas = self.saltos()
+        self.assertEqual(len(filas), 2)
+        self.assertEqual((filas[0]["accion"], filas[0]["subagente"], filas[0]["sesion"]),
+                         ("sin_agentes", "explorador", "s1"))
+        self.assertEqual(filas[0]["cwd"], self.cwd)
+
+    def test_uso_real_de_la_escalera_silencia(self):
+        usos = (self.uso("mcp__local__local_resumir", {"texto": "x"}),
+                self.uso("mcp__local__codex_delegar", {"tarea": "x"}),
+                self.uso("Skill", {"skill": "agentes"}),
+                self.uso("Bash", {"command": "python3 ~/.claude/skills/agentes/scripts/agentes.py tarea \"x\""}),
+                json.dumps({"message": {"content": "<command-name>/agentes</command-name>"}}))
+        for u in usos:
+            self.assertEqual(self.agente(self.transcripcion(u)), "", u)
+        self.assertEqual(self.saltos(), [])
+
+    def test_bash_que_no_corre_agentes_no_cuenta(self):
+        t = self.transcripcion(self.uso("Bash", {"command": "ls", "description": "ver agentes.py"}))
+        self.assertTrue(self.agente(t))
+
+    def test_exentos_apagado_y_sin_transcripcion_callan(self):
+        t = self.transcripcion()
+        self.assertEqual(self.agente(t, tipo="claude-code-guide"), "")
+        self.assertEqual(self.agente(os.path.join(self.tmp.name, "no-existe.jsonl")), "")
+        self.assertEqual(self.agente(None), "")
+        apagar = os.path.join(self.env["CLAUDE_CONFIG_DIR"], "apagar-hooks")
+        os.makedirs(apagar, exist_ok=True)
+        open(os.path.join(apagar, "escalera-agentes"), "w").close()
+        self.assertEqual(self.agente(t), "")
+        self.assertEqual(self.saltos(), [])
+
+    def test_otras_herramientas_no_recuerdan(self):
+        t = self.transcripcion()
+        for nombre in ("Bash", "Read"):
+            self.assertEqual(self.correr(AGENTE, {"hook_event_name": "PreToolUse", "tool_name": nombre,
+                                                  "tool_input": {}, "session_id": "s1", "cwd": self.cwd,
+                                                  "transcript_path": t}), "")
+
+    def test_al_98_sigue_negando(self):
+        self.claude(99)
+        self.negado(self.agente(self.transcripcion()))
+
+
 class Tiempo(Base):
     def test_pretooluse_bajo_100_ms(self):
         self.claude(99)

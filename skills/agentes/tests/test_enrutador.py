@@ -4,6 +4,7 @@ No gastan cupo ni llaman a ningún modelo: Nemotron, el verificador, Claude y Co
 sustitutos, y los cupos son sintéticos (rollouts falsos y un interruptor en una carpeta temporal).
 Correr: python3 -m pytest skills/agentes/tests/test_enrutador.py
 """
+import datetime
 import importlib.util
 import json
 import os
@@ -243,6 +244,21 @@ class Enrutador(unittest.TestCase):
         self.assertIn("Tokens locales (Ollama): 55", texto)
         self.assertIn("Tokens Codex gastados: 110", texto)
         self.assertIn("subtareas terminadas por proveedor: claude 1", texto)
+
+    def test_ahorro_cuenta_agentes_lanzados_sin_escalera(self):
+        ahora = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+        os.makedirs(os.path.dirname(agentes.REGISTRO), exist_ok=True)
+        with open(agentes.REGISTRO, "a") as f:
+            for sesion, cwd in (("a", "/x/fultr"), ("b", "/x/fultr"), ("c", "/y/elector")):
+                f.write(json.dumps({"fecha": ahora, "evento": "escalera", "accion": "sin_agentes",
+                                    "sesion": sesion, "cwd": cwd}) + "\n")
+        import contextlib
+        import io
+        salida = io.StringIO()
+        with contextlib.redirect_stdout(salida):
+            agentes.cmd_ahorro(type("A", (), {"dias": 7})())
+        self.assertIn("Escalera: 3 agentes de Claude lanzados sin pasar por /agentes: "
+                      "fultr 2 (2 sesiones), elector 1 (1 sesiones)", salida.getvalue())
 
 
 class ConectorCodex(unittest.TestCase):

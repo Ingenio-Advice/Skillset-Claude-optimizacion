@@ -1,13 +1,28 @@
 ---
 name: agentes
-description: Protocolo estándar de trabajo con agentes en escalera Nemotron → Haiku → Sonnet → Opus. Nemotron (Ollama en el Mac, GPU del M5 Pro) hace primero cada subtarea como agente con herramientas (leer, buscar, web, escribir, ejecutar); un verificador revisa y solo lo que falla sube a Haiku, luego a Sonnet, y lo que nadie resuelve vuelve a la conversación principal (Opus). Usar cuando el usuario escriba /agentes, pida "usa agentes", "orquesta", "procesa este lote", y por defecto antes de lanzar cualquier agente de Claude (explorador, implementador, verificador, revisor) o de leer, buscar o clasificar en volumen.
+description: Protocolo estándar de trabajo con agentes en la escalera completa Nemotron → Haiku → Codex terra → Codex sol → Sonnet → Codex astra → Opus. Nemotron (Ollama en el Mac, GPU del M5 Pro) hace primero cada subtarea como agente con herramientas (leer, buscar, web, escribir, ejecutar); un verificador revisa y solo lo que falla sube un peldaño: Haiku, luego Codex (licencia ChatGPT Pro, sin intervención del usuario) y Sonnet, y lo que nadie resuelve vuelve a la conversación principal (Opus). Lo privado nunca sale del Mac. Usar cuando el usuario escriba /agentes, pida "usa agentes", "orquesta", "procesa este lote", y por defecto antes de lanzar cualquier agente de Claude (explorador, implementador, verificador, revisor) o de leer, buscar o clasificar en volumen.
 ---
 
-# /agentes: escalera Nemotron → Haiku → Sonnet → Opus
+# /agentes: escalera Nemotron → Haiku → Codex terra → Codex sol → Sonnet → Codex astra → Opus
 
-Regla del usuario (13-dic-2026): toda tarea empieza en Nemotron. Si Nemotron no es capaz, la revisa Haiku; si Haiku no, Sonnet; si Sonnet no, Opus (esta conversación). Sin excepciones por comodidad.
+Regla del usuario (13-dic-2026, con Codex desde el 20-dic-2026): toda tarea empieza en el peldaño más barato y solo sube si falla la verificación. Sin excepciones por comodidad.
 
-La herramienta es `~/Developer/skills-optimizacion/skills/agentes/scripts/agentes.py` (en adelante `agentes`). Lo de Haiku y Sonnet lo lanza el propio script con `claude -p`; el script nunca llama a Opus.
+| Peldaño | Qué es | Quién lo lanza |
+|---|---|---|
+| 0 | Código determinista (script, regex, SQL) | Tú, sin modelo |
+| 1 | Nemotron en el Mac (Ollama) | `agentes` |
+| 2 | Haiku 5.5 | `agentes`, con `claude -p` |
+| 3 | Codex terra (medium) | `agentes`, con `codex_delegar` |
+| 4 | Codex sol (medium) | `agentes`, con `codex_delegar` |
+| 5 | Sonnet 5.5 | `agentes`, con `claude -p` |
+| 6 | Codex astra (high) | `agentes`, con `codex_delegar` |
+| 7 | Opus: esta conversación | Recibe lo marcado `PARA_OPUS` |
+
+- Codex trabaja con la licencia ChatGPT Pro del usuario, sin que él intervenga, con sandbox `read-only` o `workspace-write`. Si un proveedor está sin cupo (Claude o Codex ≥ 98 %) el script salta sus peldaños solo y lo anota.
+- **Lo privado nunca va a Codex ni a la API**: con `privado: true` se queda en los modelos locales o falla.
+- Fuera de la escalera, como herramientas sueltas del MCP `local`: Qwen3 14B (`local_cuentas`, cuentas con cifras) y gpt-oss 20B (`local_segunda_opinion`, desempate).
+
+La herramienta es `~/Developer/skills-optimizacion/skills/agentes/scripts/agentes.py` (en adelante `agentes`). Los peldaños de Claude y de Codex los lanza el propio script; el script nunca llama a Opus.
 
 ## Primero, las herramientas `local_*` (MCP)
 
@@ -25,11 +40,13 @@ Si en la sesión existen `mcp__local__local_resumir`, `local_clasificar`, `local
 
 ## Sin Mac no hay Nemotron (decisión del usuario, 13-dic-2026)
 
-- Si la sesión corre en la nube o desde el celular, o el Mac está apagado, Nemotron no existe: la escalera arranca en **Haiku → Sonnet → Opus** con los agentes de Claude de siempre (explorador, implementador, verificador, revisor). No se espera al Mac ni se pide prenderlo.
+- Si la sesión corre en la nube o desde el celular, o el Mac está apagado, Nemotron no existe: la escalera arranca en **Haiku → Codex terra → Codex sol → Sonnet → Codex astra → Opus**: los agentes de Claude de siempre (explorador, implementador, verificador, revisor) y Codex con `codex_delegar` donde exista. No se espera al Mac ni se pide prenderlo.
 - Cómo saberlo: sin `~/Developer/skills-optimizacion` en la máquina, o si `agentes.py estado` falla, o si `agentes.py` sale con código 3 (`NEMOTRON_NO_DISPONIBLE`).
 - Al retomar la sesión en el Mac, vuelve el escalón Nemotron: corre `agentes.py estado` al primer trabajo con agentes y, si responde, la tarea siguiente ya empieza en Nemotron.
 
 ## Cuándo no pasa por Nemotron
+
+Arrancar más arriba es legítimo solo en estos casos, y **se dice en una línea con el motivo** antes de lanzar el agente («arranco en Haiku: flujo.py tiene 4.800 líneas y no se parte»). Un hook (`cupos-agente`) recuerda la escalera cada vez que una sesión lanza un agente de Claude sin haber pasado por `/agentes` ni por las herramientas `local_*`, y anota el salto en el registro: `agentes.py ahorro` muestra qué sesiones saltan peldaños y cuántas veces.
 
 - Contexto de más de ~8.000 tokens que no se pueda partir (un archivo enorme que hay que entender entero).
 - Tareas que se miden ya y Nemotron falló más de la mitad de las veces: arranca en el nivel que sí funcionó (el registro lo dice).
