@@ -62,6 +62,19 @@ entraron a `main` con merge commit. Solo chocaron los dos documentos, resueltos 
 - Un `TRASPASO.md` existente no se pisa: el bloque del relevo va entre marcadores y lo demás se
   conserva.
 
+**Pendiente que dejaron E3 y E4** (se perdió al fusionar los traspasos):
+- `resolver_tarea` del MCP `local` (`skills/llm-local/scripts/servidor_mcp.py`): si Claude está
+  apagado, `nube()` debe usar `codex_delegar` (terra-medium) en lugar de Haiku; privado nunca va a
+  Codex; los dos apagados → solo Nemotron. Hoy `nube()` solo llama a Haiku.
+- OK de Juan a la vista previa del bloque para `~/.codex/AGENTS.md` (en el PR #50). Luego, desde el
+  checkout principal, `python3 herramientas/sincronizar_agents.py --aplicar`. El instalador de E5 no
+  lo corre; `--comprobar` sale 0 si está al día y 1 si falta.
+- OK de Juan a la convención `.sin-codex`: archivo vacío en la raíz de un repo privado = nada de ese
+  repo sale a Codex.
+- FULTR ya tiene `AGENTS.md` y un `.agents/` sin commit: allí correr `--repo` solo en vista previa.
+- Unificar `codex/install.py shared_rules()` con el filtro de `sincronizar_agents.generar()` para
+  que `~/.codex/AGENTS.md` quede con un solo bloque.
+
 **Hecho en etapas anteriores:** E1 (#46) con medidor, interruptor, barra y vigilante; E2 (#47) con
-`codex_delegar`; E3 (#48) con la escalera en `agentes.py`. Sus traspasos quedan en el historial de
-git de este archivo.
+`codex_delegar`; E3 (#48) con la escalera en `agentes.py`; E4 (#50) con `revision_codex.py` y
+`sincronizar_agents.py`. Sus traspasos quedan en el historial de git de este archivo.
