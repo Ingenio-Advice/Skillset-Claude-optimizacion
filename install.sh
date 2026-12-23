@@ -85,7 +85,7 @@ elif command -v plutil >/dev/null 2>&1; then
   esac
   plutil -extract env raw "$S" >/dev/null 2>&1 || plutil -insert env -dictionary "$S"
   plutil -replace env.CLAUDE_CODE_SUBAGENT_MODEL -string haiku "$S"
-  plutil -replace env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE -string 15 "$S"
+  plutil -replace env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE -string 30 "$S"
   # Sin python3 no se pueden fusionar hooks: se reemplaza la sección completa
   plutil -replace hooks -json "$(sed "s#__KIT__#$KIT#g" "$KIT/config/hooks.json" | tr -d '\n')" "$S"
 else

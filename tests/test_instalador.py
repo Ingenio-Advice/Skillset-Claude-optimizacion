@@ -33,7 +33,7 @@ class Instalador(unittest.TestCase):
     def test_env_hooks_y_respaldo(self):
         s = self.instalar()
         self.assertEqual(s["env"]["CLAUDE_CODE_SUBAGENT_MODEL"], "haiku")
-        self.assertEqual(s["env"]["CLAUDE_AUTOCOMPACT_PCT_OVERRIDE"], "15")
+        self.assertEqual(s["env"]["CLAUDE_AUTOCOMPACT_PCT_OVERRIDE"], "30")
         self.assertEqual(s["env"]["MIA"], "1")                       # no pisa lo del usuario
         self.assertEqual(s["permissions"], self.previo["permissions"])
         pre = json.dumps(s["hooks"]["PreToolUse"])
