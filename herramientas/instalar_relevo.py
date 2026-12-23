@@ -22,6 +22,21 @@ def _paths():
     return kit, profile / 'settings.json', state / 'relevo-hooks.json'
 
 
+def _respaldos(kit):
+    return Path(os.environ.get('KIT_RESPALDOS') or f'{kit}.respaldos').expanduser().resolve()
+
+
+def _kit_vigente(kit):
+    """Si `kit` es una copia guardada por `kit.py actualizar`, devuelve el kit que la reemplazó."""
+    carpeta = kit.parent
+    if carpeta.name.endswith('.respaldos'):
+        return carpeta.with_name(carpeta.name[:-len('.respaldos')])
+    propia = os.environ.get('KIT_RESPALDOS')
+    if propia and carpeta == Path(propia).expanduser().resolve():
+        return Path('~/.local/share/kit-cupos').expanduser()
+    return None
+
+
 def _safe(path):
     for part in (path, *path.parents):
         if part.is_symlink():
@@ -69,6 +84,7 @@ ESPERA_TURNO = 600
 # Hasta el 23-dic-2026 se instalaba como expresión regular y podía no coincidir.
 MATCHER_LIMITE = 'rate_limit'
 MATCHER_LIMITE_VIEJO = '^rate_limit$'
+NOMBRES_HOOKS = ('cupos-turno.py', 'cupos-agente.py')
 
 
 def _spec(kit):
@@ -102,17 +118,13 @@ def _valid(settings):
     return hooks
 
 
-def _matches(event, group, hook, spec, kit):
-    wanted_event, matcher, command, _ = spec
-    if event != wanted_event or group.get('matcher') != matcher or hook.get('type') != 'command':
-        return False
-    if hook.get('command') == command:
-        return True
+def _script(hook):
+    """Archivo de Python que ejecuta un hook, o None si no es un comando reconocible."""
     # Acepta el comando histórico y rutas estables de Python 3 en cualquier evento.
     try:
         args = shlex.split(hook.get('command', ''))
-    except (ValueError, TypeError):
-        return False
+    except (ValueError, TypeError, AttributeError):
+        return None
     # El instalador histórico del Mac verifica que el archivo exista antes de
     # ejecutar Python. Reconoce solo esa guarda completa, sin evaluar el shell.
     if (args and args[0].startswith('f=') and args[0].endswith(';') and
@@ -120,9 +132,18 @@ def _matches(event, group, hook, spec, kit):
         args = ['python3', args[0][2:-1]]
     if len(args) != 2 or not (Path(args[0]).name == 'python3' or
                                   Path(args[0]).name.startswith('python3.')):
+        return None
+    ruta = args[1].replace('${HOME}', str(Path.home())).replace('$HOME', str(Path.home()))
+    return Path(ruta).expanduser().resolve()
+
+
+def _matches(event, group, hook, spec, kit):
+    wanted_event, matcher, command, _ = spec
+    if event != wanted_event or group.get('matcher') != matcher or hook.get('type') != 'command':
         return False
-    old = args[1].replace('${HOME}', str(Path.home())).replace('$HOME', str(Path.home()))
-    return Path(old).expanduser().resolve() == (kit / 'hooks' / Path(shlex.split(command)[1]).name).resolve()
+    if hook.get('command') == command:
+        return True
+    return _script(hook) == (kit / 'hooks' / Path(shlex.split(command)[1]).name).resolve()
 
 
 def _present(hooks, spec, kit):
@@ -133,6 +154,44 @@ def _present(hooks, spec, kit):
 
 def _owned_key(event, matcher, command):
     return {'event': event, 'matcher': matcher, 'command': command}
+
+
+def _de_copia_vieja(hook, kit):
+    """True si el hook ejecuta el relevo desde un respaldo del kit, no desde el kit."""
+    script = _script(hook)
+    return (script is not None and script.name in NOMBRES_HOOKS and
+            script.parent.name == 'hooks' and script.parent.parent.parent == _respaldos(kit))
+
+
+def _contar_copias(hooks, kit):
+    return sum(_de_copia_vieja(hook, kit) for groups in hooks.values()
+               for group in groups for hook in group['hooks'])
+
+
+def _quitar_copias(hooks, marker, kit):
+    """Retira los hooks del relevo que apuntan a un respaldo del kit; los demás no se tocan."""
+    quitados = 0
+    for event, groups in list(hooks.items()):
+        kept = []
+        for group in groups:
+            quedan = [h for h in group['hooks'] if not _de_copia_vieja(h, kit)]
+            if len(quedan) == len(group['hooks']):
+                kept.append(group)
+                continue
+            quitados += len(group['hooks']) - len(quedan)
+            if quedan:
+                kept.append({**group, 'hooks': quedan})
+        if kept:
+            hooks[event] = kept
+        elif groups:
+            del hooks[event]
+    if quitados:
+        def vieja(key):
+            return isinstance(key, dict) and _de_copia_vieja(key, kit)
+        marker['owned'] = [k for k in marker['owned'] if not vieja(k)]
+        marker['tiempos_previos'] = [p for p in marker.get('tiempos_previos', [])
+                                     if not (isinstance(p, dict) and vieja(p.get('hook')))]
+    return quitados
 
 
 def _migrar_limite(hooks, marker, specs, kit):
@@ -171,6 +230,14 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         kit, settings_path, marker_path = _paths()
+        # `kit.py actualizar` mueve el kit viejo a .respaldos; una terminal que estaba
+        # parada en él sigue allí, y desde allí registraría los hooks por segunda vez.
+        vigente = _kit_vigente(kit)
+        if vigente and not args.quitar:
+            print(f'esta es una copia guardada del kit ({kit}); no cambié nada.\n'
+                  f'usa la vigente: {shlex.join(["python3", str(vigente / "herramientas" / "instalar_relevo.py")])}'
+                  f' --aplicar', file=sys.stderr)
+            return 2
         settings = _read_json(settings_path, {})
         hooks = _valid(settings)
         marker = _read_json(marker_path, {'owned': []})
@@ -178,12 +245,13 @@ def main(argv=None):
             raise ValueError('marcador inválido')
         specs = _spec(kit)
         if args.aplicar and not all((kit / 'hooks' / name).is_file()
-                                    for name in ('cupos-turno.py', 'cupos-agente.py')):
+                                    for name in NOMBRES_HOOKS):
             raise ValueError('faltan hooks del kit')
+        copias = _quitar_copias(hooks, marker, kit) if args.aplicar else _contar_copias(hooks, kit)
         migrados = _migrar_limite(hooks, marker, specs, kit) if args.aplicar else 0
         missing = [spec for spec in specs if not _present(hooks, spec, kit)]
         if args.comprobar:
-            activo = not missing and marker.get('activo', True)
+            activo = not missing and not copias and marker.get('activo', True)
             print('relevo completo' if activo else 'relevo incompleto')
             return 0 if activo else 1
         if args.quitar:
@@ -230,6 +298,8 @@ def main(argv=None):
             return 0
         if not args.aplicar:
             print(f'vista previa: {len(missing)} hooks por añadir')
+            if copias:
+                print(f'{copias} hooks de copias viejas del kit por retirar')
             return 0
         # Sube el tiempo de espera de todo hook del kit, propio o heredado de E6
         # (la guarda histórica del Mac): con 10 s Claude cortaría a Codex.
@@ -249,7 +319,9 @@ def main(argv=None):
                                 hook['timeout'] = spec[3]
                                 retocados += 1
                             break
-        if (retocados or migrados) and not missing:
+        if copias:
+            print(f'{copias} hooks de copias viejas del kit retirados')
+        if (retocados or migrados or copias) and not missing:
             _backup(settings_path)
             _atomic(settings_path, settings)
             _atomic(marker_path, {**marker, 'activo': True})

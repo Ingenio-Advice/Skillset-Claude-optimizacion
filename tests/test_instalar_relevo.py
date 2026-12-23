@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -193,6 +194,71 @@ class InstalarRelevoTest(unittest.TestCase):
         self.settings.symlink_to(target)
         self.run_script('--aplicar', status=2)
         self.assertEqual(target.read_text(), '{}')
+
+    def _respaldar_kit(self):
+        """Lo que hace `kit.py actualizar`: mueve el kit viejo a .respaldos y pone otro en su sitio."""
+        viejo = self.kit.with_name('kit.respaldos') / '20261223-100000-abc1234'
+        viejo.parent.mkdir()
+        self.kit.rename(viejo)
+        shutil.copytree(viejo, self.kit)
+        return viejo
+
+    def _comandos(self):
+        return [h['command'] for grupos in self.read()['hooks'].values() for g in grupos for h in g['hooks']]
+
+    def test_desde_un_respaldo_no_registra_nada(self):
+        # El fallo real: la terminal quedó parada en el kit que `actualizar` movió a .respaldos.
+        herramientas = self.kit / 'herramientas'
+        herramientas.mkdir()
+        shutil.copy(SCRIPT, herramientas)
+        self.settings.write_text('{}')
+        self.run_script('--aplicar')
+        antes = self.settings.read_bytes()
+        viejo = self._respaldar_kit()
+        env = {k: v for k, v in self.env.items() if k != 'KIT_DIR'}
+        for modo in ([], ['--aplicar'], ['--comprobar']):
+            r = subprocess.run([sys.executable, 'herramientas/instalar_relevo.py', *modo],
+                               cwd=viejo, env=env, text=True, capture_output=True)
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertIn(str(self.kit.resolve() / 'herramientas' / 'instalar_relevo.py'), r.stderr)
+            self.assertEqual(self.settings.read_bytes(), antes)
+        self.run_script('--comprobar')
+        # Quitar sigue permitido: no puede duplicar nada.
+        self.env['KIT_DIR'] = str(viejo)
+        self.run_script('--quitar')
+
+    def test_aplicar_retira_los_duplicados_de_un_respaldo(self):
+        self.settings.write_text(json.dumps({'hooks': {'PreToolUse': [
+            {'matcher': 'Bash', 'hooks': [{'type': 'command', 'command': 'echo ajeno'}]}]}}))
+        self.run_script('--aplicar')
+        limpio = self.read()
+        marca = self.state / 'relevo-hooks.json'
+        marca_limpia = json.loads(marca.read_text())
+        viejo = self._respaldar_kit()
+        kit = str(self.kit.resolve())
+
+        def a_viejo(dato):
+            return json.loads(json.dumps(dato).replace(kit + '/hooks', str(viejo.resolve()) + '/hooks'))
+
+        sucio, copia = self.read(), a_viejo(limpio)
+        for evento, grupos in copia['hooks'].items():
+            sucio['hooks'][evento] += [g for g in grupos if 'ajeno' not in json.dumps(g)]
+        # Un hook ajeno que vive en el respaldo no es del relevo: se queda.
+        otro = {'hooks': [{'type': 'command', 'command': f'python3 {viejo}/hooks/otro.py'}]}
+        sucio['hooks']['Stop'] = [otro]
+        self.settings.write_text(json.dumps(sucio))
+        marca.write_text(json.dumps({**marca_limpia, 'owned': marca_limpia['owned'] + a_viejo(marca_limpia['owned'])}))
+        n = sum('.respaldos' in c for c in self._comandos()) - 1
+        self.assertGreater(n, 0)
+
+        self.run_script('--comprobar', status=1)
+        self.assertIn(f'{n} hooks de copias viejas del kit por retirar', self.run_script().stdout)
+        self.assertEqual(self.read(), sucio)
+        self.assertIn(f'{n} hooks de copias viejas del kit retirados', self.run_script('--aplicar').stdout)
+        self.assertEqual(self.read(), {**limpio, 'hooks': {**limpio['hooks'], 'Stop': [otro]}})
+        self.assertNotIn('.respaldos', marca.read_text())
+        self.run_script('--comprobar')
+        self.assertNotIn('copias viejas', self.run_script('--aplicar').stdout)
 
 
 if __name__ == '__main__':

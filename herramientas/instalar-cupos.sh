@@ -26,6 +26,13 @@ done
 KIT="${KIT_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 case "$KIT" in
   */.claude/worktrees/*) echo "Aviso: $KIT es un worktree; instala desde el checkout principal (o fija KIT_DIR)." >&2 ;;
+  *.respaldos/*)
+    # `kit.py actualizar` movió aquí el kit viejo: instalar desde él dejaría todo apuntando al respaldo.
+    if [ "$MODO" != "quitar" ]; then
+      echo "Esta es una copia guardada del kit ($KIT); no cambié nada." >&2
+      echo "Usa la vigente: ${KIT%.respaldos/*}/herramientas/instalar-cupos.sh" >&2
+      exit 2
+    fi ;;
 esac
 S="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
 LA_DIR="${KIT_LAUNCHAGENTS_DIR:-$HOME/Library/LaunchAgents}"

@@ -6,6 +6,7 @@ son falsos; launchctl no se llama (KIT_SIN_LAUNCHCTL=1). Nada toca el ~/.claude 
 import http.server
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -106,14 +107,14 @@ class Base(unittest.TestCase):
         self.tmp.cleanup()
 
     # ── ayudas ──
-    def correr(self, *cmd, ok=None):
-        r = subprocess.run(list(cmd), capture_output=True, text=True, env=self.env, timeout=120)
+    def correr(self, *cmd, ok=None, cwd=None):
+        r = subprocess.run(list(cmd), capture_output=True, text=True, env=self.env, timeout=120, cwd=cwd)
         if ok is not None:
             self.assertEqual(r.returncode, ok, r.stdout + r.stderr)
         return r
 
-    def kit(self, *args, ok=0):
-        return self.correr(sys.executable, KIT_PY, *args, ok=ok)
+    def kit(self, *args, ok=0, cwd=None):
+        return self.correr(sys.executable, KIT_PY, *args, ok=ok, cwd=cwd)
 
     def git(self, cwd, *args):
         return self.correr("git", "-C", cwd, *args, ok=0).stdout.strip()
@@ -258,6 +259,25 @@ class TestDoctor(Base):
         self.assertIn("✗ E4 Revisión con Codex: no compila", self.kit("doctor", ok=1).stdout)
         self.assertFalse(os.path.exists(os.path.join(self.env["KIT_DIR"], "herramientas", "__pycache__")))
 
+    def test_hooks_que_apuntan_a_un_respaldo(self):
+        self.crear_origen()
+        self.kit("actualizar")
+        ajustes = os.path.join(self.d, "claude", "settings.json")
+        os.makedirs(os.path.dirname(ajustes), exist_ok=True)
+
+        def poner(ruta):
+            guardar_json({"hooks": {"Stop": [{"hooks": [
+                {"type": "command", "command": "python3 %s/hooks/cupos-turno.py" % ruta}]}]}}, ajustes)
+
+        def filas():
+            return [f for f in json.loads(self.correr(sys.executable, KIT_PY, "doctor", "--json").stdout)
+                    if "Hooks duplicados" in f.values()]
+
+        poner(self.env["KIT_DIR"])
+        self.assertEqual(filas(), [])
+        poner(self.env["KIT_DIR"] + ".respaldos/20261223-100000-abc1234")
+        self.assertEqual([f["estado"] for f in filas()], ["✗"])
+
     def test_interruptor_roto_no_llama_a_cupos(self):
         os.makedirs(self.env["CUPOS_DIR"])
         ruta = os.path.join(self.env["CUPOS_DIR"], "interruptor.json")
@@ -314,6 +334,33 @@ class TestActualizar(Base):
         respaldos = sorted(os.listdir(self.env["KIT_DIR"] + ".respaldos"))
         self.assertEqual(len(respaldos), 3)
         self.assertTrue(respaldos[-1].endswith(versiones[-2][:7]))
+
+    def test_desde_la_carpeta_del_kit_avisa_y_da_la_ruta_completa(self):
+        self.crear_origen()
+        kit = self.env["KIT_DIR"]
+        instalador = os.path.join(kit, "herramientas", "instalar-cupos.sh")
+        sal = self.kit("actualizar").stdout
+        self.assertIn("Siguiente: %s" % instalador, sal)
+        self.commit_nuevo("#!/bin/sh\necho uno\n")
+        sal = self.kit("actualizar", cwd=self.d).stdout
+        self.assertNotIn("quedó en la copia anterior", sal)
+        self.commit_nuevo("#!/bin/sh\necho dos\n")
+        time.sleep(1.1)  # los respaldos se nombran por segundo
+        sal = self.kit("actualizar", cwd=os.path.join(kit, "hooks")).stdout
+        self.assertIn("quedó en la copia anterior; vuelve al kit: cd %s" % kit, sal)
+
+    def test_instalar_desde_un_respaldo_se_niega(self):
+        self.crear_origen()
+        self.kit("actualizar")
+        self.commit_nuevo("#!/bin/sh\necho uno\n")
+        self.kit("actualizar")
+        kit = self.env.pop("KIT_DIR")
+        viejo = os.path.join(kit + ".respaldos", os.listdir(kit + ".respaldos")[0])
+        antes = self.instantanea(self.d + "/claude")
+        for modo in ([], ["--aplicar"]):
+            r = self.correr("bash", "herramientas/instalar-cupos.sh", *modo, ok=2, cwd=viejo)
+            self.assertRegex(r.stderr, r"Usa la vigente: \S*%s/herramientas/instalar-cupos\.sh" % re.escape(kit))
+        self.assertEqual(antes, self.instantanea(self.d + "/claude"))
 
     def test_componente_pendiente(self):
         self.crear_origen(e2=False, e4=False)

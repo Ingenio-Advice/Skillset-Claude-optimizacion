@@ -259,6 +259,9 @@ python3 ~/.local/share/kit-cupos/herramientas/instalar_relevo.py --aplicar
 python3 ~/.local/share/kit-cupos/herramientas/instalar_relevo.py --comprobar
 ```
 
+Los instaladores se niegan a correr desde una copia de `kit-cupos.respaldos`. `--aplicar` retira
+los hooks del relevo que hayan quedado apuntando a esas copias y `kit.py doctor` los señala.
+
 Se guarda una copia privada de `~/.claude/settings.json` antes de cambiarlo y se respetan
 los controles existentes. `--quitar` retira solo los agregados por este instalador y apaga
 el arranque desde el control anterior. `CUPOS_SIN_RELEVO_CODEX=1` lo suspende para un
