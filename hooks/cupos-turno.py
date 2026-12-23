@@ -215,6 +215,57 @@ def _texto_relevo(r):
     return ""
 
 
+def ultimo_limite(ruta, sesion):
+    """Último rechazo por cupo de la transcripción, si Claude no ha vuelto a responder después."""
+    if not isinstance(ruta, str) or not isinstance(sesion, str) or os.path.basename(ruta) != sesion + ".jsonl":
+        return None
+    if not os.path.isfile(ruta) or os.path.islink(ruta):
+        return None
+    with open(ruta, "rb") as f:
+        f.seek(max(0, os.path.getsize(ruta) - COLA_TRANSCRIPT))
+        lineas = f.read().decode("utf-8", "replace").splitlines()
+    for linea in reversed(lineas):
+        if '"assistant"' not in linea:
+            continue
+        try:
+            d = json.loads(linea)
+        except ValueError:
+            continue
+        if not isinstance(d, dict) or d.get("type") != "assistant" or d.get("isSidechain"):
+            continue
+        if not d.get("isApiErrorMessage"):
+            return None  # Claude respondió: el rechazo anterior ya no aplica
+        if d.get("error") != "rate_limit":
+            continue
+        contenido = (d.get("message") or {}).get("content")
+        if isinstance(contenido, list):
+            contenido = " ".join(b["text"] for b in contenido
+                                 if isinstance(b, dict) and isinstance(b.get("text"), str))
+        params = d.get("apiErrorParams")
+        return {"texto": contenido, "info": params.get("rate_limit_info") if isinstance(params, dict) else None,
+                "api_error": d.get("apiError"), "marca": d.get("timestamp")}
+    return None
+
+
+def registrar_limite(cupos, entrada, ahora):
+    """Anota que Claude se quedó sin cupo. La app de escritorio no refresca la barra: este es su aviso."""
+    evento = entrada.get("hook_event_name", "UserPromptSubmit")
+    if evento == "StopFailure":
+        if entrada.get("error") != "rate_limit":
+            return
+        for clave in ("last_assistant_message", "error_details"):
+            if cupos.registrar_agotado(entrada.get(clave), visto=ahora, ahora=ahora, origen="StopFailure"):
+                return
+    elif evento != "UserPromptSubmit":
+        return
+    d = ultimo_limite(entrada.get("transcript_path"), entrada.get("session_id"))
+    if d:
+        visto = cupos._epoch(d["marca"])
+        if visto:
+            cupos.registrar_agotado(d["texto"], d["info"], d["api_error"], visto=visto, ahora=ahora,
+                                    origen="transcripción")
+
+
 def main():
     import _comun as c
     import _relevo as guardas
@@ -224,11 +275,20 @@ def main():
     evento = entrada.get("hook_event_name", "UserPromptSubmit")
     if evento not in ("UserPromptSubmit", "PreToolUse", "StopFailure"):
         return
-    if os.environ.get("CUPOS_RELEVO_ACTIVO") == "1" or entrada.get("agent_id") or entrada.get("agent_type"):
+    if os.environ.get("CUPOS_RELEVO_ACTIVO") == "1":
+        return
+    agente = entrada.get("agent_id") or entrada.get("agent_type")
+    if agente and entrada.get("hook_event_name") != "StopFailure":
         return
     import _cupos as h
     cupos = h.cargar()
     ahora = time.time()
+    try:
+        registrar_limite(cupos, entrada, ahora)
+    except Exception as e:  # sin registro se sigue con la última lectura, como antes
+        print("cupos-turno: no pude registrar el límite (%s)" % type(e).__name__, file=sys.stderr)
+    if agente:
+        return  # el límite que tocó un subagente vale para toda la cuenta, pero el relevo es del turno principal
     s = h.situacion(cupos, ahora)
     alto = s.get("usado") is not None and s["usado"] >= h.UMBRAL_AVISO
     sesion = entrada.get("session_id") if isinstance(entrada.get("session_id"), str) else None

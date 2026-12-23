@@ -206,6 +206,15 @@ ni copiar el texto a otro chat. Una conversación ociosa no se reanuda por su cu
 - La barra de Claude deja el consumo en `~/.local/state/cupos/claude.json`. El control
   consulta esa lectura y el interruptor del kit. Una lectura ausente o vencida, un apagado
   manual sin lectura suficiente o `forzar claude on` no disparan el relevo.
+- **App de escritorio.** No corre la barra, así que `claude.json` puede quedar viejo y el
+  98 % no se ve antes de llegar. El respaldo es el rechazo mismo: cuando Claude contesta
+  «You've hit your session/weekly/monthly spend limit · resets …», `cupos-turno.py` lo
+  registra en `~/.local/state/cupos/claude-agotado.json` con la ventana y la hora de
+  reinicio, y Claude queda apagado hasta esa hora más el margen. Lo toma de `StopFailure`
+  o, si la app no lo dispara, del registro de la sesión al llegar el mensaje siguiente.
+  El límite de un solo modelo (Fable) no apaga a Claude, un texto sin hora legible no
+  registra nada, y una lectura de la barra con una ventana posterior deja sin efecto el
+  rechazo. `forzar claude on` sigue mandando.
 - `UserPromptSubmit` entrega el pedido al llegar y lo bloquea en Claude si Codex lo toma.
   Si el cruce ocurre trabajando, `PreToolUse` deniega la siguiente herramienta y detiene
   el turno. Ante `StopFailure` con `rate_limit` también se intenta retomar si se cumple

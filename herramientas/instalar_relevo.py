@@ -65,6 +65,10 @@ def _backup(path):
 
 # El turno espera la respuesta de Codex (hasta ~9 min) antes de devolverla a Claude.
 ESPERA_TURNO = 600
+# Claude compara el matcher de StopFailure con el tipo de error, texto contra texto.
+# Hasta el 23-dic-2026 se instalaba como expresión regular y podía no coincidir.
+MATCHER_LIMITE = 'rate_limit'
+MATCHER_LIMITE_VIEJO = '^rate_limit$'
 
 
 def _spec(kit):
@@ -75,7 +79,7 @@ def _spec(kit):
         ('UserPromptSubmit', None, command('cupos-turno.py'), ESPERA_TURNO),
         ('PreToolUse', 'Agent|Task', command('cupos-agente.py'), 5),
         ('PreToolUse', None, command('cupos-turno.py'), ESPERA_TURNO),
-        ('StopFailure', '^rate_limit$', command('cupos-turno.py'), ESPERA_TURNO),
+        ('StopFailure', MATCHER_LIMITE, command('cupos-turno.py'), ESPERA_TURNO),
     ]
 
 
@@ -131,6 +135,33 @@ def _owned_key(event, matcher, command):
     return {'event': event, 'matcher': matcher, 'command': command}
 
 
+def _migrar_limite(hooks, marker, specs, kit):
+    """Pasa el StopFailure del kit al matcher vigente, sin tocar hooks ajenos."""
+    spec = next(s for s in specs if s[0] == 'StopFailure')
+    viejo = (spec[0], MATCHER_LIMITE_VIEJO, spec[2], spec[3])
+    migrados, grupos = 0, []
+    for group in hooks.get('StopFailure', []):
+        propios = [h for h in group['hooks'] if _matches('StopFailure', group, h, viejo, kit)]
+        if not propios:
+            grupos.append(group)
+            continue
+        ajenos = [h for h in group['hooks'] if h not in propios]
+        if ajenos:
+            grupos.append({**group, 'hooks': ajenos})
+        grupos.append({**group, 'matcher': MATCHER_LIMITE, 'hooks': propios})
+        migrados += len(propios)
+        for hook in propios:
+            antes = _owned_key('StopFailure', MATCHER_LIMITE_VIEJO, hook.get('command'))
+            ahora = _owned_key('StopFailure', MATCHER_LIMITE, hook.get('command'))
+            marker['owned'] = [ahora if k == antes else k for k in marker['owned']]
+            for previo in marker.get('tiempos_previos', []):
+                if isinstance(previo, dict) and previo.get('hook') == antes:
+                    previo['hook'] = ahora
+    if migrados:
+        hooks['StopFailure'] = grupos
+    return migrados
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
@@ -149,6 +180,7 @@ def main(argv=None):
         if args.aplicar and not all((kit / 'hooks' / name).is_file()
                                     for name in ('cupos-turno.py', 'cupos-agente.py')):
             raise ValueError('faltan hooks del kit')
+        migrados = _migrar_limite(hooks, marker, specs, kit) if args.aplicar else 0
         missing = [spec for spec in specs if not _present(hooks, spec, kit)]
         if args.comprobar:
             activo = not missing and marker.get('activo', True)
@@ -217,11 +249,14 @@ def main(argv=None):
                                 hook['timeout'] = spec[3]
                                 retocados += 1
                             break
-        if retocados and not missing:
+        if (retocados or migrados) and not missing:
             _backup(settings_path)
             _atomic(settings_path, settings)
             _atomic(marker_path, {**marker, 'activo': True})
-            print(f'{retocados} hooks con tiempo de espera actualizado')
+            if migrados:
+                print('hook de cupo agotado corregido')
+            if retocados:
+                print(f'{retocados} hooks con tiempo de espera actualizado')
             return 0
         if not missing:
             if not marker.get('activo', True):
