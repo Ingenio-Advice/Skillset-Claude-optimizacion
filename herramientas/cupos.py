@@ -7,11 +7,15 @@ Fuentes (todas gratis):
     `codex app-server` → `account/rateLimits/read` (medido el 20-dic-2026: 12 llamadas, sin
     turno de modelo, sin rollout nuevo y el cupo siguió en 2 %).
   - Claude: ~/.local/state/cupos/claude.json, que escribe la barra de estado (hooks/barra-cupos.sh).
+    La app de escritorio no la refresca; por eso, cuando Claude rechaza un turno por cupo, el hook
+    guarda el límite y su reinicio en claude-agotado.json y esa ventana cuenta como 100 % hasta entonces.
 
 Interruptor (~/.local/state/cupos/interruptor.json, escritura atómica):
   - Se apaga si usado ≥ 98, o si usado + costo_estimado ≥ 98 (Astra cuesta 1 punto; el resto 0).
   - Pasados resets_at + 2 min pasa a «prueba»: con una lectura fresca enciende solo si quedó por
     debajo de 98 y resets_at avanzó; si no, sigue apagado con el resets_at nuevo.
+  - Claude no espera esa lectura fresca (en la app no llega): pasado el reinicio enciende solo, salvo
+    que otra ventana siga agotada. Si el cupo no volvió, el siguiente rechazo lo apaga de nuevo.
   - Un dato desconocido (archivo roto, ausente o con formato cambiado) nunca apaga y avisa una vez.
   - `forzar <proveedor> off` queda apagado hasta `forzar <proveedor> on`. `forzar on` aguanta
     hasta que se reinicie la ventana vigente; después vuelven las reglas normales.
@@ -31,13 +35,15 @@ import fcntl
 import glob
 import json
 import os
+import re
 import select
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 UMBRAL = 98
 NIVELES_AVISO = (70, 85, 95)
@@ -318,7 +324,121 @@ def leer_codex_vivo(timeout=25):
     return lec if lec["conocido"] else None
 
 
+VENTANAS_CLAUDE = {"5h": 300, "sem": 10080}  # nombre -> minutos
+LECTURA_VIEJA = 3600  # segundos; la barra de una terminal abierta escribe mucho más seguido
+_TIPOS_LIMITE = {"five_hour": "5h", "seven_day": "sem"}
+_MESES_EN = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+# «your session limit · resets 9:30pm (America/Bogota)», «your weekly limit resets Sep 26 at 1am (…)».
+# Exige «your session|weekly limit»: «your Fable limit» es de un solo modelo y no agota el plan.
+_RE_LIMITE = re.compile(
+    r"\byour\s+(session|weekly)\s+limit\b\W{0,5}resets\s+(?:([a-z]{3})[a-z]*\s+(\d{1,2})(?:\s+at|,)?\s+)?"
+    r"(\d{1,2})(?::(\d{2}))?\s*([ap])m\b(?:\s*\(([\w+\-/]+)\))?", re.I)
+
+
+def _reinicio_escrito(m, visto):
+    """Epoch de la hora escrita en el aviso: la primera posterior a cuando se vio."""
+    mes, dia, hora, minuto, ap, zona = m.groups()[1:]
+    tz = ZoneInfo(zona) if zona else datetime.now().astimezone().tzinfo
+    base = datetime.fromtimestamp(visto, tz)
+    if not 1 <= int(hora) <= 12:
+        return None
+    d = base.replace(hour=int(hora) % 12 + (12 if ap.lower() == "p" else 0), minute=int(minuto or 0),
+                     second=0, microsecond=0)
+    if mes:
+        d = d.replace(month=_MESES_EN.index(mes.lower()) + 1, day=int(dia))
+        if d.timestamp() <= visto:
+            d = d.replace(year=d.year + 1)
+    elif d.timestamp() <= visto:
+        d += timedelta(days=1)
+    return int(d.timestamp())
+
+
+def leer_limite(texto, info=None, api_error=None, visto=None):
+    """(ventana, resets_at) del plan que agotó un error rate_limit de Claude, o None.
+
+    None también si el límite es de un solo modelo o si la hora no es creíble: ante la duda no se apaga."""
+    visto = visto or time.time()
+    if api_error == "model_requires_usage_credits":
+        return None
+    ventana = ra = None
+    tipo = info.get("rateLimitType") if isinstance(info, dict) else None
+    if isinstance(tipo, str) and tipo in _TIPOS_LIMITE:
+        if info.get("status") not in (None, "rejected"):
+            return None
+        ventana, ra = _TIPOS_LIMITE[tipo], _epoch(info.get("resetsAt"))
+    elif isinstance(tipo, str) and tipo.startswith("seven_day_"):
+        return None  # semanal de un modelo
+    if ra is None:
+        m = _RE_LIMITE.search(texto) if isinstance(texto, str) else None
+        if m is None:
+            return None
+        ventana = "5h" if m.group(1).lower() == "session" else "sem"
+        try:
+            ra = _reinicio_escrito(m, visto)
+        except (KeyError, ValueError, OverflowError, OSError):  # incluye mes, fecha o zona inexistentes
+            return None
+    if ra is None or not visto < ra <= visto + VENTANAS_CLAUDE[ventana] * 60 + 600:
+        return None
+    return ventana, int(ra)
+
+
+def _leer_agotado():
+    """{ventana: {resets_at, visto_en, origen}} de claude-agotado.json; ilegible cuenta como vacío."""
+    datos, _ = _leer_json(_ruta("claude-agotado.json"))
+    ventanas = datos.get("ventanas") if isinstance(datos, dict) else None
+    if not isinstance(ventanas, dict):
+        return {}
+    return {n: v for n, v in ventanas.items() if n in VENTANAS_CLAUDE and isinstance(v, dict)
+            and _num(v.get("resets_at")) is not None and _num(v.get("visto_en")) is not None}
+
+
+def registrar_agotado(texto, info=None, api_error=None, visto=None, ahora=None, origen="hook"):
+    """Guarda que Claude rechazó un turno por cupo. True si queda (o ya estaba) registrado y vigente."""
+    ahora = ahora or time.time()
+    visto = visto or ahora
+    limite = leer_limite(texto, info, api_error, visto)
+    if limite is None or limite[1] <= ahora:
+        return False
+    ventana, ra = limite
+    with _Candado():
+        ventanas = _leer_agotado()
+        if ventanas.get(ventana, {}).get("resets_at") == ra:
+            return True
+        ventanas = {n: v for n, v in ventanas.items() if v["resets_at"] > ahora}
+        ventanas[ventana] = {"resets_at": ra, "visto_en": int(visto), "origen": origen}
+        _escribir_json(_ruta("claude-agotado.json"), {"ventanas": ventanas})
+        _anotar(accion="agotado", proveedor="claude", ventana=ventana, resets_at=ra,
+                motivo="Claude rechazó un turno por cupo (%s)" % origen)
+    return True
+
+
+def _limpiar_agotado(ahora):
+    ventanas = _leer_agotado()
+    vivas = {n: v for n, v in ventanas.items() if v["resets_at"] + MARGEN_REINICIO > ahora}
+    if len(vivas) != len(ventanas):
+        _escribir_json(_ruta("claude-agotado.json"), {"ventanas": vivas})
+
+
 def leer_claude():
+    """Cupo de Claude: la barra de estado más los rechazos por cupo que registró el hook.
+
+    El rechazo manda sobre la barra salvo que ella ya muestre una ventana posterior: una terminal
+    quieta puede reescribir un porcentaje viejo con hora nueva."""
+    lec = _leer_barra()
+    ventanas = dict(lec["ventanas"]) if lec["conocido"] else {}
+    vistos = []
+    for n, a in _leer_agotado().items():
+        if n in ventanas and ventanas[n]["resets_at"] > a["resets_at"] + 300:
+            continue
+        ventanas[n] = {"usado": 100.0, "resets_at": a["resets_at"], "minutos": VENTANAS_CLAUDE[n]}
+        vistos.append(a["visto_en"])
+    if not vistos:
+        return lec
+    return {"proveedor": "claude", "conocido": True, "fuente": "rechazo de Claude por cupo",
+            "leido_en": max(vistos), "ventanas": ventanas}
+
+
+def _leer_barra():
     """Cupo de Claude desde claude.json (lo escribe la barra de estado)."""
     datos, error = _leer_json(_ruta("claude.json"))
     if datos is None:
@@ -504,6 +624,15 @@ def _vigilar_uno(proveedor, lec, inter, avisos, ahora):
         ra = st.get("resets_at")
         if (st.get("forzado") and st["estado"] == "apagado") or ra is None or ahora < ra + MARGEN_REINICIO:
             return
+        if proveedor == "claude":
+            nombre, peor, usado = _peor(lec, ahora) if lec["conocido"] else (None, None, 0)
+            if usado >= UMBRAL:
+                _poner(inter, proveedor, "apagado", "sigue alto tras el reinicio (%s %s)" % (nombre, _pct(usado)),
+                       "apagar", resets_at=peor["resets_at"], ventana=nombre)
+            else:
+                _poner(inter, proveedor, "encendido", "pasó el reinicio", "encender")
+                avisar("Cupos: Claude de vuelta", "Se reinició el cupo de Claude.")
+            return
         fresca = _lectura_fresca(proveedor, lec, st)
         if fresca is None:
             _poner(inter, proveedor, "prueba", "pasó el reinicio; espero una lectura fresca", "prueba",
@@ -569,6 +698,7 @@ def vigilar(ahora=None):
                 pass
         else:
             avisos.pop("interruptor_roto", None)
+        _limpiar_agotado(ahora)
         for proveedor in PROVEEDORES:
             _vigilar_uno(proveedor, leer(proveedor), inter, avisos, ahora)
         avisos["niveles"] = {k: v for k, v in avisos["niveles"].items() if int(k.rsplit(":", 1)[1]) > ahora - 86400}
@@ -606,6 +736,8 @@ def _texto_estado(e, ahora):
         fuente = lec["fuente"]
         if lec.get("leido_en"):
             fuente += " hace " + _hace(max(0, ahora - lec["leido_en"]))
+            if lec["fuente"] == "barra" and ahora - lec["leido_en"] > LECTURA_VIEJA:
+                fuente += " (dato viejo: la app de escritorio no lo actualiza)"
         if lec.get("plan"):
             fuente += ", plan " + str(lec["plan"])
         lineas.append("%s %s · %s" % (cab, " · ".join(partes), fuente))

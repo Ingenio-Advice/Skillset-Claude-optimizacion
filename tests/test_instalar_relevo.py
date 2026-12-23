@@ -72,6 +72,49 @@ class InstalarRelevoTest(unittest.TestCase):
                    for h in g['hooks'] if 'cupos-turno' in h['command']]
         self.assertEqual(tiempos, [600, 600, 600])
 
+    def _volver_al_matcher_viejo(self, ajeno=None):
+        """Deja la instalación como la hacía la versión que usaba '^rate_limit$'."""
+        datos = self.read()
+        grupo = datos['hooks']['StopFailure'][0]
+        self.assertEqual(grupo['matcher'], 'rate_limit')
+        grupo['matcher'] = '^rate_limit$'
+        if ajeno:
+            grupo['hooks'].insert(0, ajeno)
+        self.settings.write_text(json.dumps(datos))
+        marca = self.state / 'relevo-hooks.json'
+        estado = json.loads(marca.read_text())
+        texto = json.dumps(estado['owned'])
+        self.assertIn('rate_limit', texto)
+        estado['owned'] = json.loads(texto.replace('rate_limit', '^rate_limit$'))
+        marca.write_text(json.dumps(estado))
+
+    def test_corrige_el_matcher_viejo_de_cupo_agotado(self):
+        self.settings.write_text('{}')
+        self.run_script('--aplicar')
+        esperado = self.read()
+        self._volver_al_matcher_viejo()
+        self.run_script('--comprobar', status=1)
+        r = self.run_script('--aplicar')
+        self.assertIn('hook de cupo agotado corregido', r.stdout)
+        self.assertEqual(self.read(), esperado)
+        self.run_script('--comprobar')
+        self.assertNotIn('corregido', self.run_script('--aplicar').stdout)
+        self.run_script('--quitar')
+        self.assertFalse(self.read().get('hooks'))
+
+    def test_corregir_matcher_no_toca_hooks_ajenos(self):
+        ajeno = {'type': 'command', 'command': 'echo ajeno'}
+        self.settings.write_text('{}')
+        self.run_script('--aplicar')
+        self._volver_al_matcher_viejo(ajeno)
+        self.run_script('--aplicar')
+        self.run_script('--comprobar')
+        grupos = self.read()['hooks']['StopFailure']
+        self.assertEqual(grupos[0], {'matcher': '^rate_limit$', 'hooks': [ajeno]})
+        self.assertEqual([g['matcher'] for g in grupos], ['^rate_limit$', 'rate_limit'])
+        self.run_script('--quitar')
+        self.assertEqual(self.read()['hooks'], {'StopFailure': [grupos[0]]})
+
     def test_preserva_hooks_anteriores_y_grupo_mixto(self):
         old_turn = f'python3.15 "{self.kit}/hooks/cupos-turno.py"'
         old_agent = f'python3 "{self.kit}/hooks/cupos-agente.py"'

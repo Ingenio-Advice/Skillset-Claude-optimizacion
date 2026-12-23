@@ -44,8 +44,9 @@ entraron a `main` con merge commit. Solo chocaron los dos documentos, resueltos 
 4. Comprobar:
    - `python3 ~/.local/share/kit-cupos/herramientas/cupos.py estado` muestra Claude y Codex.
    - Tras un turno en la app de escritorio, `~/.local/state/cupos/claude.json` existe y es reciente.
-     Si no aparece, la app no corre la barra: Claude queda «desconocido», nada se apaga y los hooks
-     no hacen nada. Es seguro, pero no hay relevo; eso es lo que revisa E5.
+     Si no aparece o es vieja, la app no corre la barra y el 98 % no se ve venir. En ese caso el
+     relevo entra cuando Claude rechaza un mensaje por cupo agotado: queda en `claude-agotado.json`
+     con su hora de reinicio (ver «Cuándo se activa» en `ENRUTADOR-CUPOS.md`).
 5. Prueba en seco, sin gastar cupo: `python3 ~/.local/share/kit-cupos/herramientas/cupos.py
    forzar claude off`. Pedir un subagente debe dar la negativa con `codex_delegar`; el aviso aparece
    en el contexto del turno. Volver con `forzar claude on`. Con el apagado a mano no se escribe
