@@ -63,9 +63,9 @@ entraron a `main` con merge commit. Solo chocaron los dos documentos, resueltos 
   conserva.
 
 **Pendiente que dejaron E3 y E4** (se perdió al fusionar los traspasos):
-- `resolver_tarea` del MCP `local` (`skills/llm-local/scripts/servidor_mcp.py`): si Claude está
-  apagado, `nube()` debe usar `codex_delegar` (terra-medium) en lugar de Haiku; privado nunca va a
-  Codex; los dos apagados → solo Nemotron. Hoy `nube()` solo llama a Haiku.
+- Hecho: `resolver_tarea` del MCP `local` (`skills/llm-local/scripts/servidor_mcp.py`) usa
+  `codex_delegar` (terra-medium) en lugar de Haiku cuando Claude está apagado; privado nunca va a
+  Codex; los dos apagados → solo Nemotron. Pruebas: `skills/llm-local/tests/test_relevo_codex.py`.
 - OK de Juan a la vista previa del bloque para `~/.codex/AGENTS.md` (en el PR #50). Luego, desde el
   checkout principal, `python3 herramientas/sincronizar_agents.py --aplicar`. El instalador de E5 no
   lo corre; `--comprobar` sale 0 si está al día y 1 si falta.

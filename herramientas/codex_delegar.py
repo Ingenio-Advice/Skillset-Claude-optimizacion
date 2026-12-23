@@ -208,13 +208,16 @@ def negado(motivo, detalle, nivel="", modo="", privado=False, registrar=None, ta
 
 def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=False, timeout_s=None,
                   registrar=None, tarea_id=None, on_thread_started=None, env_extra=None,
-                  reglas_extra="", reanudar=None):
+                  reglas_extra="", reanudar=None, sin_config=False):
     """Delega `tarea` a `codex exec` en la carpeta `cwd` y devuelve un dict (nunca lanza).
 
     nivel: terra-medium | sol-medium | astra-high. escribir=False → sandbox read-only;
     True → workspace-write sin red. timeout_s: tope en segundos (por defecto CODEX_DELEGAR_TIMEOUT,
     LOCAL_CODEX_TIMEOUT o 600; máximo 1800). registrar: función con la firma de agentes.registrar
     (por defecto escribe en ~/Library/Caches/agentes/registro.jsonl).
+
+    sin_config=True: arranca Codex sin ~/.codex/config.toml (sin servidores MCP ni complementos).
+    Para respuestas de solo texto: no intenta las herramientas locales y gasta menos entrada.
 
     resultado: "ok" | "error" | "timeout" | "negado" | "invalido". Siempre trae "exito" (bool);
     "negado" trae "motivo" (privado, modo, carpeta, prohibido, sin_cupos, cupo, sin_codex) y
@@ -297,6 +300,10 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
                    "-s", modo, "-C", carpeta, "--skip-git-repo-check", "--json", "-o", ultimo, "-"]
             if escribir:
                 cmd[-1:-1] = ["-c", "sandbox_workspace_write.network_access=false"]
+        if sin_config:
+            # Sin ~/.codex/config.toml: ni servidores MCP ni complementos (el inicio de sesión se
+            # conserva). Modelo, esfuerzo y sandbox ya van explícitos en la línea de comandos.
+            cmd[-1:-1] = ["--ignore-user-config"]
         try:
             p = subprocess.Popen(cmd, cwd=carpeta, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                  stderr=subprocess.PIPE if on_thread_started is None else subprocess.DEVNULL,

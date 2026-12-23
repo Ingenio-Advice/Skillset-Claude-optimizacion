@@ -3,7 +3,8 @@
 
 Herramientas: local_resumir, local_clasificar, local_extraer, local_cuentas,
 local_segunda_opinion. Reutiliza `skills/agentes/scripts/agentes.py` (registro, ranuras,
-verificador y escalado a Haiku) y suma un repartidor que aprende del registro.
+verificador y escalado a Haiku) y suma un repartidor que aprende del registro. Con Claude apagado
+por cupo, la escalada va a Codex (ver `intento_nube`).
 
 Solo biblioteca estándar de Python 3 (JSON-RPC por stdio escrito a mano, sin el paquete `mcp`).
 Registro (nivel usuario):
@@ -18,6 +19,7 @@ import os
 import re
 import socket
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -460,8 +462,9 @@ class Historial:
 
 
 def resolver_tarea(tipo, historial, privado, local, nube):
-    """Escalera Nemotron → Haiku con repartidor. `local(tid)` y `nube(tid, previa, motivo)`
-    devuelven (ok, valor, nota); `nube` devuelve ok=None si Claude no estuvo disponible.
+    """Escalera Nemotron → nube con repartidor. `local(tid)` y `nube(tid, previa, motivo)`
+    devuelven (ok, valor, nota); `nube` puede agregar un cuarto valor, el nivel que respondió
+    (sin él se entiende Haiku), y devuelve ok=None si ni Claude ni Codex estuvieron disponibles.
 
     Devuelve dict: ok, valor, nivel, nota, verificado, tarea_id."""
     tid = f"{tipo}-{uuid.uuid4().hex[:8]}"
@@ -477,18 +480,19 @@ def resolver_tarea(tipo, historial, privado, local, nube):
         if privado:
             return {"ok": False, "valor": valor, "nivel": "nemotron", "nota": nota,
                     "tarea_id": tid, "reparto": motivo_rep}
-    ok, valor, nota_n = nube(tid, previa, nota)
+    ok, valor, nota_n, *resto = nube(tid, previa, nota)
     if ok is not None:
-        historial.anotar("haiku", ok, tid)
-        return {"ok": ok, "valor": valor, "nivel": "haiku", "nota": nota_n if not ok else "",
+        nivel = resto[0] if resto else "haiku"
+        historial.anotar(nivel, ok, tid)
+        return {"ok": ok, "valor": valor, "nivel": nivel, "nota": nota_n if not ok else "",
                 "tarea_id": tid, "reparto": motivo_rep}
-    if inicial != "nemotron":  # Claude no respondió: último recurso, Nemotron
+    if inicial != "nemotron":  # la nube no respondió: último recurso, Nemotron
         ok, valor, nota = local(tid)
         historial.anotar("nemotron", ok, tid)
         return {"ok": ok, "valor": valor, "nivel": "nemotron",
                 "nota": nota if not ok else "", "tarea_id": tid, "reparto": motivo_rep}
     return {"ok": False, "valor": previa, "nivel": "nemotron",
-            "nota": (nota + " | Claude (Haiku) no estuvo disponible: " + nota_n).strip(" |"),
+            "nota": (nota + " | la escalada no estuvo disponible: " + nota_n).strip(" |"),
             "tarea_id": tid, "reparto": motivo_rep}
 
 
@@ -504,6 +508,66 @@ def intento_haiku(tipo, tid, tarea, previa, motivo, validar):
         ok, valor, nota = validar(texto)
         res["exito"] = ok
         return ok, valor, nota
+
+
+# Relevo a Codex: con el interruptor de Claude apagado (cupo agotado), la escalada va a Codex.
+NIVEL_RELEVO = "terra-medium"
+REGLAS_RELEVO = ("Todo lo que necesitas está en este mensaje: no abras archivos, no ejecutes comandos ni "
+                 "llames herramientas (tampoco las del MCP local: ya fallaron con esta tarea). "
+                 "Responde solo con el resultado pedido, sin preámbulo, sin lista de archivos y sin "
+                 "campos que no se pidieron.")
+
+
+def claude_disponible():
+    """(bool, motivo) del interruptor de cupos. Lo desconocido no apaga: sin cupos.py o si falla,
+    se sigue con Claude como siempre."""
+    try:
+        cupos = cargar_cupos()
+        if cupos is None:
+            return True, ""
+        ok = cupos.disponible("claude", cupos.costo_estimado(MODELO_HAIKU))
+        return (True, "") if ok else (False, "sin cupo")
+    except Exception:
+        return True, ""
+
+
+def intento_codex(tipo, tid, tarea, previa, motivo, validar):
+    """Un intento en Codex (terra-medium, solo lectura, carpeta temporal vacía) con el mismo
+    `validar` que Haiku. Devuelve (ok|None, valor, nota); None si Codex no respondió. Quien llama
+    garantiza que la tarea no es privada: `resolver_tarea` no llega a la nube con privado."""
+    mod = cargar_codex()
+    if mod is None:
+        return None, "", "falta herramientas/codex_delegar.py"
+    prompt = tarea
+    if previa or motivo:
+        prompt += (f"\n\nRESPUESTA ANTERIOR (no aceptada):\n{str(previa)[:4000]}"
+                   f"\n\nMOTIVO DEL RECHAZO: {motivo}")
+    modelo = mod.NIVELES[NIVEL_RELEVO][0]
+    with intento(tipo, NIVEL_RELEVO, modelo, tid) as res:
+        res["exito"] = False
+        with tempfile.TemporaryDirectory(prefix="relevo_codex_") as carpeta:
+            r = mod.delegar_codex(prompt, carpeta, NIVEL_RELEVO, privado=False, escribir=False,
+                                  registrar=agentes.registrar, tarea_id=tid,
+                                  reglas_extra=REGLAS_RELEVO, sin_config=True)
+        if r.get("resultado") != "ok":
+            detalle = r.get("motivo") or r.get("error") or r.get("resultado")
+            return None, "", f"Codex no respondió ({str(detalle)[:200]})"
+        ok, valor, nota = validar(r.get("respuesta") or "")
+        res["exito"] = ok
+        return ok, valor, nota
+
+
+def intento_nube(tipo, tid, tarea, previa, motivo, validar, tarea_codex=None):
+    """Escalada: Haiku si Claude está encendido; si está apagado, Codex. Con los dos apagados
+    devuelve ok=None y la tarea se queda en el modelo local. Devuelve (ok|None, valor, nota, nivel).
+    `tarea_codex`: versión autocontenida, para tareas que a Haiku le piden abrir archivos."""
+    encendido, por_que = claude_disponible()
+    if encendido:
+        return (*intento_haiku(tipo, tid, tarea, previa, motivo, validar), "haiku")
+    ok, valor, nota = intento_codex(tipo, tid, tarea_codex or tarea, previa, motivo, validar)
+    if ok is None:
+        nota = f"Claude apagado ({por_que}); {nota}"
+    return ok, valor, nota, NIVEL_RELEVO
 
 
 # ---------------------------------------------------------------- validación de esquemas JSON
@@ -538,6 +602,17 @@ def validar_esquema(valor, esquema, ruta="$"):
         for i, v in enumerate(valor):
             errores += validar_esquema(v, esquema["items"], f"{ruta}[{i}]")
     return errores
+
+
+def solo_declarado(valor, esquema):
+    """Quita los campos que el esquema no declara. Al modelo local se lo impide la gramática; un
+    modelo de la nube puede agregar notas suyas («fallo», «comentario») que no son datos."""
+    if isinstance(valor, dict) and esquema.get("properties") and not esquema.get("additionalProperties"):
+        return {k: solo_declarado(v, esquema["properties"][k])
+                for k, v in valor.items() if k in esquema["properties"]}
+    if isinstance(valor, list) and isinstance(esquema.get("items"), dict):
+        return [solo_declarado(v, esquema["items"]) for v in valor]
+    return valor
 
 
 def normalizar_esquema(esq):
@@ -773,11 +848,13 @@ def h_resumir(args):
         origen = ("Lee estos archivos con la herramienta Read: " + ", ".join(r for r, _ in fuentes
                   if r != "texto") + "\n") if args.get("rutas") else ""
         cuerpo = args.get("texto") or ""
-        tarea = (f"Resume en español, máximo {max_pal} palabras, copiando cifras, fechas y rutas "
-                 f"textualmente (sin calcular ni redondear). PREGUNTA: {pregunta}\n{origen}"
-                 + (f"TEXTO:\n{cuerpo[:60000]}" if cuerpo else ""))
-        return intento_haiku("resumir", tid, tarea, previa, motivo,
-                             lambda t: _validar_resumen_nube(t, fuente_total))
+        pedido = (f"Resume en español, máximo {max_pal} palabras, copiando cifras, fechas y rutas "
+                  f"textualmente (sin calcular ni redondear). PREGUNTA: {pregunta}\n")
+        tarea = pedido + origen + (f"TEXTO:\n{cuerpo[:60000]}" if cuerpo else "")
+        # Codex corre en una carpeta vacía: recibe el texto ya leído, no las rutas.
+        return intento_nube("resumir", tid, tarea, previa, motivo,
+                            lambda t: _validar_resumen_nube(t, fuente_total),
+                            tarea_codex=f"{pedido}TEXTO:\n{fuente_total[:60000]}")
 
     r = resolver_tarea("resumir", Historial("resumir"), privado, local, nube)
     seg = time.time() - t0
@@ -797,7 +874,7 @@ def _validar_resumen_nube(texto, fuente):
 
 
 def _fallo(r, privado, seg, que):
-    cola = ("Modo privado: no se escaló a la API de Claude. " if privado else
+    cola = ("Modo privado: no se escaló a la nube. " if privado else
             "También falló la escalada. ")
     msg = (f"FALLO_LOCAL ({que}, {r['nivel']}, {_s(seg)} s): {r['nota']}. {cola}"
            "Haz esta parte tú o ajusta la entrada.")
@@ -868,7 +945,7 @@ def h_clasificar(args):
 
         def nube(tid, previa, motivo, tarea=tarea):
             t = (tarea + f"\n\nResponde SOLO con JSON {{\"etiqueta\": \"...\"}}, con una etiqueta de la lista.")
-            return intento_haiku("clasificar", tid, t, "", motivo, lambda x: _validar_json(x, esquema))
+            return intento_nube("clasificar", tid, t, "", motivo, lambda x: _validar_json(x, esquema))
 
         r = resolver_tarea("clasificar", historial, privado, local, nube)
         niveles[r["nivel"]] = niveles.get(r["nivel"], 0) + 1
@@ -891,7 +968,7 @@ def h_clasificar(args):
         cuerpo["con_ejemplos_de_memoria"] = con_memoria
     if fallos:
         cuerpo["aviso"] = ("Hay textos sin clasificar verificado" +
-                           (" (modo privado: no se escaló a Claude)." if privado else ".")
+                           (" (modo privado: no se escaló a la nube)." if privado else ".")
                            + " Clasifícalos tú o reintenta.")
     return {"texto": json.dumps(cuerpo, ensure_ascii=False, indent=1), "error": fallos == len(textos)}
 
@@ -900,6 +977,7 @@ def _validar_json(texto, esquema):
     datos = json_de_texto(texto)
     if datos is None:
         return False, None, "no devolvió JSON"
+    datos = solo_declarado(datos, esquema)
     errores = validar_esquema(datos, esquema)
     return (not errores), datos, "; ".join(errores)
 
@@ -947,9 +1025,9 @@ def h_extraer(args):
             return ok, datos, motivo
 
     def nube(tid, previa, motivo):
-        return intento_haiku("extraer", tid, tarea, previa if isinstance(previa, str) else
-                             json.dumps(previa, ensure_ascii=False), motivo,
-                             lambda x: _validar_json(x, esquema))
+        return intento_nube("extraer", tid, tarea, previa if isinstance(previa, str) else
+                            json.dumps(previa, ensure_ascii=False), motivo,
+                            lambda x: _validar_json(x, esquema))
 
     r = resolver_tarea("extraer", Historial("extraer"), privado, local, nube)
     seg = time.time() - t0
@@ -1119,7 +1197,7 @@ def h_codex_delegar(args):
 # ---------------------------------------------------------------- definición de herramientas MCP
 
 _PRIV = {"type": "boolean", "default": False,
-         "description": "true = dato confidencial: nunca se escala a la API de Claude; si el modelo "
+         "description": "true = dato confidencial: nunca sale a Claude ni a Codex; si el modelo "
                         "local falla, devuelve el fallo."}
 
 HERRAMIENTAS = {
@@ -1129,8 +1207,8 @@ HERRAMIENTAS = {
             "devuelve un resumen corto con las cifras y rutas textuales. USA ESTA HERRAMIENTA en vez "
             "de leer archivos enteros, logs, volcados o resultados de comandos cuando solo necesitas "
             "saber qué dicen o responder una pregunta sobre ellos: así no entran al contexto. Verifica "
-            "que cada cifra y ruta del resumen exista en la fuente; si no, escala a Haiku (salvo "
-            "privado). No sirve para citar texto exacto ni para editar código: ahí lee el archivo."),
+            "que cada cifra y ruta del resumen exista en la fuente; si no, escala a Haiku, o a "
+            "Codex si Claude está sin cupo (salvo privado). No sirve para citar texto exacto ni para editar código: ahí lee el archivo."),
         "inputSchema": {"type": "object", "properties": {
             "rutas": {"type": "array", "items": {"type": "string"},
                       "description": "Archivos de texto del Mac (ruta absoluta, ~ o relativa)."},
@@ -1143,8 +1221,8 @@ HERRAMIENTAS = {
             "Clasifica uno o muchos textos en etiquetas que tú defines, con el modelo local "
             "(Nemotron, ~1 s por texto, sin costo de API). Ideal para lotes: triage de mensajes, "
             "tickets, documentos, filas de una hoja. Cada etiqueta devuelta es una de las dadas y "
-            "pasa por un verificador; lo que no verifica sube a Haiku (salvo privado). Devuelve JSON "
-            "con la etiqueta, el nivel que resolvió y si quedó verificada."),
+            "pasa por un verificador; lo que no verifica sube a Haiku, o a Codex si Claude "
+            "está sin cupo (salvo privado). Devuelve JSON con la etiqueta, el nivel que resolvió y si quedó verificada."),
         "inputSchema": {"type": "object", "required": ["textos", "etiquetas"], "properties": {
             "textos": {"type": "array", "items": {"type": "string"}, "description": "Hasta 200 textos."},
             "etiquetas": {"type": "array", "items": {"type": "string"},
@@ -1157,8 +1235,8 @@ HERRAMIENTAS = {
             "Extrae datos estructurados de un texto libre (correos, cotizaciones, APU pegados, "
             "facturas, actas) con el modelo local (Nemotron, ~98 % en extracción de APU). El "
             "resultado cumple el esquema JSON que indiques (validado) y pasa por un verificador; si "
-            "falla, sube a Haiku (salvo privado). Entiende cifras colombianas (punto de miles, coma "
-            "decimal). Úsala en lugar de extraer a mano con tu propio contexto."),
+            "falla, sube a Haiku, o a Codex si Claude está sin cupo (salvo privado). Entiende cifras "
+            "colombianas (punto de miles, coma decimal). Úsala en lugar de extraer a mano con tu propio contexto."),
         "inputSchema": {"type": "object", "required": ["texto", "esquema"], "properties": {
             "texto": {"type": "string", "description": "Texto del que se extrae."},
             "esquema": {"type": "object",
