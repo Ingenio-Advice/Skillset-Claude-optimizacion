@@ -112,7 +112,8 @@ class Servidor(Base):
 
     def setUp(self):
         super().setUp()
-        self.orig = (S.embeber, S.llamar, S.exigir_ollama, S.intento_haiku, S.agentes.REGISTRO)
+        self.orig = (S.embeber, S.llamar, S.exigir_ollama, S.intento_haiku, S.agentes.REGISTRO,
+                     S.claude_disponible)
         S.agentes.REGISTRO = os.path.join(self.dir, "registro.jsonl")  # historial limpio
         S.embeber = lambda textos, tipo="": [vec(t) for t in textos]
         S.exigir_ollama = lambda: None
@@ -127,9 +128,11 @@ class Servidor(Base):
         def haiku(*a, **kw):
             raise AssertionError("no debía escalar a Haiku")
         S.intento_haiku = haiku
+        S.claude_disponible = lambda: (True, "")  # no leer el cupo real del Mac
 
     def tearDown(self):
-        S.embeber, S.llamar, S.exigir_ollama, S.intento_haiku, S.agentes.REGISTRO = self.orig
+        (S.embeber, S.llamar, S.exigir_ollama, S.intento_haiku, S.agentes.REGISTRO,
+         S.claude_disponible) = self.orig
         super().tearDown()
 
     def clasificar(self, textos, privado):

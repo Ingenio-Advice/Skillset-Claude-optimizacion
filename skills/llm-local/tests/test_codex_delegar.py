@@ -38,7 +38,7 @@ print(json.dumps({{"type": "item.completed", "item": {{"type": "file_change",
 print(json.dumps({{"type": "turn.completed", "usage": {{"input_tokens": 1000,
       "cached_input_tokens": 200, "output_tokens": 300, "reasoning_output_tokens": 100}}}}))
 with open(salida, "w") as f:
-    f.write("Listo: revisé a.py")
+    f.write(os.environ.get("FAKE_CODEX_RESPUESTA", "Listo: revisé a.py"))
 '''
 
 
@@ -180,8 +180,10 @@ class CodexDelegar(Base):
         for tarea in ("entra por ssh a ingenio-vps", "corre docker exec en el contenedor",
                       "haz git push --force", "remoto --produccion pruebas"):
             self.assertTrue(self._delegar(tarea=tarea)["error"], tarea)
-        for tarea in ("borra la carpeta vieja", "rm -rf build", "transferir dinero al proveedor",
-                      "despliega a producción"):
+        # Con escritura se frenan las órdenes destructivas; las palabras corrientes («borra», «pago»)
+        # pasan desde db80d42: el sandbox no tiene red y REGLAS prohíbe esos actos.
+        for tarea in ("rm -rf build", "git branch -D vieja", "drop table clientes",
+                      "git reset --hard origin/main", "git clean -fd"):
             self.assertTrue(self._delegar(tarea=tarea, modo="workspace-write")["error"], tarea)
         self.assertEqual(self._llamadas(), [])
         # En solo lectura, revisar código de pagos o de producción no es tocar dinero ni producción.
@@ -205,6 +207,7 @@ class CodexDelegar(Base):
         self.assertIn("--json", argv)
         self.assertEqual(argv[-1], "-")  # la tarea va por stdin, nunca como argumento
         self.assertEqual(argv.count("-s"), 1)
+        self.assertNotIn("--ignore-user-config", argv)  # solo el relevo arranca sin configuración
         for prohibida in ("danger-full-access", "--dangerously-bypass-approvals-and-sandbox",
                           "--dangerously-bypass-hook-trust", "--trust", "--approve-for-me", "--yolo"):
             self.assertNotIn(prohibida, argv)

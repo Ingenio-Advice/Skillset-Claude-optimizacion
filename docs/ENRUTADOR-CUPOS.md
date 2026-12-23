@@ -49,9 +49,11 @@ codex app-server (si hay duda)┘          (encendido/apagado por proveedor)    
    `cupos.disponible(proveedor, cupos.costo_estimado(modelo))` antes de cada peldaño.
    - `agentes.py: resolver()` (E3, hecho): la escalera pasa de `nemotron → haiku → sonnet` a
      la escalera medida (ver «Medición real»). Cada peldaño cuyo proveedor esté apagado se salta.
-   - `servidor_mcp.py: resolver_tarea()` (pendiente): si Claude está apagado, `nube()` llama a
-     `codex_delegar` en lugar de Haiku. Si los dos están apagados, queda solo Nemotron, como ya
-     ocurre cuando Claude no responde.
+   - `servidor_mcp.py: resolver_tarea()` (hecho): si Claude está apagado, `nube()` llama a
+     `codex_delegar` (terra-medium, solo lectura) en lugar de Haiku, y su respuesta pasa por la misma
+     validación que la de Haiku. Si los dos están apagados, queda solo Nemotron. Lo privado no llega a `nube()`.
+     Si Claude está encendido pero Haiku falla, no se prueba Codex.
+     Codex arranca sin su configuración personal (`sin_config`): con ella vuelve a llamar a las herramientas locales.
    - La herramienta nueva `codex_delegar` del MCP `local` (etapa E2) pregunta `disponible("codex")`
      antes de lanzar `codex exec`.
 5. **Hooks de Claude (E6 y E7)**. Desde el 90 % avisan. Al 98 % un control local
@@ -339,8 +341,10 @@ Se niega, sin llamar a Codex y dejando la fila en el registro con `resultado: "n
   `danger-full-access` ni `--dangerously-bypass-approvals-and-sandbox`.
 - `carpeta`: carpeta vedada.
 - `prohibido`: la tarea menciona SSH, scp, rsync, `ingenio-vps`, `remoto --produccion`,
-  `docker exec`, `kubectl` o `git push`. En `workspace-write` también producción, VPS, `remoto`,
-  borrados (`rm -rf`, borrar, eliminar, `delete`, `drop table`) y dinero (pagar, transferir).
+  `docker exec`, `kubectl` o `git push`. En `workspace-write` también órdenes destructivas
+  (`rm -rf`, `git branch -D`, `git reset --hard`, `git clean -f`, `drop table`). Palabras corrientes
+  como «borra», «producción» o «pago» no bloquean: el sandbox no tiene red y las reglas que se
+  agregan a cada tarea prohíben esos actos.
 
 Cada llamada queda en `~/Library/Caches/agentes/registro.jsonl` con `evento: "delegar"`,
 `tipo: "codex_delegar"`, `proveedor: "codex"`, modelo, tokens, `costo_usd`, `creditos`, segundos y
@@ -361,7 +365,7 @@ Ojo: casi todo el costo es la entrada fija de Codex (instrucciones y `AGENTS.md`
 1. `cupos.py`, la barra de estado, el vigilante y los avisos. Es la etapa E1 (medidor) más el
    interruptor, y se verifica que el costo de `app-server` sea cero.
 2. `codex_delegar` en el MCP `local` consultando el interruptor (E2).
-3. El enrutador dentro de `agentes.py` (E3, hecho) y `resolver_tarea` (pendiente).
+3. El enrutador dentro de `agentes.py` (E3, hecho) y `resolver_tarea` (hecho).
 4. `codex review` como revisor barato y el `AGENTS.md` compartido (E4).
 5. Instalador y doctor: un solo comando que instala y revisa todas las piezas (E5).
 6. Los hooks `PreToolUse` y `UserPromptSubmit`, y el traspaso escrito (E6).

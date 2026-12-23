@@ -165,6 +165,7 @@ class UmbralClasificar(unittest.TestCase):
         with mock.patch.dict(os.environ, entorno, clear=False), \
                 mock.patch.object(S, "llamar", llamar), \
                 mock.patch.object(S, "intento_haiku", haiku), \
+                mock.patch.object(S, "claude_disponible", lambda: (True, "")), \
                 mock.patch.object(S, "exigir_ollama", lambda: None), \
                 mock.patch.object(S, "recordar", lambda *a: ([None], [[]])), \
                 mock.patch.object(S, "memorizar", lambda *a, **k: None), \
