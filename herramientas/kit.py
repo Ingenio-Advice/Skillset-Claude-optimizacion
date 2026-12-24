@@ -19,6 +19,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import subprocess
@@ -204,6 +205,14 @@ def presente(kit, comp):
     return bool(marcas)
 
 
+def _parado_en(carpeta):
+    try:
+        aqui, base = os.path.realpath(os.getcwd()), os.path.realpath(carpeta)
+    except OSError:
+        return False
+    return aqui == base or aqui.startswith(base + os.sep)
+
+
 # ── actualizar ────────────────────────────────────────────────────────────────
 def actualizar(forzar=False):
     kit, ref = _kit(), _ref()
@@ -243,6 +252,7 @@ def actualizar(forzar=False):
     os.makedirs(padre, exist_ok=True)
     nuevo = tempfile.mkdtemp(dir=padre, prefix="." + os.path.basename(kit) + ".nuevo-")
     respaldo = None
+    parado_en_kit = _parado_en(kit)
     try:
         arch = subprocess.run(["git", "-C", _repo(), "archive", "--format=tar", commit, "--", *rutas],
                               capture_output=True, timeout=120)
@@ -281,7 +291,11 @@ def actualizar(forzar=False):
     script = os.path.join("skills", "llm-local", "scripts", "servidor_mcp.py")
     if respaldo and _sha(os.path.join(respaldo, script)) != _sha(os.path.join(kit, script)):
         print("   cambió el MCP local: toma efecto en sesiones nuevas (en las abiertas, /mcp → reconectar).")
-    print("   Siguiente: herramientas/instalar-cupos.sh (vista previa) y, si está bien, --aplicar.")
+    # Ruta completa: una relativa se resolvería dentro del respaldo si la terminal estaba en el kit.
+    print("   Siguiente: %s (vista previa) y, si está bien, --aplicar."
+          % shlex.quote(os.path.join(kit, "herramientas", "instalar-cupos.sh")))
+    if respaldo and parado_en_kit:
+        print("   %s esta terminal quedó en la copia anterior; vuelve al kit: cd %s" % (AV, shlex.quote(kit)))
     return 0
 
 
@@ -527,6 +541,7 @@ def doctor(como_json=False):
         man = {"componentes": []}
     for c in man.get("componentes", []):
         _doctor_componente(fila, kit, c)
+    _doctor_copias_viejas(fila, kit)
     _doctor_barra_viva(fila)
     inter_ok = _doctor_interruptor(fila)
     _doctor_codex(fila, kit, inter_ok)
@@ -671,6 +686,23 @@ def _doctor_codex_mcp(fila, servidor):
     elif rutas:
         fila(AV, "Codex MCP %s" % servidor, "apunta a %s, que no existe" % rutas[0],
              "corrígelo a mano en %s (este kit no lo toca)" % ruta)
+
+
+def _doctor_copias_viejas(fila, kit):
+    """Hooks que apuntan a un respaldo del kit: correrían dos veces, y con código viejo."""
+    try:
+        hooks = _leer_json(os.path.join(_claude_dir(), "settings.json")).get("hooks") or {}
+        comandos = [str(h.get("command") or "") for grupos in hooks.values()
+                    for g in grupos for h in g.get("hooks") or []]
+    except (OSError, ValueError, AttributeError, TypeError):
+        return
+    casa = os.path.expanduser("~")
+    carpetas = {_respaldos() + os.sep, os.path.realpath(_respaldos()) + os.sep}
+    n = sum(any(c in cmd.replace("${HOME}", casa).replace("$HOME", casa).replace("~/", casa + "/")
+                for c in carpetas) for cmd in comandos)
+    if n:
+        fila(MAL, "Hooks duplicados", "%d apuntan a una copia vieja del kit" % n,
+             "python3 %s --aplicar" % shlex.quote(os.path.join(kit, "herramientas", "instalar_relevo.py")))
 
 
 def _doctor_barra_viva(fila):
