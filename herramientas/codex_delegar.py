@@ -63,10 +63,21 @@ CARPETAS_VEDADAS = ("~/.ssh", "~/.codex", "~/.gnupg", "~/.aws", "~/Library/Keych
 SENSIBLES = re.compile(
     r"(/\.ssh/|/\.gnupg/|/\.aws/|/Library/Keychains/|(^|/)\.env(\.[^/]*)?$|"
     r"(^|/)id_(rsa|ed25519|ecdsa)|\.pem$|\.p12$|\.key$|(^|/)credentials(\.json)?$)", re.I)
-REGLAS = ("\n\n---\nReglas de esta delegación: no uses red, SSH ni servicios remotos; no toques "
-          "producción, VPS, dinero ni credenciales; no borres archivos ni ramas. Si la tarea lo "
-          "exige, detente y explica por qué. Responde en español y al final lista los archivos "
-          "que cambiaste.")
+REGLAS = ("\n\n---\nReglas de esta delegación: no uses SSH ni servicios remotos; no toques "
+          "producción, VPS, dinero ni credenciales; no borres archivos ni ramas. Si un punto exige "
+          "uno de esos actos, omite ese punto, dilo y haz los demás. No tienes red y eso no es "
+          "motivo para detenerte: trabaja con la carpeta y con la especificación, cuyos criterios ya "
+          "están decididos por quien te delega y los revisa después un profesional. Lo que no puedas "
+          "confirmar sin internet, márcalo «sin verificar» y sigue; no pidas autorización ni "
+          "confirmación, porque nadie la contestará. Haz tú mismo la tarea: no lances subagentes. "
+          "No fuerces una prueba ni cambies el sentido de un dato para que pase: si te apartas de lo "
+          "pedido o usas un atajo, decláralo en una línea que empiece por «DESVÍO:». Responde en "
+          "español y al final lista los archivos que cambiaste.")
+# Solo en delegaciones sueltas; el relevo (reglas_extra) muestra o valida la respuesta tal cual.
+REGLA_ESTADO = (" La última línea de tu respuesta debe ser una de estas tres: «ESTADO: COMPLETA», "
+                "«ESTADO: PARCIAL — qué falta» o «ESTADO: NO HECHA — por qué».")
+ESTADO = re.compile(r"^[\s*_`«]*ESTADO:[\s*_`]*(COMPLETA|PARCIAL|NO[ _]HECHA)\b[*_`]*[ \t]*[—–:.-]*[ \t]*"
+                    r"([^\n]*?)[\s*_`»]*$", re.I | re.M)
 
 _cupos_mod = None
 
@@ -157,6 +168,17 @@ def usage_codex(stdout):
             "total": inp + salida}, archivos
 
 
+def separar_estado(respuesta):
+    """(respuesta sin la línea ESTADO, estado, detalle). estado: completa | parcial | no_hecha |
+    sin_declarar. Vale la última línea ESTADO."""
+    hallados = list(ESTADO.finditer(respuesta))
+    if not hallados:
+        return respuesta, "sin_declarar", ""
+    m = hallados[-1]
+    limpia = (respuesta[:m.start()] + respuesta[m.end():]).strip()
+    return limpia, m.group(1).lower().replace(" ", "_"), m.group(2).strip()
+
+
 def costo_codex(tok, modelo):
     """(usd, créditos) equivalentes de una llamada."""
     pin, pcac, pout = PRECIOS[modelo]
@@ -219,7 +241,9 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
     sin_config=True: arranca Codex sin ~/.codex/config.toml (sin servidores MCP ni complementos).
     Para respuestas de solo texto: no intenta las herramientas locales y gasta menos entrada.
 
-    resultado: "ok" | "error" | "timeout" | "negado" | "invalido". Siempre trae "exito" (bool);
+    resultado: "ok" | "rechazo" | "error" | "timeout" | "negado" | "invalido". Siempre trae "exito"
+    (bool); "rechazo" es Codex que respondió sin hacer la tarea (ESTADO: NO HECHA): no es éxito y
+    quien llama debe subir de escalón. "estado" trae completa | parcial | no_hecha | sin_declarar;
     "negado" trae "motivo" (privado, modo, carpeta, prohibido, sin_cupos, cupo, sin_codex) y
     "error"; "invalido" (entrada mal formada, no se registra) trae "error"; los demás traen
     nivel, modelo, modo, segundos, archivos, tokens, usd_equivalente, creditos,
@@ -300,6 +324,8 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
                    "-s", modo, "-C", carpeta, "--skip-git-repo-check", "--json", "-o", ultimo, "-"]
             if escribir:
                 cmd[-1:-1] = ["-c", "sandbox_workspace_write.network_access=false"]
+        # Sin subagentes: gastan cupo que `usage` no cuenta y cambian el modelo que se pidió.
+        cmd[-1:-1] = ["--disable", "multi_agent"]
         if sin_config:
             # Sin ~/.codex/config.toml: ni servidores MCP ni complementos (el inicio de sesión se
             # conserva). Modelo, esfuerzo y sandbox ya van explícitos en la línea de comandos.
@@ -312,6 +338,7 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
                                  env={**os.environ, **(env_extra or {})})
         except OSError as e:
             return negado("sin_codex", f"no se pudo lanzar codex ({e}).", **neg)
+        entrada = tarea + REGLAS + (reglas_extra or REGLA_ESTADO)
         expiro = False
         thread_id = reanudar or None
         if reanudar and on_thread_started is not None:
@@ -320,7 +347,7 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
                 on_thread_started(reanudar)
         if on_thread_started is None:
             try:
-                out, err = p.communicate(tarea + REGLAS + reglas_extra, timeout=limite)
+                out, err = p.communicate(entrada, timeout=limite)
             except subprocess.TimeoutExpired:
                 expiro = True
                 with contextlib.suppress(ProcessLookupError, PermissionError):
@@ -345,7 +372,7 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
             lector = threading.Thread(target=leer_eventos, daemon=True)
             lector.start()
             try:
-                p.stdin.write(tarea + REGLAS + reglas_extra)
+                p.stdin.write(entrada)
                 p.stdin.close()
                 p.wait(timeout=limite)
             except subprocess.TimeoutExpired:
@@ -366,10 +393,16 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
         archivos += sorted(a for a in despues - sucios_antes if a not in archivos)
     usd, creditos = costo_codex(tok, modelo) if tok else (None, None)
     resultado = "timeout" if expiro else ("ok" if p.returncode == 0 and respuesta else "error")
+    estado, detalle = "", ""
+    if resultado == "ok" and not reglas_extra:
+        respuesta, estado, detalle = separar_estado(respuesta)
+        if estado == "no_hecha":
+            resultado = "rechazo"
+    motivo = {"ok": "", "rechazo": detalle[:200] or "no hecha"}.get(resultado, f"codigo {p.returncode}")
     cupo_despues = cupo_codex(cupos)
     _registrar(registrar, modelo, nivel, seg, tid, resultado, tok=tok, usd=usd, creditos=creditos,
-               modo=modo, motivo="" if resultado == "ok" else f"codigo {p.returncode}",
-               extra={"archivos": archivos[:50], "cupo_antes": cupo_antes,
+               modo=modo, motivo=motivo,
+               extra={"archivos": archivos[:50], **({"estado": estado} if estado else {}), "cupo_antes": cupo_antes,
                       "cupo_despues": cupo_despues})
     res = {"resultado": resultado, "exito": resultado == "ok", "nivel": nivel, "modelo": modelo,
            "modo": modo, "segundos": round(seg, 1), "archivos": archivos[:50], "tokens": tok,
@@ -378,8 +411,14 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
            "respuesta": respuesta[-MAX_RESPUESTA:], "tarea_id": tid}
     if thread_id:
         res["thread_id"] = thread_id
+    if estado:
+        res["estado"] = estado
+    if estado == "parcial":
+        res["falta"] = detalle
     if resultado == "timeout":
         res["error"] = f"pasó el tiempo máximo ({limite} s): se mató el proceso."
+    elif resultado == "rechazo":
+        res["error"] = f"Codex no hizo la tarea: {detalle or 'sin motivo'}. Sube de escalón."
     elif resultado == "error":
         res["error"] = f"codex salió con código {p.returncode}: {(err or '').strip()[-600:]}"
     return res

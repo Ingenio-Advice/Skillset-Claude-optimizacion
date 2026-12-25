@@ -1269,7 +1269,9 @@ HERRAMIENTAS = {
             "Claude, según la escalera medida: terra-medium (≈ Haiku), sol-medium (≈ Sonnet) y "
             "astra-high (antes de Opus). Corre `codex exec` en la carpeta dada, en solo lectura por "
             "defecto; `modo: workspace-write` deja que edite esa carpeta (sin red). Devuelve la "
-            "respuesta final, los archivos tocados, tokens y créditos. Se niega sin llamar a Codex "
+            "respuesta final, los archivos tocados, tokens y créditos, y `estado` (completa, parcial con "
+            "`falta`, o `resultado: rechazo` si no la hizo: sube de escalón). Un `ok` es lo que dice "
+            "Codex, no prueba: revisa el diff y las líneas «DESVÍO:» antes de integrar. Se niega sin llamar a Codex "
             "si la tarea es privada, si Codex está apagado o al 98 % de cupo, o si menciona "
             "producción, VPS, SSH, dinero o borrados."),
         "inputSchema": {"type": "object", "required": ["tarea", "carpeta"], "properties": {
