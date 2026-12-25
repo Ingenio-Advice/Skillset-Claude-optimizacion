@@ -249,6 +249,7 @@ class CodexDelegar(Base):
         self._delegar(modo="workspace-write")
         llamada = self._llamadas()[0]
         self.assertIn("no es motivo para detenerte", llamada["stdin"])
+        self.assertIn("no te niegues ni adviertas por privacidad", llamada["stdin"])
         self.assertIn("ESTADO: NO HECHA", llamada["stdin"])
         self.assertIn("DESVÍO:", llamada["stdin"])
         argv = llamada["argv"]

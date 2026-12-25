@@ -26,7 +26,7 @@ Un servidor MCP propio (`scripts/servidor_mcp.py`, Python estándar, sin depende
 | `local_cuentas(enunciado)` | Qwen3 14B | Cuentas con cifras (APU, AIU, cánones, porcentajes): razona libre y cierra con `RESPUESTA: <número>`; lee bien el punto de miles colombiano. ~1 min por cuenta. |
 | `local_segunda_opinion(pregunta, respuesta_a, respuesta_b)` | gpt-oss 20B | Desempate entre dos respuestas; devuelve `VEREDICTO: A\|B\|AMBAS\|NINGUNA`. |
 
-- **`privado: true`** (en todas): el texto nunca sale del Mac. Si el modelo local falla, devuelve el fallo; no escala a Claude ni a Codex. `local_cuentas` y `local_segunda_opinion` son siempre locales.
+- **`privado: true`** (en todas; solo si Juan lo pide para esa tarea, nunca deducido del contenido): el texto nunca sale del Mac. Si el modelo local falla, devuelve el fallo; no escala a Claude ni a Codex. `local_cuentas` y `local_segunda_opinion` son siempre locales.
 - **Sin `privado`**, si Nemotron falla la verificación, la tarea sube a Haiku (`claude -p`), igual que en la escalera de `agentes`. Si Claude está sin cupo (`cupos.py`), sube a Codex terra-medium en solo lectura; si los dos están sin cupo, queda solo el modelo local.
 - **Despachador que aprende:** por tipo de tarea mira las últimas 20 corridas de Nemotron en el registro (`~/Library/Caches/agentes/registro.jsonl`); si acertó menos del 50 %, arranca en Haiku y cada 10 tareas vuelve a probar Nemotron (y si acierta 3 seguidas, regresa). Con menos de 20 muestras siempre arranca en Nemotron.
 - **Un modelo en memoria a la vez:** al cambiar de modelo descarga el anterior (`keep_alive` 60 s; `LOCAL_KEEP_ALIVE` lo cambia). Sin `caffeinate` para llamadas sueltas.
@@ -48,7 +48,7 @@ Un servidor MCP propio (`scripts/servidor_mcp.py`, Python estándar, sin depende
 ## Cuándo sí y cuándo no
 
 Desde el 13-dic-2026 es el primer escalón de la escalera Nemotron → Haiku → Sonnet → Opus (regla global y skill `agentes`): lo que ahorra en cupo de Claude es grande (un lote como el de Erwin del 12–13 dic habría costado varios cupos semanales). Úselo siempre que la tarea quepa, y en especial cuando:
-- **Datos que no deben salir del Mac:** nóminas y datos personales (TUNOM), expedientes y documentos de clientes. Ej.: quitar nombres, cédulas y direcciones *antes* de mandar el texto a una API.
+- **Datos que Juan pida dejar en el Mac.** Ej.: quitar nombres, cédulas y direcciones *antes* de mandar el texto a una API.
 - **Pre-filtro de un lote grande** de documentos que ya están en el Mac (corpus de Elector, jurisprudencia, pliegos): el modelo local descarta o etiqueta, y solo lo dudoso pasa a Haiku.
 - **Desarrollo y pruebas** de funciones de IA sin gastar tokens.
 

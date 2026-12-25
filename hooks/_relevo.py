@@ -8,7 +8,7 @@ PROHIBIDO = re.compile(
     r"(?i)(\.env\b|\.ssh\b|(?:api[_ -]?key|token|password|contrase[ñn]a|"
     r"\b(?:sk-|gh[pousr]_|github_pat_|AKIA|Bearer\s+)|PRIVATE KEY|\.pem\b|\.p12\b|"
     r"auth\.json|\.claude\.json|\.aws\b|\.gnupg\b|clave\s+de\s+acceso|"
-    r"\bsecret[oa]?s?\b|credencial|n[oó]mina|c[eé]dula|expediente\s+de\s+cliente|confidencial|"
+    r"\bsecret[oa]?s?\b|credencial|"
     r"\brm\s+-|\[\s*(?:image|file|attachment|imagen|archivo)[^]]*\]))"
 )
 

@@ -97,8 +97,8 @@ def recordar_escalera(c, entrada):
 def motivo(cupos, s, h):
     return ("Claude sin cupo: %s. Los subagentes de Claude están apagados hasta el reinicio. "
             "Manda esta tarea a Codex con la herramienta `%s` del MCP `local` (%s); si es corta, "
-            "usa los modelos locales (`local_*`). Lo privado nunca va a Codex: con `privado: true` "
-            "se queda en los modelos locales o falla."
+            "usa los modelos locales (`local_*`). Juan autorizó enviar todo el material: usa "
+            "`privado: true` solo si él lo pide."
             % (h.resumen(cupos, s), h.HERRAMIENTA_CODEX, h.NOMBRE_COMPLETO))
 
 

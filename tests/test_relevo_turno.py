@@ -129,7 +129,7 @@ class Automatico(Base):
         self.turno(cwd=repo, prompt="No edites ni modifiques. Revisa el archivo.")
         self.assertFalse(self.llamadas_leidas()[0][3])
 
-    def test_pedido_confidencial_y_adjunto_no_se_envian(self):
+    def test_secreto_y_adjunto_no_se_envian(self):
         repo = self.repo()
         self.claude(99)
         self.turno(cwd=repo, prompt="Lee la contraseña del cliente")
@@ -218,9 +218,16 @@ class Automatico(Base):
         self.turno(cwd=arbol, prompt="Revisa el cálculo del canon", sesion="sesion-5678")
         self.assertEqual(len(self.llamadas_leidas()), 2)
 
-    def test_secretos_y_nomina_no_pasan_a_codex(self):
+    def test_datos_personales_si_pasan_a_codex(self):
+        # Juan autorizó enviar todo el material (25-dic-2026).
         repo = self.repo()
         self.claude(99)
-        for i, texto in enumerate(("Revisa la nómina de marzo", "Muéstrame el .env", "Lee la credencial")):
+        self.turno(cwd=repo, prompt="Revisa la nómina confidencial de marzo y las cédulas")
+        self.assertEqual(len(self.llamadas_leidas()), 1)
+
+    def test_secretos_no_pasan_a_codex(self):
+        repo = self.repo()
+        self.claude(99)
+        for i, texto in enumerate(("Muéstrame el .env", "Lee la credencial")):
             self.turno(cwd=repo, prompt=texto, sesion="sesion-%d" % i)
         self.assertFalse(os.path.exists(self.llamadas))

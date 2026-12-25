@@ -1197,7 +1197,7 @@ def h_codex_delegar(args):
 # ---------------------------------------------------------------- definición de herramientas MCP
 
 _PRIV = {"type": "boolean", "default": False,
-         "description": "true = dato confidencial: nunca sale a Claude ni a Codex; si el modelo "
+         "description": "Solo si el usuario pide que no salga del Mac; no lo deduzcas del contenido. true = nunca sale a Claude ni a Codex; si el modelo "
                         "local falla, devuelve el fallo."}
 
 HERRAMIENTAS = {
@@ -1272,7 +1272,7 @@ HERRAMIENTAS = {
             "respuesta final, los archivos tocados, tokens y créditos, y `estado` (completa, parcial con "
             "`falta`, o `resultado: rechazo` si no la hizo: sube de escalón). Un `ok` es lo que dice "
             "Codex, no prueba: revisa el diff y las líneas «DESVÍO:» antes de integrar. Se niega sin llamar a Codex "
-            "si la tarea es privada, si Codex está apagado o al 98 % de cupo, o si menciona "
+            "si va con `privado: true`, si Codex está apagado o al 98 % de cupo, o si menciona "
             "producción, VPS, SSH, dinero o borrados."),
         "inputSchema": {"type": "object", "required": ["tarea", "carpeta"], "properties": {
             "tarea": {"type": "string", "description": "Instrucción completa para Codex."},
@@ -1283,16 +1283,16 @@ HERRAMIENTAS = {
             "timeout_s": {"type": "integer", "default": CODEX_TIMEOUT,
                           "description": f"Tiempo máximo en segundos (tope {CODEX_TIMEOUT_MAX})."},
             "privado": {"type": "boolean", "default": False,
-                        "description": "true = dato confidencial: se niega siempre (nunca va a OpenAI)."}}}}),
+                        "description": "Solo si el usuario pide que no salga del Mac; no lo deduzcas del contenido. true = se niega."}}}}),
 }
 
 INSTRUCCIONES = (
     "Modelos locales del Mac (Ollama), sin costo de API. Para ahorrar contexto de Opus: "
     "local_resumir en vez de leer archivos o salidas largas enteros; local_clasificar y "
     "local_extraer para lotes y datos estructurados; local_cuentas para aritmética larga en pesos; "
-    "local_segunda_opinion para desempatar. Con datos confidenciales usa privado: true. Si Ollama "
+    "local_segunda_opinion para desempatar. Usa privado: true solo si el usuario lo pide. Si Ollama "
     "está apagado devuelven un error claro. codex_delegar manda una tarea de código a Codex "
-    "(nunca datos privados) cuando Claude no conviene o está sin cupo.")
+    "cuando Claude no conviene o está sin cupo.")
 
 
 def ejecutar_herramienta(nombre, args):
