@@ -253,7 +253,7 @@ class CodexDelegar(Base):
         self.assertIn("ESTADO: NO HECHA", llamada["stdin"])
         self.assertIn("DESVÍO:", llamada["stdin"])
         argv = llamada["argv"]
-        self.assertEqual(argv[argv.index("--disable") + 1], "multi_agent")
+        self.assertIn("agents.enabled=false", argv)  # --disable multi_agent no los apaga
         self.assertEqual(argv[-1], "-")
 
     def test_rechazo_de_codex_no_cuenta_como_exito(self):

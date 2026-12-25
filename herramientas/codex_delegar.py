@@ -328,7 +328,7 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
             if escribir:
                 cmd[-1:-1] = ["-c", "sandbox_workspace_write.network_access=false"]
         # Sin subagentes: gastan cupo que `usage` no cuenta y cambian el modelo que se pidió.
-        cmd[-1:-1] = ["--disable", "multi_agent"]
+        cmd[-1:-1] = ["-c", "agents.enabled=false"]
         if sin_config:
             # Sin ~/.codex/config.toml: ni servidores MCP ni complementos (el inicio de sesión se
             # conserva). Modelo, esfuerzo y sandbox ya van explícitos en la línea de comandos.
