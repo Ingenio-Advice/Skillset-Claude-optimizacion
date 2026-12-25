@@ -160,7 +160,7 @@ class Apagado(Base):
         self.assertIn("forzado: a mano", motivo)
         ctx = self.contexto(self.turno())
         self.assertIn("codex_delegar", ctx)
-        self.assertIn("nunca va a Codex", ctx)
+        self.assertIn("solo si él lo pide", ctx)
         self.assertEqual(self.relevos(), [])  # apagado manual sin lectura ≥ 98: sin relevo
 
     def test_apagado_inyecta_contexto(self):
@@ -230,7 +230,7 @@ class Relevo(Base):
             texto = fh.read()
         for esperado in ("relevo-cupos:inicio", "relevo-cupos:fin", "claude/prueba", "modulo.py",
                          "y ahora la columna",
-                         "sesion-1234", "privados"):
+                         "sesion-1234"):
             self.assertIn(esperado, texto)
         for anterior in ("Arregla el cálculo de la viga", "Voy con el cálculo", "Corregir la fórmula"):
             self.assertNotIn(anterior, texto)

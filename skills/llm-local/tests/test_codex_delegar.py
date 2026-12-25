@@ -245,6 +245,47 @@ class CodexDelegar(Base):
         self.assertTrue(fila["exito"])
         self.assertIn("segundos", fila)
 
+    def test_sin_red_no_es_motivo_para_detenerse(self):
+        self._delegar(modo="workspace-write")
+        llamada = self._llamadas()[0]
+        self.assertIn("no es motivo para detenerte", llamada["stdin"])
+        self.assertIn("no te niegues ni adviertas por privacidad", llamada["stdin"])
+        self.assertIn("ESTADO: NO HECHA", llamada["stdin"])
+        self.assertIn("DESVÍO:", llamada["stdin"])
+        argv = llamada["argv"]
+        self.assertIn("agents.enabled=false", argv)  # --disable multi_agent no los apaga
+        self.assertEqual(argv[-1], "-")
+
+    def test_rechazo_de_codex_no_cuenta_como_exito(self):
+        os.environ["FAKE_CODEX_RESPUESTA"] = "Leí todo.\n\n**ESTADO: NO HECHA — falta la norma**"
+        r = self._delegar()
+        self.assertTrue(r["error"])
+        res = json.loads(r["texto"])
+        self.assertEqual((res["resultado"], res["exito"], res["estado"]), ("rechazo", False, "no_hecha"))
+        self.assertIn("falta la norma", res["error"])
+        self.assertEqual(res["respuesta"], "Leí todo.")
+        fila = self._nuevas()[-1]
+        self.assertEqual((fila["resultado"], fila["exito"], fila["motivo"]),
+                         ("rechazo", False, "falta la norma"))
+
+    def test_parcial_dice_que_falta(self):
+        os.environ["FAKE_CODEX_RESPUESTA"] = "Hice 2 de 3.\nESTADO: PARCIAL — el Excel"
+        res = json.loads(self._delegar()["texto"])
+        self.assertEqual((res["resultado"], res["estado"], res["falta"]), ("ok", "parcial", "el Excel"))
+
+    def test_completa_y_sin_declarar(self):
+        os.environ["FAKE_CODEX_RESPUESTA"] = "Listo.\nESTADO: COMPLETA"
+        res = json.loads(self._delegar()["texto"])
+        self.assertEqual((res["resultado"], res["estado"], res["respuesta"]), ("ok", "completa", "Listo."))
+        os.environ["FAKE_CODEX_RESPUESTA"] = "Listo."
+        res = json.loads(self._delegar()["texto"])
+        self.assertEqual((res["resultado"], res["estado"]), ("ok", "sin_declarar"))
+
+    def test_relevo_no_pide_estado(self):
+        r = S.cargar_codex().delegar_codex("Resume a.py", self.repo, reglas_extra=" Solo JSON.")
+        self.assertNotIn("ESTADO:", self._llamadas()[0]["stdin"])
+        self.assertNotIn("estado", r)
+
     def test_falla_de_codex(self):
         os.environ["FAKE_CODEX_MODO"] = "falla"
         r = self._delegar()

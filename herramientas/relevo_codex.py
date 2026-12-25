@@ -22,7 +22,6 @@ VEDADO = re.compile(
     r"credentials(?:\.json)?|id_(?:rsa|ed25519|ecdsa)|\.claude\.json)(?:[/\\]|$)|"
     r"\b(?:ssh|scp|rsync|kubectl|docker\s+exec|"
     r"rm\s+-[a-z]*[rf]|drop\s+(?:table|database)|git\s+push)\b", re.I)
-CONFIDENCIAL = re.compile(r"\b(?:n[oó]mina|c[eé]dula|expediente\s+de\s+cliente|confidencial)\b", re.I)
 FINALES = ("completado", "error")
 
 
@@ -77,7 +76,7 @@ def _apta_escritura(carpeta):
 def _segura(carpeta, tarea):
     if not isinstance(tarea, str) or not tarea.strip() or len(tarea) > 16000:
         return False
-    if VEDADO.search(tarea) or VEDADO.search(carpeta) or CONFIDENCIAL.search(tarea):
+    if VEDADO.search(tarea) or VEDADO.search(carpeta):
         return False
     actual = carpeta
     while True:
@@ -310,7 +309,7 @@ def _worker(ruta, carpeta, escribir, entrada, aviso, mapa=None):
                         escribir = False
                 except Exception:
                     escribir = False
-            reglas = ("\n\nTrabaja solo en esta carpeta. No proceses material confidencial, "
+            reglas = ("\n\nTrabaja solo en esta carpeta. No proceses "
                       "adjuntos, archivos de credenciales ni directorios marcados .sin-codex. "
                       "Si los necesitas, detente y explica el motivo. Tu respuesta final se "
                       "muestra tal cual en la ventana de Claude: en español sencillo, breve, "

@@ -8,7 +8,7 @@ from pathlib import Path
 FUENTES = {".py", ".js", ".jsx", ".ts", ".tsx", ".css", ".html", ".vue", ".svelte",
            ".go", ".rs", ".java", ".kt", ".swift", ".rb", ".c", ".cpp", ".h", ".cs"}
 SENSIBLE = re.compile(r"(?i)(?:^|/)[.]|secret|credencial|credential|password|contrase[ñn]a|"
-                      r"privad[oa]|confidencial|n[oó]mina|c[eé]dula|expediente|token|auth")
+                      r"token|auth")
 
 
 def _modificados(origen, estado):

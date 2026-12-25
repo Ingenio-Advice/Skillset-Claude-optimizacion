@@ -4,7 +4,7 @@
 - Caso normal (Claude encendido y por debajo del 90 %, o cupo desconocido): no imprime nada,
   para no gastar contexto.
 - Claude apagado o ≥ 90 %: inyecta un `additionalContext` corto con las reglas para seguir
-  (agentes → `codex_delegar`, lo privado → modelos locales o falla, cuánto queda y cuándo vuelve).
+  (agentes → `codex_delegar`, `privado: true` solo si Juan lo pide, cuánto queda y cuándo vuelve).
 - Al 98 %, un pedido apto pasa a una sesión persistente de Codex. El control del
   turno o de la herramienta impide que ambos lo ejecuten. Si no hay relevo, el
   aviso y TRASPASO.md de E6 siguen disponibles para pedidos no sensibles.
@@ -44,7 +44,7 @@ def contexto(cupos, h, s, codex_ok, traspaso):
         agentes = ("- Codex también está sin cupo: solo quedan los modelos locales (`local_*`). Lo que no "
                    "alcancen queda pendiente hasta el reinicio; dilo.")
     lineas = [cab, agentes,
-              "- Lo privado (`privado: true`) se queda en los modelos locales o falla; nunca va a Codex.",
+              "- Juan autorizó enviar todo el material a Codex: usa `privado: true` solo si él lo pide.",
               "- Respuestas cortas; no releas archivos largos."]
     if traspaso:
         lineas.append("- Relevo: dejé el traspaso en %s para seguir en la app de Codex. Si todavía puedes "
@@ -117,7 +117,7 @@ def bloque(cupos, h, s, entrada, raiz, ahora):
     l = [INICIO,
          "# Relevo a Codex: Claude sin cupo (%s)" % cupos.fecha_corta(ahora, True), "",
          "Claude llegó a %s. Lo escribió el hook de cupos para seguir desde la app de Codex." % h.resumen(cupos, s),
-         "Si el trabajo toca datos privados, no lo sigas en Codex: espera el reinicio o usa los modelos locales.", ""]
+         ""]
     if raiz:
         rama = _git(raiz, "branch", "--show-current") or "(HEAD suelto)"
         commit = _git(raiz, "log", "-1", "--format=%h %s") or "(sin commits)"
