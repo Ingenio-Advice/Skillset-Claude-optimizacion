@@ -290,8 +290,10 @@ y la [ejecución no interactiva de Codex](https://developers.openai.com/codex/no
 | Codex abrió 118 subagentes | El lanzador cargó `codex_delegar.py` del repositorio de trabajo, 21 cambios atrás, sin `agents.enabled=false` | Toda copia delega en la del kit; si aparece un subagente, se corta la tarea |
 | Codex se llamó sin pasar por Nemotron ni Haiku | `codex_delegar` no pedía nada, y dos programas propios de la sesión (`cx.py`, `codex_bg.py`) lo lanzaban por fuera | La misma boleta rige para `codex_delegar` (terra exige Haiku; sol exige terra; astra exige Sonnet) y el guardia niega los programas ajenos al kit que lo llamen |
 | El gasto no se veía | El registro sumaba solo la sesión directa | Se suma el árbol completo desde los registros de Codex |
-| Los avisos no frenaron | Solo avisaban hasta el 98 % | Tope de 12 M de tokens por tarea y de 20 puntos semanales en 24 h |
+| Los avisos no frenaron | Solo avisaban hasta el 98 % | Tope de 5 M de tokens por tarea y de 20 puntos semanales en 24 h |
 | Se reportó algo que no pasó | La sesión contó la orden dada como hecho | `uso_real.py` lee los registros |
+
+**En qué se fue Codex.** De 1.111 M de tokens de entrada, 98,4 % fue contexto releído; texto nuevo, 17,8 M; respuestas, 3,2 M. Los subagentes pusieron 81 % del total. La mitad de las tareas directas gastó menos de 0,7 M y tres de cada cuatro menos de 1,9 M: por eso el tope es 5 M (habría cortado 12 de 79; con 12 M, solo 6). Una tarea que pase de ahí se parte.
 
 **Los tres modelos locales.** Antes de dar la boleta intentan dos: Nemotron y, si falla, Qwen (cuentas) o GPT-OSS (lo demás). `agentes.py tarea` hace lo mismo antes de subir a Haiku; `lote` no, porque cambiar de modelo por cada ítem costaría minutos. Lo que la conversación principal calcula por su cuenta no pasa por aquí: el control ve herramientas, no razonamiento.
 

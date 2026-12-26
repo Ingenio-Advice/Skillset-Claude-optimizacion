@@ -54,7 +54,7 @@ Un agente de Claude (Agent o Task) y la herramienta `codex_delegar` solo se abre
 4. Si Ollama está caído u ocupado, el comando emite la boleta y lo anota.
 
 - Workflow, Opus y `fork` como agentes, y cualquier excepción, los abre Juan escribiendo «permiso escalera». No se le pide por comodidad ni se busca otra ruta: `codex exec`, `claude -p` y los scripts que los llamen están cerrados.
-- Codex tiene topes: 12 M de tokens por tarea, 20 puntos del cupo semanal en 24 h y ningún subagente. «permiso codex» de Juan levanta el tope diario.
+- Codex tiene topes: 5 M de tokens por tarea, 20 puntos del cupo semanal en 24 h y ningún subagente. «permiso codex» de Juan levanta el tope diario.
 - Producción en los VPS sigue con Haiku por API. Lo que resuelve un script no usa modelo.
 - Lo que se reporta al usuario sobre uso de modelos sale de `python3 ~/.local/share/kit-cupos/herramientas/uso_real.py --horas 12`, nunca de memoria. Haber dado la orden no es haberlo usado.
 

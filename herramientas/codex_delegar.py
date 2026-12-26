@@ -49,7 +49,7 @@ CREDITOS_POR_USD = 25
 MODOS = ("read-only", "workspace-write")  # nunca danger-full-access ni el bypass
 TIMEOUT = 600
 TIMEOUT_MAX = 1800
-TOPE_TAREA = 12_000_000  # tokens de entrada (propios más hijos) antes de cortar la tarea
+TOPE_TAREA = 5_000_000  # tokens de entrada (propios más hijos) antes de cortar la tarea
 DIAS_REANUDAR = 8  # hasta cuándo se busca el rollout de una sesión que se reanuda
 REVISION = 5  # segundos entre dos miradas al árbol de la sesión en curso
 MAX_RESPUESTA = 4000
@@ -303,7 +303,7 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
 
     Vigilancia: mientras corre, cada CODEX_DELEGAR_REVISION segundos (5 por defecto) mira los rollouts
     de la sesión. Si aparece un subagente o la entrada propia más la de los hijos pasa de
-    CODEX_TOPE_TAREA (12 000 000 por defecto), mata el proceso y responde «cortado».
+    CODEX_TOPE_TAREA (5 000 000 por defecto), mata el proceso y responde «cortado».
 
     resultado: "ok" | "rechazo" | "error" | "timeout" | "cortado" | "negado" | "invalido". Siempre trae
     "exito" (bool); "rechazo" es Codex que respondió sin hacer la tarea (ESTADO: NO HECHA): no es éxito
