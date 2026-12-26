@@ -18,7 +18,7 @@ class InstalarRelevoTest(unittest.TestCase):
         root = Path(self.temp.name)
         self.kit = root / 'kit'
         (self.kit / 'hooks').mkdir(parents=True)
-        for name in ('cupos-turno.py', 'cupos-agente.py'):
+        for name in ('cupos-turno.py', 'cupos-agente.py', 'escalera-guardia.py'):
             (self.kit / 'hooks' / name).write_text('#!/usr/bin/env python3\n')
         self.profile = root / 'claude'
         self.profile.mkdir()
@@ -50,7 +50,7 @@ class InstalarRelevoTest(unittest.TestCase):
         self.assertEqual(len(copias), 1)
         self.assertEqual(json.loads(copias[0].read_text()), original)
         self.assertEqual(copias[0].stat().st_mode & 0o777, 0o600)
-        self.assertEqual(len(installed['hooks']['PreToolUse']), 3)
+        self.assertEqual(len(installed['hooks']['PreToolUse']), 5)
         self.run_script('--aplicar')
         self.assertEqual(self.read(), installed)
         self.assertEqual(list(self.profile.glob('settings.json.relevo-*.bak')), copias)
@@ -130,7 +130,7 @@ class InstalarRelevoTest(unittest.TestCase):
             f'python3 "{self.env["KIT_DIR"]}/hooks/cupos-agente.py"')
         self.settings.write_text(json.dumps(original))
         self.run_script('--aplicar')
-        self.assertEqual(len(self.read()['hooks']['UserPromptSubmit']), 1)
+        self.assertEqual(len(self.read()['hooks']['UserPromptSubmit']), 2)
         self.run_script('--quitar')
         self.assertEqual(self.read(), original)
         marca = self.state / 'relevo-hooks.json'
@@ -138,7 +138,7 @@ class InstalarRelevoTest(unittest.TestCase):
         self.run_script('--aplicar')
         self.assertTrue(json.loads(marca.read_text())['activo'])
 
-    def test_guarda_historica_del_mac_solo_agrega_los_dos_eventos_nuevos(self):
+    def test_guarda_historica_del_mac_solo_agrega_los_eventos_nuevos(self):
         self.env['HOME'] = str(self.kit.parent)
         def grupo(nombre):
             cmd = ('f="$HOME/kit/hooks/cupos-' + nombre + '.py"; '
@@ -148,12 +148,12 @@ class InstalarRelevoTest(unittest.TestCase):
             'UserPromptSubmit': [grupo('turno')],
             'PreToolUse': [{'matcher': 'Agent|Task', **grupo('agente')}]}}
         self.settings.write_text(json.dumps(original))
-        self.assertIn('2 hooks', self.run_script().stdout)
+        self.assertIn('5 hooks', self.run_script().stdout)
         self.run_script('--aplicar')
         self.run_script('--aplicar')
         self.run_script('--comprobar')
-        self.assertEqual(len(self.read()['hooks']['UserPromptSubmit']), 1)
-        self.assertEqual(len(self.read()['hooks']['PreToolUse']), 2)
+        self.assertEqual(len(self.read()['hooks']['UserPromptSubmit']), 2)
+        self.assertEqual(len(self.read()['hooks']['PreToolUse']), 4)
         self.assertEqual(len(self.read()['hooks']['StopFailure']), 1)
         self.run_script('--quitar')
         self.assertEqual(self.read(), original)

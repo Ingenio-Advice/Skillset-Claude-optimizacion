@@ -84,7 +84,7 @@ ESPERA_TURNO = 600
 # Hasta el 23-dic-2026 se instalaba como expresión regular y podía no coincidir.
 MATCHER_LIMITE = 'rate_limit'
 MATCHER_LIMITE_VIEJO = '^rate_limit$'
-NOMBRES_HOOKS = ('cupos-turno.py', 'cupos-agente.py')
+NOMBRES_HOOKS = ('cupos-turno.py', 'cupos-agente.py', 'escalera-guardia.py')
 
 
 def _spec(kit):
@@ -95,6 +95,10 @@ def _spec(kit):
         ('UserPromptSubmit', None, command('cupos-turno.py'), ESPERA_TURNO),
         ('PreToolUse', 'Agent|Task', command('cupos-agente.py'), 5),
         ('PreToolUse', None, command('cupos-turno.py'), ESPERA_TURNO),
+        # Escalera obligatoria: Workflow también abre agentes; el guardia cierra los atajos.
+        ('PreToolUse', 'Workflow|mcp__local__codex_delegar', command('cupos-agente.py'), 5),
+        ('PreToolUse', 'Bash|Monitor|Write|Edit|mcp__terminal__run_in_terminal', command('escalera-guardia.py'), 5),
+        ('UserPromptSubmit', None, command('escalera-guardia.py'), 5),
         ('StopFailure', MATCHER_LIMITE, command('cupos-turno.py'), ESPERA_TURNO),
     ]
 

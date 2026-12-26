@@ -2,9 +2,11 @@
 y las rutas de cupos.py cambiadas por variables de entorno. Ejecutar:
   python3 -m unittest discover -s skills/llm-local/tests -v
 """
+import datetime
 import json
 import os
 import stat
+import uuid
 import sys
 import tempfile
 import time
@@ -61,7 +63,8 @@ class Base(unittest.TestCase):
                "CUPOS_PY": CUPOS_PY, "CUPOS_DIR": os.path.join(self.tmp, "cupos"),
                "CUPOS_CODEX_SESSIONS": sesiones,
                "CUPOS_REGISTRO": os.path.join(self.tmp, "cupos_registro.jsonl"),
-               "CUPOS_SIN_AVISOS": "1", "CUPOS_SIN_APPSERVER": "1"}
+               "CUPOS_SIN_AVISOS": "1", "CUPOS_SIN_APPSERVER": "1",
+               "CODEX_DELEGAR_DEV": "1"}  # nunca delegar en la copia del kit durante las pruebas
         self.env = mock.patch.dict(os.environ, env)
         self.env.start()
         os.environ.pop("LOCAL_CODEX_BIN", None)
@@ -382,3 +385,180 @@ class ModuloReutilizable(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# codex falso con rollouts: escribe la sesión (y un hijo si FAKE_ROLLOUT_MODO=hijo) y, si la tarea
+# debe quedar a medias, se queda dormido para que la vigilancia lo corte.
+FALSO_ROLLOUT = r'''#!__PY__
+import datetime, json, os, sys, time, uuid
+args = sys.argv[1:]
+entrada = sys.stdin.read()
+with open(os.environ["FAKE_CODEX_LOG"], "a") as f:
+    f.write(json.dumps({"argv": args, "stdin": entrada}) + "\n")
+hilo = os.environ["FAKE_THREAD"]
+modo = os.environ.get("FAKE_ROLLOUT_MODO", "normal")
+hoy = datetime.datetime.now()
+carpeta = os.path.join(os.environ["CUPOS_CODEX_SESSIONS"], hoy.strftime("%Y"), hoy.strftime("%m"), hoy.strftime("%d"))
+os.makedirs(carpeta, exist_ok=True)
+
+
+def rollout(nombre, meta, entrada_acumulada):
+    ruta = os.path.join(carpeta, "rollout-%s.jsonl" % nombre)
+    info = {"total_token_usage": {"input_tokens": entrada_acumulada, "cached_input_tokens": 100,
+                                  "output_tokens": 50},
+            "last_token_usage": {"input_tokens": entrada_acumulada}}
+    with open(ruta, "w") as f:
+        f.write(json.dumps({"type": "session_meta", "payload": meta}) + "\n")
+        f.write(json.dumps({"type": "event_msg", "payload": {"type": "token_count", "info": info,
+                                                             "rate_limits": None}}) + "\n")
+
+
+rollout(hilo, {"id": hilo, "session_id": hilo, "source": "exec"}, int(os.environ.get("FAKE_ENTRADA", "1000")))
+print(json.dumps({"type": "thread.started", "thread_id": hilo}), flush=True)
+if modo == "hijo":
+    rollout("hijo-" + uuid.uuid4().hex[:8], {"id": str(uuid.uuid4()), "session_id": hilo,
+                                              "parent_thread_id": hilo, "source": "subagent"}, 200)
+if modo in ("hijo", "tope"):
+    time.sleep(30)
+salida = args[args.index("-o") + 1]
+print(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 1000, "cached_input_tokens": 200,
+                                                       "output_tokens": 300}}), flush=True)
+with open(salida, "w") as f:
+    f.write("Listo: revisé a.py")
+'''
+
+
+def escribir_rollout_limite(carpeta_sesiones, usado, resets_at):
+    """Un rollout con el cupo semanal de Codex (para probar el ritmo)."""
+    hoy = datetime.datetime.now()
+    carpeta = os.path.join(carpeta_sesiones, hoy.strftime("%Y"), hoy.strftime("%m"), hoy.strftime("%d"))
+    os.makedirs(carpeta, exist_ok=True)
+    ev = {"timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(), "type": "event_msg",
+          "payload": {"type": "token_count", "info": None, "rate_limits": {
+              "primary": {"used_percent": usado, "window_minutes": 10080, "resets_at": resets_at},
+              "secondary": None, "plan_type": "prolite"}}}
+    with open(os.path.join(carpeta, "rollout-limite.jsonl"), "w") as f:
+        f.write(json.dumps({"type": "session_meta", "payload": {}}) + "\n")
+        f.write(json.dumps(ev) + "\n")
+
+
+class Vigilancia(Base):
+    """Codex falso que escribe rollouts. Revisión de la vigilancia cada 0,1 s."""
+
+    def setUp(self):
+        super().setUp()
+        import importlib.util
+        ruta = os.path.join(AQUI, "..", "..", "..", "herramientas", "codex_delegar.py")
+        spec = importlib.util.spec_from_file_location("codex_delegar_vig", ruta)
+        self.M = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.M)
+        with open(os.path.join(self.bin, "codex"), "w") as f:
+            f.write(FALSO_ROLLOUT.replace("__PY__", sys.executable))
+        os.chmod(os.path.join(self.bin, "codex"), os.stat(os.path.join(self.bin, "codex")).st_mode | stat.S_IEXEC)
+        self.reg_propio = os.path.join(self.tmp, "registro_vigilancia.jsonl")
+        extra = {"CODEX_DELEGAR_REVISION": "0.1", "CODEX_DELEGAR_REGISTRO": self.reg_propio,
+                 "FAKE_THREAD": str(uuid.uuid4()), "FAKE_ENTRADA": "1000", "FAKE_ROLLOUT_MODO": "normal",
+                 "CUPOS_SIN_AVISOS": "1"}
+        parche = mock.patch.dict(os.environ, extra)
+        parche.start()
+        self.addCleanup(parche.stop)
+        os.environ.pop("CODEX_TOPE_TAREA", None)
+
+    def _registro_propio(self):
+        if not os.path.exists(self.reg_propio):
+            return []
+        with open(self.reg_propio, encoding="utf-8") as f:
+            return [json.loads(l) for l in f if l.strip()]
+
+    def _delegar(self):
+        return self.M.delegar_codex("Revisa a.py", self.repo)
+
+    def test_normal_ok_con_medicion_de_rollout(self):
+        os.environ["FAKE_ENTRADA"] = "1500"
+        r = self._delegar()
+        self.assertEqual(r["resultado"], "ok")
+        self.assertTrue(r["exito"])
+        self.assertEqual(r["medicion"], "rollout")
+        self.assertEqual(r["tokens"]["entrada"], 1500)
+        self.assertEqual(r["thread_id"], os.environ["FAKE_THREAD"])
+        fila = self._registro_propio()[-1]
+        self.assertEqual(fila["prompt_eval_count"], 1500)
+        self.assertEqual(fila["subagentes"], 0)  # medido: cero hijos
+
+    def test_con_hijo_corta_y_suma_al_registro(self):
+        os.environ["FAKE_ROLLOUT_MODO"] = "hijo"
+        r = self._delegar()
+        self.assertEqual(r["resultado"], "cortado")
+        self.assertFalse(r["exito"])
+        self.assertEqual(r["motivo"], "subagentes")
+        self.assertIn("subagente", r["error"])
+        fila = self._registro_propio()[-1]
+        self.assertEqual(fila["resultado"], "cortado")
+        self.assertEqual(fila["subagentes"], 1)
+        self.assertEqual(fila["tokens_subagentes"]["entrada"], 200)
+        self.assertEqual(fila["prompt_eval_count"], 1200)  # propio 1000 + hijo 200
+
+    def test_pasa_el_tope_corta(self):
+        os.environ["FAKE_ROLLOUT_MODO"] = "tope"
+        os.environ["FAKE_ENTRADA"] = "900"
+        os.environ["CODEX_TOPE_TAREA"] = "500"
+        r = self._delegar()
+        self.assertEqual(r["resultado"], "cortado")
+        self.assertEqual(r["motivo"], "tope_tarea")
+        self.assertFalse(r["exito"])
+
+    def test_reanudada_no_paga_lo_que_ya_habia_gastado(self):
+        os.environ["FAKE_ROLLOUT_MODO"] = "hijo"
+        self.assertEqual(self._delegar()["resultado"], "cortado")  # deja 1000 propios y un hijo
+        os.environ.update(FAKE_ROLLOUT_MODO="normal", FAKE_ENTRADA="1400", CODEX_TOPE_TAREA="500")
+        r = self.M.delegar_codex("Sigue con a.py", self.repo, reanudar=os.environ["FAKE_THREAD"])
+        self.assertEqual(r["resultado"], "ok", r.get("error"))
+        self.assertEqual(r["tokens"]["entrada"], 400)
+        self.assertEqual(self._registro_propio()[-1]["subagentes"], 0)
+
+    def test_ritmo_niega_antes_de_lanzar(self):
+        escribir_rollout_limite(os.environ["CUPOS_CODEX_SESSIONS"], 25, int(time.time()) + SEMANA_S - 3600)
+        r = self._delegar()
+        self.assertEqual(r["resultado"], "negado")
+        self.assertEqual(r["motivo"], "ritmo")
+        self.assertFalse(os.path.exists(self.log))  # no llegó a lanzar codex
+
+
+SEMANA_S = 7 * 86400
+
+
+class Recarga(Base):
+    def test_el_servidor_abierto_toma_el_kit_nuevo(self):
+        ruta = os.path.join(self.tmp, "codex_delegar.py")
+        for n, version in enumerate(("vieja", "nueva"), 1):
+            with open(ruta, "w") as f:
+                f.write("VERSION = %r\n" % version)
+            os.utime(ruta, (n * 1000, n * 1000))
+            with mock.patch.dict(os.environ, {"CODEX_DELEGAR_PY": ruta}):
+                self.assertEqual(S.cargar_codex().VERSION, version)
+
+
+class CopiaDelKit(Base):
+    def setUp(self):
+        super().setUp()
+        self.kit = os.path.join(self.tmp, "kit")
+        os.makedirs(os.path.join(self.kit, "herramientas"))
+        os.environ.pop("CODEX_DELEGAR_DEV", None)  # que la copia del kit sí aplique
+        os.environ["KIT_DIR"] = self.kit
+        self.addCleanup(os.environ.pop, "KIT_DIR", None)
+
+    def _kit(self, codigo):
+        with open(os.path.join(self.kit, "herramientas", "codex_delegar.py"), "w") as f:
+            f.write(codigo)
+
+    def test_copia_vieja_delega_en_el_kit(self):
+        self._kit("def delegar_codex(*a, **k):\n    return {'resultado': 'ok', 'exito': True, 'origen': 'kit'}\n")
+        r = S.cargar_codex().delegar_codex("Resume a.py", self.repo)
+        self.assertEqual(r["origen"], "kit")
+        self.assertFalse(os.path.exists(self.log))
+
+    def test_kit_que_no_carga_niega(self):
+        self._kit("raise RuntimeError('roto')\n")
+        r = S.cargar_codex().delegar_codex("Resume a.py", self.repo)
+        self.assertEqual(r["resultado"], "negado")
+        self.assertEqual(r["motivo"], "kit")

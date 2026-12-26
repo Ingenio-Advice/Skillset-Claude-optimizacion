@@ -1136,12 +1136,22 @@ def h_segunda_opinion(args):
 _codex_mod = None
 
 
+def _firma_kit(ruta):
+    """Fechas de los archivos que mandan en la delegación: si el kit se actualiza con el servidor
+    abierto, la próxima llamada usa los topes nuevos sin reiniciar la app."""
+    base = os.path.dirname(ruta)
+    return tuple(os.stat(p).st_mtime_ns if os.path.isfile(p) else 0
+                 for p in (ruta, os.path.join(base, "cupos.py"), os.path.join(base, "uso_real.py")))
+
+
 def cargar_codex():
     """Importa herramientas/codex_delegar.py del kit (no es paquete). None si no está o no carga."""
     global _codex_mod
     ruta = os.path.realpath(os.environ.get("CODEX_DELEGAR_PY") or os.path.join(
         AQUI, "..", "..", "..", "herramientas", "codex_delegar.py"))
-    if _codex_mod is not None and getattr(_codex_mod, "__file__", None) == ruta:
+    firma = _firma_kit(ruta)
+    if _codex_mod is not None and getattr(_codex_mod, "__file__", None) == ruta \
+            and getattr(_codex_mod, "_firma", firma) == firma:
         return _codex_mod
     if not os.path.isfile(ruta):
         return None
@@ -1151,6 +1161,7 @@ def cargar_codex():
         spec.loader.exec_module(mod)
     except Exception:  # un módulo roto no tumba el servidor: se niega la delegación
         return None
+    mod._firma = firma
     _codex_mod = mod
     return mod
 

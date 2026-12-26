@@ -1,5 +1,7 @@
 """Pruebas de los hooks de cupos (E6): hooks/cupos-agente.py (PreToolUse) y hooks/cupos-turno.py
 (UserPromptSubmit + relevo). Corren los hooks como subprocesos con JSON y cupos sintéticos."""
+import datetime
+import importlib.util
 import json
 import os
 import statistics
@@ -12,6 +14,14 @@ import unittest
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AGENTE = os.path.join(RAIZ, "hooks", "cupos-agente.py")
 TURNO = os.path.join(RAIZ, "hooks", "cupos-turno.py")
+
+
+def _cargar_escalera():
+    """herramientas/escalera.py (boletas), cargado como lo carga el hook."""
+    spec = importlib.util.spec_from_file_location("escalera_pruebas", os.path.join(RAIZ, "herramientas", "escalera.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 class Base(unittest.TestCase):
@@ -82,6 +92,12 @@ class Base(unittest.TestCase):
         self.assertEqual(hso["hookEventName"], "UserPromptSubmit")
         return hso["additionalContext"]
 
+    def aviso_agente(self, salida):
+        self.assertTrue(salida, "debía inyectar contexto")
+        hso = json.loads(salida)["hookSpecificOutput"]
+        self.assertNotIn("permissionDecision", hso)
+        return hso["additionalContext"]
+
     def relevos(self):
         if not os.path.exists(self.registro):
             return []
@@ -90,33 +106,35 @@ class Base(unittest.TestCase):
 
 
 class Encendido(Base):
-    def test_claude_con_cupo_todo_pasa_y_no_inyecta(self):
+    def test_claude_con_cupo_bash_y_read_pasan_y_agent_avisa(self):
         self.claude(40)
-        for h in ("Agent", "Task", "Bash", "Read"):
+        for h in ("Bash", "Read"):
             self.assertEqual(self.herramienta(h), "")
+        for h in ("Agent", "Task"):  # sin boleta, en observar: recordatorio, nunca negación
+            self.assertIn("boleta", self.aviso_agente(self.herramienta(h)))
         self.assertEqual(self.turno(), "")
 
     def test_cupo_desconocido_todo_pasa(self):
         # sin claude.json: la lectura es desconocida y desconocido nunca apaga
-        self.assertEqual(self.herramienta("Agent"), "")
+        self.assertNotIn("permissionDecision", self.herramienta("Agent"))
         self.assertEqual(self.turno(), "")
 
     def test_claude_json_roto_todo_pasa(self):
         with open(os.path.join(self.estado, "claude.json"), "w") as fh:
             fh.write("{roto")
-        self.assertEqual(self.herramienta("Agent"), "")
+        self.assertNotIn("permissionDecision", self.herramienta("Agent"))
         self.assertEqual(self.turno(), "")
 
     def test_interruptor_roto_todo_pasa(self):
         self.interruptor("{esto no es json")
         self.claude(50)
-        self.assertEqual(self.herramienta("Agent"), "")
+        self.assertNotIn("permissionDecision", self.herramienta("Agent"))
         self.assertEqual(self.turno(), "")
 
     def test_sin_cupos_py_falla_abierto(self):
         self.claude(99)
         self.env["CUPOS_PY"] = os.path.join(self.tmp.name, "no-existe.py")
-        self.assertEqual(self.herramienta("Agent"), "")
+        self.assertNotIn("permissionDecision", self.herramienta("Agent"))
         self.assertEqual(self.turno(), "")
 
     def test_entrada_ilegible_falla_abierto(self):
@@ -128,7 +146,7 @@ class Encendido(Base):
     def test_forzado_encendido_deja_pasar_agent(self):
         self.claude(99)
         self.interruptor({"proveedores": {"claude": {"estado": "encendido", "forzado": True, "motivo": "forzado: a mano"}}})
-        self.assertEqual(self.herramienta("Agent"), "")
+        self.assertNotIn("permissionDecision", self.herramienta("Agent"))
         ctx = self.contexto(self.turno())  # ≥ 90 %: avisa, pero sin relevo
         self.assertNotIn("TRASPASO", ctx)
         self.assertEqual(self.relevos(), [])
@@ -149,8 +167,9 @@ class Apagado(Base):
         self.assertIn("5h al 98", motivo)
         self.assertIn("privado", motivo)
         self.negado(self.herramienta("Task"))
-        for h in ("Bash", "Read", "Edit", "mcp__local__codex_delegar"):
+        for h in ("Bash", "Read", "Edit"):
             self.assertEqual(self.herramienta(h), "")
+        self.assertNotIn("permissionDecision", self.herramienta("mcp__local__codex_delegar"))
 
     def test_interruptor_apagado_niega_aunque_la_lectura_sea_baja(self):
         self.claude(20)
@@ -175,7 +194,7 @@ class Apagado(Base):
 
     def test_al_91_avisa_pero_no_niega(self):
         self.claude(91)
-        self.assertEqual(self.herramienta("Agent"), "")
+        self.assertNotIn("permissionDecision", self.herramienta("Agent"))
         ctx = self.contexto(self.turno())
         self.assertIn("Queda poco", ctx)
         self.assertNotIn("TRASPASO", ctx)
@@ -286,83 +305,329 @@ class Relevo(Base):
 
 
 class Escalera(Base):
-    """Con cupo, un agente de Claude lanzado sin pasar por /agentes recibe un recordatorio y queda anotado."""
+    """Compuerta de boletas (herramientas/escalera.py): con cupo, cada agente de Claude exige una boleta."""
+    ENCARGO = "revisar los archivos de configuración del proyecto para encontrar claves duplicadas"
+    PROMPT = "Hay que revisar los archivos de configuración del proyecto para encontrar claves duplicadas."
 
     def setUp(self):
         super().setUp()
+        self.env.pop("CLAUDE_CODE_SUBAGENT_MODEL", None)
         self.claude(10)
         self.interruptor({"proveedores": {"claude": {"estado": "encendido"}}})
+        self.previo_dir = os.environ.get("CUPOS_DIR")
+        os.environ["CUPOS_DIR"] = self.estado  # el módulo de boletas lee CUPOS_DIR al llamarse
+        self.E = _cargar_escalera()
 
-    def transcripcion(self, *lineas):
-        ruta = os.path.join(self.tmp.name, "t.jsonl")
-        # La lista de herramientas y el CLAUDE.md nombran local_* y agentes.py: eso no cuenta como uso.
-        base = [json.dumps({"type": "system", "content": "mcp__local__local_resumir agentes.py estado"})]
-        with open(ruta, "w") as fh:
-            fh.write("\n".join(base + list(lineas)) + "\n")
-        return ruta
+    def tearDown(self):
+        if self.previo_dir is None:
+            os.environ.pop("CUPOS_DIR", None)
+        else:
+            os.environ["CUPOS_DIR"] = self.previo_dir
+        super().tearDown()
+
+    # ── ayudas ──
+    def boleta(self, sesion="s1", peldanos=("nemotron",), creada=None):
+        bid = self.E.emitir(self.ENCARGO, sesion, "fallo_local", motivo="prueba", eval_count=5,
+                            peldanos=peldanos)
+        if creada is not None:
+            datos = self.boletas()
+            datos[bid]["creada"] = creada
+            with open(os.path.join(self.estado, "boletas.json"), "w") as fh:
+                json.dump(datos, fh)
+        return bid
+
+    def codex_intentado(self, resultado="error", sesion="s1"):
+        """Una fila de Codex posterior a la boleta: el peldaño anterior a Sonnet ya se probó."""
+        fila = {"fecha": datetime.datetime.fromtimestamp(time.time() + 1).astimezone().isoformat(),
+                "evento": "delegar", "proveedor": "codex", "resultado": resultado, "sesion": sesion}
+        with open(self.registro, "a") as fh:
+            fh.write(json.dumps(fila) + "\n")
+
+    def haiku_hace(self, bid, segundos):
+        datos = self.boletas()
+        for uso in datos[bid]["usos"]:
+            if uso["peldano"] == "haiku":
+                uso["momento"] = time.time() - segundos
+        with open(os.path.join(self.estado, "boletas.json"), "w") as fh:
+            json.dump(datos, fh)
+
+    def boletas(self):
+        with open(os.path.join(self.estado, "boletas.json")) as fh:
+            return json.load(fh)
 
     def uso(self, nombre, entrada):
         return json.dumps({"message": {"content": [{"type": "tool_use", "id": "t1", "name": nombre,
                                                      "input": entrada}]}}, separators=(",", ":"))
 
-    def agente(self, transcript, tipo="explorador", nombre="Agent"):
-        return self.correr(AGENTE, {"hook_event_name": "PreToolUse", "tool_name": nombre,
-                                    "tool_input": {"subagent_type": tipo, "description": "buscar X"},
-                                    "session_id": "s1", "cwd": self.cwd, "transcript_path": transcript})
+    def agente(self, prompt, tipo="explorador", modelo="haiku", nombre="Agent", sesion="s1", transcript=None):
+        if nombre == "Workflow":
+            ti = {"script": prompt}
+        else:
+            ti = {"subagent_type": tipo, "description": "buscar X", "prompt": prompt}
+            if modelo is not None:
+                ti["model"] = modelo
+        entrada = {"hook_event_name": "PreToolUse", "tool_name": nombre, "tool_input": ti,
+                   "session_id": sesion, "cwd": self.cwd}
+        if transcript:
+            entrada["transcript_path"] = transcript
+        return self.correr(AGENTE, entrada)
 
-    def saltos(self):
+    def negado(self, salida):
+        self.assertTrue(salida, "debía negar")
+        hso = json.loads(salida)["hookSpecificOutput"]
+        self.assertEqual(hso["hookEventName"], "PreToolUse")
+        self.assertEqual(hso["permissionDecision"], "deny")
+        return hso["permissionDecisionReason"]
+
+    def aviso(self, salida):
+        self.assertTrue(salida, "debía inyectar contexto")
+        hso = json.loads(salida)["hookSpecificOutput"]
+        self.assertNotIn("permissionDecision", hso)
+        return hso["additionalContext"]
+
+    def filas(self, accion=None):
         if not os.path.exists(self.registro):
             return []
         with open(self.registro) as fh:
-            return [l for l in map(json.loads, fh) if l.get("evento") == "escalera"]
+            todas = [l for l in map(json.loads, fh) if l.get("evento") == "escalera"]
+        return [f for f in todas if accion is None or f["accion"] == accion]
 
-    def test_sin_escalera_recuerda_sin_tocar_permisos_y_anota(self):
-        for nombre in ("Agent", "Task"):
-            hso = json.loads(self.agente(self.transcripcion(), nombre=nombre))["hookSpecificOutput"]
-            self.assertEqual(hso["hookEventName"], "PreToolUse")
-            self.assertNotIn("permissionDecision", hso)
-            self.assertIn("agentes.py tarea", hso["additionalContext"])
-        filas = self.saltos()
-        self.assertEqual(len(filas), 2)
-        self.assertEqual((filas[0]["accion"], filas[0]["subagente"], filas[0]["sesion"]),
-                         ("sin_agentes", "explorador", "s1"))
-        self.assertEqual(filas[0]["cwd"], self.cwd)
+    def modo(self, m):
+        self.E.poner_modo(m)
 
-    def test_uso_real_de_la_escalera_silencia(self):
-        usos = (self.uso("mcp__local__local_resumir", {"texto": "x"}),
-                self.uso("mcp__local__codex_delegar", {"tarea": "x"}),
-                self.uso("Skill", {"skill": "agentes"}),
-                self.uso("Bash", {"command": "python3 ~/.claude/skills/agentes/scripts/agentes.py tarea \"x\""}),
-                json.dumps({"message": {"content": "<command-name>/agentes</command-name>"}}))
-        for u in usos:
-            self.assertEqual(self.agente(self.transcripcion(u)), "", u)
-        self.assertEqual(self.saltos(), [])
+    # ── boletas ──
+    def test_llamadas_viejas_a_local_y_codex_no_sirven(self):
+        self.modo("exigir")
+        t = os.path.join(self.tmp.name, "t.jsonl")
+        with open(t, "w") as fh:
+            fh.write(self.uso("mcp__local__codex_delegar", {"tarea": "x"}) + "\n"
+                     + self.uso("mcp__local__local_resumir", {"texto": "x"}) + "\n")
+        self.negado(self.agente(self.PROMPT, transcript=t))
 
-    def test_bash_que_no_corre_agentes_no_cuenta(self):
-        t = self.transcripcion(self.uso("Bash", {"command": "ls", "description": "ver agentes.py"}))
-        self.assertTrue(self.agente(t))
+    def test_sin_boleta_niega_con_instruccion_y_registra(self):
+        self.modo("exigir")
+        motivo = self.negado(self.agente(self.PROMPT))
+        self.assertIn("agentes.py boleta", motivo)
+        self.assertIn("permiso escalera", motivo)
+        fila = self.filas("negado")[0]
+        for campo in ("evento", "accion", "motivo", "peldano", "boleta", "sesion", "cwd", "subagente", "descripcion"):
+            self.assertIn(campo, fila)
+        self.assertEqual((fila["peldano"], fila["sesion"], fila["subagente"]), ("haiku", "s1", "explorador"))
 
-    def test_exentos_apagado_y_sin_transcripcion_callan(self):
-        t = self.transcripcion()
-        self.assertEqual(self.agente(t, tipo="claude-code-guide"), "")
-        self.assertEqual(self.agente(os.path.join(self.tmp.name, "no-existe.jsonl")), "")
-        self.assertEqual(self.agente(None), "")
+    def test_boleta_inventada_niega(self):
+        self.modo("exigir")
+        self.negado(self.agente("BOL-0123456789 " + self.PROMPT))
+
+    def test_boleta_valida_pasa_y_queda_consumida(self):
+        self.modo("exigir")
+        bid = self.boleta()
+        self.assertEqual(self.agente(f"{bid}\n{self.PROMPT}"), "")
+        self.assertEqual([u["peldano"] for u in self.boletas()[bid]["usos"]], ["haiku"])
+
+    def test_boleta_reutilizada_niega(self):
+        self.modo("exigir")
+        bid = self.boleta()
+        self.assertEqual(self.agente(f"{bid}\n{self.PROMPT}"), "")
+        self.assertIn("ya la usó", self.negado(self.agente(f"{bid}\n{self.PROMPT}")))
+
+    def test_boleta_vencida_niega(self):
+        self.modo("exigir")
+        bid = self.boleta(creada=self.ahora - 13 * 3600)
+        self.assertIn("vencida", self.negado(self.agente(f"{bid}\n{self.PROMPT}")))
+
+    def test_boleta_de_otra_sesion_niega(self):
+        self.modo("exigir")
+        bid = self.boleta(sesion="s2")
+        self.assertIn("otra sesión", self.negado(self.agente(f"{bid}\n{self.PROMPT}", sesion="s1")))
+
+    def test_encargo_distinto_niega(self):
+        self.modo("exigir")
+        bid = self.boleta()
+        otro = "Escribir una migración para bases de datos relacionales con tablas nuevas"
+        self.assertIn("no corresponde", self.negado(self.agente(f"{bid}\n{otro}")))
+
+    def test_sonnet_sin_haiku_previo_niega(self):
+        self.modo("exigir")
+        bid = self.boleta()
+        self.codex_intentado()
+        self.assertIn("sonnet exige", self.negado(self.agente(f"{bid}\n{self.PROMPT}", modelo="sonnet")))
+
+    def test_sonnet_despues_de_haiku_pasa(self):
+        self.modo("exigir")
+        bid = self.boleta()
+        self.assertEqual(self.agente(f"{bid}\n{self.PROMPT}", modelo="haiku"), "")
+        self.codex_intentado()
+        # Lanzar Haiku y Sonnet a la vez no es haber probado Haiku.
+        self.assertIn("Boleta rechazada", self.negado(self.agente(f"{bid}\n{self.PROMPT}", modelo="sonnet")))
+        self.haiku_hace(bid, 600)
+        self.assertEqual(self.agente(f"{bid}\n{self.PROMPT}", modelo="sonnet"), "")
+
+    def test_codex_va_antes_que_sonnet(self):
+        self.modo("exigir")
+        bid = self.boleta(peldanos=("nemotron", "haiku"))
+        prompt = f"{bid}\n{self.PROMPT}"
+        self.assertIn("Codex va antes", self.negado(self.agente(prompt, modelo="sonnet")))
+        self.codex_intentado("negado")  # una negativa no es un intento
+        self.assertIn("Codex va antes", self.negado(self.agente(prompt, modelo="sonnet")))
+        self.codex_intentado("ok", sesion="otra")  # ni el intento de otra sesión
+        self.assertIn("Codex va antes", self.negado(self.agente(prompt, modelo="sonnet")))
+        self.codex_intentado("rechazo")
+        self.assertEqual(self.agente(prompt, modelo="sonnet"), "")
+
+    def test_codex_sin_cupo_no_frena_a_sonnet(self):
+        self.modo("exigir")
+        self.interruptor({"proveedores": {"codex": {"estado": "apagado", "motivo": "sin cupo"}}})
+        bid = self.boleta(peldanos=("nemotron", "haiku"))
+        self.assertEqual(self.agente(f"{bid}\n{self.PROMPT}", modelo="sonnet"), "")
+
+    def a_codex(self, tarea, nivel="terra-medium"):
+        return self.correr(AGENTE, {"hook_event_name": "PreToolUse", "tool_name": "mcp__local__codex_delegar",
+                                    "tool_input": {"tarea": tarea, "nivel": nivel}, "session_id": "s1",
+                                    "cwd": self.cwd})
+
+    def test_codex_tambien_exige_la_escalera(self):
+        self.modo("exigir")
+        self.assertIn("no trae una boleta", self.negado(self.a_codex(self.PROMPT)))
+        bid = self.boleta()
+        prompt = f"{bid}\n{self.PROMPT}"
+        self.assertIn("previo de haiku", self.negado(self.a_codex(prompt)))
+        self.assertEqual(self.agente(prompt), "")
+        self.haiku_hace(bid, 600)
+        self.assertIn("previo de codex-terra", self.negado(self.a_codex(prompt, "sol-medium")))
+        self.assertEqual(self.a_codex(prompt), "")
+        self.assertIn("ya la usó", self.negado(self.a_codex(prompt)))
+        self.assertEqual(self.a_codex(prompt, "sol-medium"), "")
+        self.assertIn("previo de sonnet", self.negado(self.a_codex(prompt, "astra-high")))
+
+    def test_con_claude_sin_cupo_codex_solo_pide_el_intento_local(self):
+        self.modo("exigir")
+        self.claude(99)
+        self.assertIn("no trae una boleta", self.negado(self.a_codex(self.PROMPT)))
+        self.assertEqual(self.a_codex(f"{self.boleta()}\n{self.PROMPT}"), "")
+
+    def test_permiso_codex_de_juan(self):
+        self.modo("exigir")
+        with open(os.path.join(self.estado, "permisos.json"), "w") as fh:
+            json.dump({"s1": {"codex": self.ahora + 3600}}, fh)
+        self.assertEqual(self.a_codex(self.PROMPT), "")
+        self.negado(self.agente(self.PROMPT))  # solo abre Codex
+
+    def test_agente_del_proyecto_con_opus_niega(self):
+        self.modo("exigir")
+        carpeta = os.path.join(self.cwd, ".claude", "agents")
+        os.makedirs(carpeta)
+        with open(os.path.join(carpeta, "explorador.md"), "w") as fh:
+            fh.write("---\nname: explorador\nmodel: opus\n---\nBusca.\n")
+        bid = self.boleta()
+        self.assertIn("Solo Juan", self.negado(self.agente(f"{bid}\n{self.PROMPT}", modelo="")))
+
+    def test_opus_y_fork_niegan_aunque_haya_boleta(self):
+        self.modo("exigir")
+        bid = self.boleta()
+        self.assertIn("Solo Juan", self.negado(self.agente(f"{bid}\n{self.PROMPT}", modelo="opus")))
+        self.assertIn("Solo Juan", self.negado(self.agente(f"{bid}\n{self.PROMPT}", tipo="fork", modelo="haiku")))
+
+    def test_sin_modelo_cuenta_como_opus(self):
+        self.modo("exigir")
+        bid = self.boleta()
+        self.assertIn("Solo Juan", self.negado(self.agente(f"{bid}\n{self.PROMPT}", modelo="")))
+
+    def test_modelo_del_frontmatter_del_agente(self):
+        self.modo("exigir")
+        carpeta = os.path.join(self.env["CLAUDE_CONFIG_DIR"], "agents")
+        os.makedirs(carpeta)
+        with open(os.path.join(carpeta, "explorador.md"), "w") as fh:
+            fh.write("---\nname: explorador\nmodel: haiku\n---\nBusca cosas.\n")
+        bid = self.boleta()
+        self.assertEqual(self.agente(f"{bid}\n{self.PROMPT}", modelo=""), "")
+
+    def test_permiso_de_juan_deja_opus_y_vence(self):
+        self.modo("exigir")
+        permisos = os.path.join(self.estado, "permisos.json")
+        with open(permisos, "w") as fh:
+            json.dump({"s1": {"escalera": self.ahora + 3600}}, fh)
+        self.assertEqual(self.agente(self.PROMPT, modelo="opus"), "")
+        with open(permisos, "w") as fh:
+            json.dump({"s1": {"escalera": self.ahora - 10}}, fh)
+        self.assertIn("Solo Juan", self.negado(self.agente(self.PROMPT, modelo="opus")))
+
+    def test_workflow_solo_con_permiso_de_juan(self):
+        self.modo("exigir")
+        bid = self.boleta()
+        self.assertIn("Solo Juan", self.negado(self.agente(f"{bid}\n{self.PROMPT}", nombre="Workflow")))
+        with open(os.path.join(self.estado, "permisos.json"), "w") as fh:
+            json.dump({"s1": {"escalera": self.ahora + 3600}}, fh)
+        self.assertEqual(self.agente(self.PROMPT, nombre="Workflow"), "")
+
+    def test_dos_hooks_con_la_misma_boleta_pasa_uno(self):
+        self.modo("exigir")
+        bid = self.boleta()
+        entrada = json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Agent",
+                              "tool_input": {"subagent_type": "explorador", "model": "haiku",
+                                             "prompt": f"{bid}\n{self.PROMPT}"},
+                              "session_id": "s1", "cwd": self.cwd})
+        procesos = [subprocess.Popen([sys.executable, AGENTE], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                     stderr=subprocess.PIPE, text=True, env=self.env) for _ in range(2)]
+        salidas = [p.communicate(entrada, timeout=30)[0].strip() for p in procesos]
+        self.assertEqual(sorted(bool(s) for s in salidas), [False, True], salidas)
+
+    # ── modos y fallos ──
+    def test_observar_no_niega_ni_consume(self):
+        bid = self.boleta()
+        self.assertEqual(self.agente(f"{bid}\n{self.PROMPT}"), "")
+        self.assertEqual(self.boletas()[bid]["usos"], [])
+        ctx = self.aviso(self.agente(self.PROMPT))
+        self.assertIn("agentes.py", ctx)
+        filas = self.filas("habria_negado")
+        self.assertEqual(len(filas), 1)
+        self.assertEqual(self.filas("negado"), [])
+
+    def test_escalera_roto_en_exigir_niega(self):
+        self.modo("exigir")
+        roto = os.path.join(self.tmp.name, "roto.py")
+        with open(roto, "w") as fh:
+            fh.write("def (:\n")
+        self.env["ESCALERA_PY"] = roto
+        self.assertIn("dañado", self.negado(self.agente(self.PROMPT)))
+
+    def test_escalera_roto_en_observar_deja_pasar(self):
+        roto = os.path.join(self.tmp.name, "roto.py")
+        with open(roto, "w") as fh:
+            fh.write("def (:\n")
+        self.env["ESCALERA_PY"] = roto
+        self.assertEqual(self.agente(self.PROMPT), "")
+
+    def test_tope_de_sonnet(self):
+        self.modo("exigir")
+        self.env["ESCALERA_TOPE_SONNET"] = "2"
+        bids = [self.boleta(peldanos=("nemotron", "haiku")) for _ in range(3)]
+        self.codex_intentado()
+        for bid in bids[:2]:
+            self.assertEqual(self.agente(f"{bid}\n{self.PROMPT}", modelo="sonnet"), "")
+        self.assertIn("Tope de 2", self.negado(self.agente(f"{bids[2]}\n{self.PROMPT}", modelo="sonnet")))
+
+    def test_apagar_la_compuerta_deja_pasar(self):
+        self.modo("exigir")
         apagar = os.path.join(self.env["CLAUDE_CONFIG_DIR"], "apagar-hooks")
         os.makedirs(apagar, exist_ok=True)
         open(os.path.join(apagar, "escalera-agentes"), "w").close()
-        self.assertEqual(self.agente(t), "")
-        self.assertEqual(self.saltos(), [])
+        self.assertEqual(self.agente(self.PROMPT), "")
 
-    def test_otras_herramientas_no_recuerdan(self):
-        t = self.transcripcion()
+    def test_exentos_no_pasan_por_la_compuerta(self):
+        self.modo("exigir")
+        self.assertEqual(self.agente(self.PROMPT, tipo="claude-code-guide"), "")
+        self.assertEqual(self.agente(self.PROMPT, tipo="web-fetch"), "")
+        self.assertEqual(self.filas(), [])
+
+    def test_otras_herramientas_no_pasan_por_la_compuerta(self):
+        self.modo("exigir")
         for nombre in ("Bash", "Read"):
             self.assertEqual(self.correr(AGENTE, {"hook_event_name": "PreToolUse", "tool_name": nombre,
-                                                  "tool_input": {}, "session_id": "s1", "cwd": self.cwd,
-                                                  "transcript_path": t}), "")
+                                                  "tool_input": {}, "session_id": "s1", "cwd": self.cwd}), "")
 
     def test_al_98_sigue_negando(self):
         self.claude(99)
-        self.negado(self.agente(self.transcripcion()))
+        self.negado(self.herramienta("Agent"))
 
 
 class Tiempo(Base):

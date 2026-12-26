@@ -51,6 +51,10 @@ MARGEN_REINICIO = 120  # segundos después de resets_at antes de probar
 PROVEEDORES = ("claude", "codex")
 MESES = "ene feb mar abr may jun jul ago sep oct nov dic".split()
 AVISOS_ENVIADOS = []  # (titulo, texto) de esta corrida; lo usan las pruebas
+TOPE_DIA = {"codex": 20, "claude": 20}  # puntos semanales que se pueden gastar en 24 h (ritmo)
+VENTANA_RITMO = 86400  # segundos
+TOLERANCIA_RITMO = 3600  # segundos: resets_at de la misma ventana
+HISTORIA_DIAS = 8
 
 
 # ── rutas ─────────────────────────────────────────────────────────────────────
@@ -497,6 +501,84 @@ def agotaria_antes(ventana, ahora):
     return ahora + (100 - ventana["usado"]) / ritmo < ventana["resets_at"]
 
 
+# ── ritmo: puntos gastados en 24 h ────────────────────────────────────────────
+def _semanal(lec):
+    """Ventana de mayor duración (la semanal en Codex y en Claude)."""
+    return max(lec["ventanas"].values(), key=lambda v: v["minutos"])
+
+
+def _tope_dia(proveedor):
+    try:
+        return float(os.environ.get("CUPOS_TOPE_DIA_%s" % proveedor.upper()) or TOPE_DIA[proveedor])
+    except ValueError:
+        return TOPE_DIA[proveedor]
+
+
+def _historia():
+    datos, _ = _leer_json(_ruta("historia.json"))
+    return datos if isinstance(datos, dict) else {}
+
+
+def _entradas_historia(historia, proveedor):
+    return [p for p in historia.get(proveedor, [])
+            if isinstance(p, list) and len(p) == 3 and all(isinstance(x, (int, float)) for x in p)]
+
+
+def _anotar_historia(lecturas, ahora):
+    """Suma [epoch, usado, resets_at] de la ventana semanal por proveedor y purga lo viejo."""
+    historia = _historia()
+    corte = ahora - HISTORIA_DIAS * 86400
+    for proveedor in PROVEEDORES:
+        lista = [p for p in _entradas_historia(historia, proveedor) if p[0] >= corte]
+        lec = lecturas.get(proveedor)
+        if lec and lec["conocido"] and lec["ventanas"]:
+            v = _semanal(lec)
+            lista.append([int(ahora), v["usado"], v["resets_at"]])
+        historia[proveedor] = lista
+    _escribir_json(_ruta("historia.json"), historia)
+
+
+def _permiso_vigente(proveedor, ahora):
+    """Permiso de Juan («permiso codex») en cualquier sesión, con su vencimiento en permisos.json."""
+    datos, _ = _leer_json(_ruta("permisos.json"))
+    if not isinstance(datos, dict):
+        return False
+    return any(isinstance(p, dict) and isinstance(p.get(proveedor), (int, float)) and p[proveedor] > ahora
+               for p in datos.values())
+
+
+def _ritmo(proveedor, ahora, lec):
+    """(ok, detalle): ok False si la ventana semanal gastó el tope del día. Sin dato, ok."""
+    if proveedor == "codex" and _permiso_vigente(proveedor, ahora):
+        return True, "permiso de Juan vigente"
+    if not lec["conocido"] or not lec["ventanas"]:
+        return True, "desconocido"
+    tope = _tope_dia(proveedor)
+    v = _semanal(lec)
+    actual = usado_efectivo(v, ahora)
+    inicio = v["resets_at"] - v["minutos"] * 60
+    if ahora - inicio < VENTANA_RITMO:
+        base = 0.0  # la ventana empezó hace menos de 24 h: todo lo gastado es de hoy
+    else:
+        puntos = [p for p in _entradas_historia(_historia(), proveedor)
+                  if ahora - VENTANA_RITMO <= p[0] <= ahora and abs(p[2] - v["resets_at"]) <= TOLERANCIA_RITMO]
+        if not puntos:
+            return True, "sin historia para la ventana"
+        base = min(puntos, key=lambda p: p[0])[1]
+    gastado = max(0.0, actual - base)
+    detalle = "gastó %.1f de %g puntos en 24 h" % (gastado, tope)
+    if gastado >= tope:
+        return False, detalle + " (tope del día alcanzado)"
+    return True, detalle
+
+
+def ritmo(proveedor, ahora=None):
+    """(ok, detalle): ¿se puede seguir mandando trabajo según lo gastado en las últimas 24 h?"""
+    _validar(proveedor)
+    ahora = ahora or time.time()
+    return _ritmo(proveedor, ahora, leer(proveedor))
+
+
 # ── interruptor ───────────────────────────────────────────────────────────────
 def _cargar_interruptor():
     datos, error = _leer_json(_ruta("interruptor.json"))
@@ -577,6 +659,8 @@ def disponible(proveedor, costo_estimado_pct=0, ahora=None, lectura=None):
     if st.get("forzado"):
         return True
     lec = lectura or leer(proveedor)
+    if proveedor == "codex" and not _ritmo(proveedor, ahora, lec)[0]:
+        return False
     if not lec["conocido"]:
         return True
     return _peor(lec, ahora)[2] + costo_estimado_pct < UMBRAL
@@ -587,7 +671,7 @@ def _cargar_avisos():
     datos, _ = _leer_json(_ruta("avisos.json"))
     if not isinstance(datos, dict):
         datos = {}
-    for clave in ("niveles", "desconocido"):
+    for clave in ("niveles", "desconocido", "ritmo"):
         if not isinstance(datos.get(clave), dict):
             datos[clave] = {}
     return datos
@@ -681,6 +765,20 @@ def _vigilar_uno(proveedor, lec, inter, avisos, ahora):
         _anotar(accion="aviso", proveedor=proveedor, ventana=n, nivel=nivel, usado=u, resets_at=v["resets_at"])
 
 
+def _vigilar_ritmo(proveedor, lec, avisos, ahora):
+    """Avisa una sola vez al alcanzar el tope del día y anota cuando vuelve a bajar."""
+    ok, detalle = _ritmo(proveedor, ahora, lec)
+    if ok:
+        if avisos["ritmo"].pop(proveedor, None) is not None:
+            _anotar(accion="ritmo_ok", proveedor=proveedor, motivo=detalle)
+        return
+    if proveedor not in avisos["ritmo"]:
+        avisos["ritmo"][proveedor] = detalle
+        avisar("Cupos: %s en tope del día" % _nombre(proveedor),
+               "Tope de ritmo: %s. No se manda más trabajo a %s hasta que baje." % (detalle, _nombre(proveedor)))
+        _anotar(accion="ritmo", proveedor=proveedor, motivo=detalle)
+
+
 def vigilar(ahora=None):
     """Una pasada del vigilante: lee, avisa, apaga y enciende."""
     ahora = ahora or time.time()
@@ -699,8 +797,11 @@ def vigilar(ahora=None):
         else:
             avisos.pop("interruptor_roto", None)
         _limpiar_agotado(ahora)
+        lecturas = {p: leer(p) for p in PROVEEDORES}
+        _anotar_historia(lecturas, ahora)
         for proveedor in PROVEEDORES:
-            _vigilar_uno(proveedor, leer(proveedor), inter, avisos, ahora)
+            _vigilar_ritmo(proveedor, lecturas[proveedor], avisos, ahora)
+            _vigilar_uno(proveedor, lecturas[proveedor], inter, avisos, ahora)
         avisos["niveles"] = {k: v for k, v in avisos["niveles"].items() if int(k.rsplit(":", 1)[1]) > ahora - 86400}
         _guardar_interruptor(inter)
         _escribir_json(_ruta("avisos.json"), avisos)
@@ -715,7 +816,9 @@ def estado(ahora=None, vivo=False):
         lec = leer(proveedor)
         if vivo and proveedor == "codex":
             lec = leer_codex_vivo() or lec
+        ritmo_ok, ritmo_detalle = _ritmo(proveedor, ahora, lec)
         salida["proveedores"][proveedor] = {"interruptor": _estado_prov(inter, proveedor), "lectura": lec,
+                                            "ritmo": ritmo_detalle, "ritmo_ok": ritmo_ok,
                                             "disponible": disponible(proveedor, ahora=ahora, lectura=lec)}
     return salida
 
@@ -741,6 +844,7 @@ def _texto_estado(e, ahora):
         if lec.get("plan"):
             fuente += ", plan " + str(lec["plan"])
         lineas.append("%s %s · %s" % (cab, " · ".join(partes), fuente))
+        lineas.append("        ritmo: %s" % d["ritmo"])
         if st["estado"] != "encendido" and st.get("motivo"):
             lineas.append("        motivo: %s" % st["motivo"])
     if e["interruptor_error"]:

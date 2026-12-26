@@ -279,6 +279,28 @@ persiste en Codex y puede abrirse con `codex://threads/<thread_id>`.
 Véanse la [referencia de controles de Claude Code](https://code.claude.com/docs/en/hooks)
 y la [ejecución no interactiva de Codex](https://developers.openai.com/codex/noninteractive/).
 
+## Escalera obligatoria (26-dic-2026)
+
+**Qué falló la noche del 25 al 26 de diciembre.** Cero inferencias locales y Codex de 0 a 98 % de la semana en 5 h 17 min.
+
+| Falla | Causa | Mecanismo |
+|---|---|---|
+| Nadie usó Nemotron | El hook solo recordaba. Además daba la escalera por cumplida con cualquier llamada `mcp__local__*` de toda la vida de la sesión, incluida `codex_delegar` | Boleta por encargo, emitida por una inferencia local real (`escalera.py`, `cupos-agente.py`) |
+| Se arrancó en Sonnet con una frase | El skill aceptaba «decirlo en una línea» | Se quitó la excepción; Sonnet exige que Haiku haya intentado |
+| Codex abrió 118 subagentes | El lanzador cargó `codex_delegar.py` del repositorio de trabajo, 21 cambios atrás, sin `agents.enabled=false` | Toda copia delega en la del kit; si aparece un subagente, se corta la tarea |
+| Codex se llamó sin pasar por Nemotron ni Haiku | `codex_delegar` no pedía nada, y dos programas propios de la sesión (`cx.py`, `codex_bg.py`) lo lanzaban por fuera | La misma boleta rige para `codex_delegar` (terra exige Haiku; sol exige terra; astra exige Sonnet) y el guardia niega los programas ajenos al kit que lo llamen |
+| El gasto no se veía | El registro sumaba solo la sesión directa | Se suma el árbol completo desde los registros de Codex |
+| Los avisos no frenaron | Solo avisaban hasta el 98 % | Tope de 12 M de tokens por tarea y de 20 puntos semanales en 24 h |
+| Se reportó algo que no pasó | La sesión contó la orden dada como hecho | `uso_real.py` lee los registros |
+
+**Modos.** `escalera.py modo observar` (de fábrica) anota lo que habría negado; `modo exigir` bloquea. Lo cambia Juan.
+
+**Permisos.** Solo cuentan si Juan los escribe como mensaje completo: «permiso escalera», «permiso codex», con horas opcionales («permiso codex 6 h»; 12 por defecto, 24 máximo). «quitar permisos» los cierra.
+
+**Comprobado.** 39 formas de saltarse el control, negadas; 17 órdenes de trabajo normal, admitidas. Con las 12.529 órdenes reales de tres días, habría negado 71 lanzamientos de `cx.py` y `codex_bg.py`; el resto de las negativas (51) son casi todas del desarrollo de este mismo kit. Con Claude sin cupo, a Codex solo se le pide el intento local.
+
+**Límites conocidos.** Codex real no se ha probado con estos topes (sin cupo hasta el 2 de enero). El guardia de Bash frena atajos, no a quien quiera engañarlo a propósito: un programa compilado o un texto cifrado pasarían. El cupo de Claude no se puede leer en vivo desde la app de escritorio; por eso su freno es la boleta y el tope de 12 agentes Sonnet por sesión en 24 h.
+
 ## Pruebas, en el mismo commit que cada pieza
 
 Todas usan rollouts y JSON de barra sintéticos; ninguna gasta cupo.

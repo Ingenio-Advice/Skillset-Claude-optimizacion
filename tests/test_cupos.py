@@ -35,6 +35,8 @@ class Base(unittest.TestCase):
             "CUPOS_REGISTRO": os.path.join(d, "registro.jsonl"),
             "CUPOS_SIN_AVISOS": "1",
             "CUPOS_SIN_APPSERVER": "1",
+            "CUPOS_TOPE_DIA_CODEX": "1000",  # estas pruebas miran el corte del 98 %, no el ritmo
+            "CUPOS_TOPE_DIA_CLAUDE": "1000",
         })
         cupos.AVISOS_ENVIADOS.clear()
         self.n = 0
@@ -294,3 +296,84 @@ class TestBarra(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRitmo(Base):
+    def setUp(self):
+        super().setUp()
+        os.environ.pop("CUPOS_TOPE_DIA_CODEX", None)  # tope real: 20 puntos en 24 h
+        os.environ.pop("CUPOS_TOPE_DIA_CLAUDE", None)
+
+    def _historia(self, datos):
+        os.makedirs(os.environ["CUPOS_DIR"], exist_ok=True)
+        with open(os.path.join(os.environ["CUPOS_DIR"], "historia.json"), "w") as fh:
+            json.dump(datos, fh)
+
+    def _permisos(self, datos):
+        os.makedirs(os.environ["CUPOS_DIR"], exist_ok=True)
+        with open(os.path.join(os.environ["CUPOS_DIR"], "permisos.json"), "w") as fh:
+            json.dump(datos, fh)
+
+    def test_ventana_recien_empezada_21_niega(self):
+        self.rollout(21, T0 + SEMANA - 3600)  # empezó hace 1 h
+        ok, detalle = cupos.ritmo("codex", ahora=T0)
+        self.assertFalse(ok)
+        self.assertIn("tope", detalle)
+        self.assertFalse(cupos.disponible("codex", ahora=T0))
+
+    def test_ventana_recien_empezada_19_pasa(self):
+        self.rollout(19, T0 + SEMANA - 3600)
+        self.assertTrue(cupos.ritmo("codex", ahora=T0)[0])
+        self.assertTrue(cupos.disponible("codex", ahora=T0))
+
+    def test_ventana_que_se_reinicia_no_arrastra_el_gasto_anterior(self):
+        R_viejo = T0 - 3600
+        self._historia({"codex": [[T0 - 7200, 90, R_viejo]]})
+        self.rollout(3, T0 + SEMANA - 3600)  # ventana nueva, empezada hace 1 h
+        self.assertTrue(cupos.ritmo("codex", ahora=T0)[0])
+
+    def test_ventana_vieja_resta_el_punto_de_hace_24_h(self):
+        R = T0 + 2 * 86400  # la ventana empezó hace 5 días
+        self._historia({"codex": [[T0 - 86400 + 100, 10, R], [T0 - 100, 35, R]]})
+        self.rollout(29, R)  # gastó 29 - 10 = 19 en 24 h
+        self.assertTrue(cupos.ritmo("codex", ahora=T0)[0])
+
+    def test_ventana_vieja_con_21_en_24_h_niega(self):
+        R = T0 + 2 * 86400
+        self._historia({"codex": [[T0 - 86400 + 100, 10, R], [T0 - 100, 35, R]]})
+        self.rollout(31, R)  # gastó 31 - 10 = 21 en 24 h
+        self.assertFalse(cupos.ritmo("codex", ahora=T0)[0])
+
+    def test_sin_lectura_es_ok_y_desconocido(self):
+        ok, detalle = cupos.ritmo("codex", ahora=T0)
+        self.assertTrue(ok)
+        self.assertEqual(detalle, "desconocido")
+
+    def test_permiso_vigente_pasa_y_vencido_no(self):
+        self.rollout(50, T0 + SEMANA - 3600)
+        self.assertFalse(cupos.ritmo("codex", ahora=T0)[0])
+        self._permisos({"sesion-x": {"codex": T0 + 3600}})
+        self.assertTrue(cupos.ritmo("codex", ahora=T0)[0])
+        self._permisos({"sesion-x": {"codex": T0 - 1}})
+        self.assertFalse(cupos.ritmo("codex", ahora=T0)[0])
+
+    def test_vigilar_guarda_historia_y_purga_a_los_8_dias(self):
+        self._historia({"codex": [[T0 - 9 * 86400, 5, T0 + SEMANA]]})
+        self.rollout(5, T0 + SEMANA)
+        cupos.vigilar(ahora=T0)
+        with open(os.path.join(os.environ["CUPOS_DIR"], "historia.json")) as fh:
+            puntos = json.load(fh)["codex"]
+        self.assertEqual(puntos, [[T0, 5, T0 + SEMANA]])
+
+    def test_aviso_del_tope_una_sola_vez(self):
+        self.rollout(25, T0 + SEMANA - 3600)
+        cupos.vigilar(ahora=T0)
+        cupos.vigilar(ahora=T0 + 60)
+        self.assertEqual(len([t for t, _ in cupos.AVISOS_ENVIADOS if "tope del día" in t]), 1)
+
+    def test_estado_muestra_el_ritmo(self):
+        self.rollout(25, T0 + SEMANA - 3600)
+        e = cupos.estado(ahora=T0)
+        self.assertFalse(e["proveedores"]["codex"]["ritmo_ok"])
+        self.assertIn("tope", e["proveedores"]["codex"]["ritmo"])
+        self.assertIn("ritmo:", cupos._texto_estado(e, T0))

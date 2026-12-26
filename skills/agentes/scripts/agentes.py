@@ -17,10 +17,12 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -62,6 +64,9 @@ _lock_log = threading.Lock()
 _lock_registro = threading.Lock()
 _lock_uso = threading.Lock()
 USO_CORRIDA = {}
+# Tokens de Nemotron de la tarea en curso, por hilo (cada subtarea corre en su propio hilo).
+_tl = threading.local()
+LIMITE_BOLETA_S = 150  # tope total del comando `boleta`; pasado, la causa es local_ocupado
 
 
 def log(msg):
@@ -87,6 +92,7 @@ def registrar(modelo, nivel, prompt_n, eval_n, segundos, tarea_id, costo=None, e
         "eval_count": int(eval_n or 0),
         "segundos": round(segundos, 2),
         "tarea_id": str(tarea_id),
+        "sesion": os.environ.get("CLAUDE_CODE_SESSION_ID", ""),
     }
     if costo is not None:
         fila["costo_usd"] = costo
@@ -148,12 +154,24 @@ def chat(mensajes, herramientas=None, json_fmt=False, tarea_id=""):
         cuerpo["tools"] = herramientas
     if json_fmt:
         cuerpo["format"] = "json"
+    timeout = 600
+    if CFG.get("limite_t"):  # comando `boleta`: el tiempo total no pasa del límite
+        restante = CFG["limite_t"] - time.time()
+        if restante <= 0:
+            raise TimeoutError("límite de tiempo de la boleta")
+        timeout = min(600, restante)
     t0 = time.time()
     with ranura():
-        data = _post_json(OLLAMA_URL + "/api/chat", cuerpo, timeout=600)
+        data = _post_json(OLLAMA_URL + "/api/chat", cuerpo, timeout=timeout)
     registrar(MODELO, "nemotron", data.get("prompt_eval_count"),
               data.get("eval_count"), time.time() - t0, tarea_id)
+    _tl.eval = _tokens_hilo() + int(data.get("eval_count") or 0)
     return data.get("message", {}) or {}
+
+
+def _tokens_hilo():
+    """eval_count de Nemotron acumulado en este hilo (las llamadas a chat de la tarea en curso)."""
+    return getattr(_tl, "eval", 0)
 
 
 def chat_json(mensajes, tarea_id=""):
@@ -478,6 +496,30 @@ def cargar_cupos():
         return mod
 
 
+_escalera_mod = None
+
+
+def cargar_escalera():
+    """Carga herramientas/escalera.py (boletas) con importlib. None si no está o no carga."""
+    global _escalera_mod
+    ruta = (os.environ.get("AGENTES_ESCALERA_PY") or os.environ.get("ESCALERA_PY")
+            or os.path.join(AQUI, "..", "..", "..", "herramientas", "escalera.py"))
+    ruta = os.path.realpath(ruta)
+    with _lock_carga:
+        if _escalera_mod is not None and getattr(_escalera_mod, "__file__", None) == ruta:
+            return _escalera_mod
+        if not os.path.isfile(ruta):
+            return None
+        try:
+            spec = importlib.util.spec_from_file_location("escalera_agentes", ruta)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+        except Exception:
+            return None
+        _escalera_mod = mod
+        return mod
+
+
 def peldano_disponible(proveedor, modelo):
     """(disponible, motivo). Pregunta a cupos.disponible(proveedor, costo_estimado(modelo)).
     Sin cupos.py o si falla, el cupo es desconocido y desconocido nunca apaga."""
@@ -507,6 +549,7 @@ def anotar_ruta(tarea_id, peldano, proveedor, modelo, accion, motivo=""):
         "modelo_ruta": modelo,
         "accion": accion,  # salto | intento | rechazo | resuelto | fin
         "privado": bool(CFG.get("privado")),
+        "sesion": os.environ.get("CLAUDE_CODE_SESSION_ID", ""),
     }
     if motivo:
         fila["motivo"] = str(motivo)[:300]
@@ -590,6 +633,7 @@ def resolver(sub_id, tarea, esquemas, funciones):
     peldaño pregunta al interruptor de cupos y salta el que esté apagado. Cada decisión queda
     en el registro (evento «ruta»)."""
     privado = bool(CFG.get("privado"))
+    _tl.eval = 0  # tokens de Nemotron de esta subtarea (el hilo puede venir de otra subtarea)
     respuesta, evidencia = subagente(tarea, sub_id, funciones, esquemas)
     log(f"[{sub_id}] nemotron respondió; verificando")
     ok, motivo = verificar(tarea, respuesta, sub_id, evidencia)
@@ -600,6 +644,7 @@ def resolver(sub_id, tarea, esquemas, funciones):
                 "proveedor": "local", "ok": True, "respuesta": respuesta}
     anotar_ruta(sub_id, "nemotron", "local", MODELO, "rechazo", motivo)
     previa, saltos = respuesta, []
+    intentados = ["nemotron"]  # peldaños que de verdad rechazaron o corrieron (para la boleta)
     for peldano, proveedor, modelo in escalera_activa():
         if privado and proveedor == "codex":
             anotar_ruta(sub_id, peldano, proveedor, modelo, "salto", "privado: nunca va a Codex")
@@ -617,6 +662,7 @@ def resolver(sub_id, tarea, esquemas, funciones):
             continue
         log(f"[{sub_id}] verificación falló ({motivo[:80]}); escala a {peldano}")
         anotar_ruta(sub_id, peldano, proveedor, modelo, "intento", por_que or motivo)
+        intentados.append(peldano)
         if proveedor == "claude":
             nueva = escalar_claude(peldano, tarea, previa, motivo, sub_id)
         else:
@@ -644,8 +690,25 @@ def resolver(sub_id, tarea, esquemas, funciones):
                       + motivo)
     log(f"[{sub_id}] sin verificación; marcada PARA_OPUS")
     anotar_ruta(sub_id, "opus", "claude", "opus", "fin", motivo)
+    boleta = _boleta_de_fallo(tarea, motivo, intentados)
     return {"id": sub_id, "tarea": tarea, "nivel_que_resolvió": "PARA_OPUS",
-            "proveedor": "opus", "ok": False, "respuesta": previa, "motivo": motivo}
+            "proveedor": "opus", "ok": False, "respuesta": previa, "motivo": motivo,
+            "boleta": boleta}
+
+
+def _boleta_de_fallo(tarea, motivo, peldanos):
+    """Boleta «fallo_local» para que un agente de Claude pueda correr tras el rechazo real de
+    Nemotron. Usa los tokens de Nemotron medidos en esta subtarea. None si no se puede emitir."""
+    E = cargar_escalera()
+    if E is None:
+        log("  sin boleta: escalera.py no carga")
+        return None
+    try:
+        return E.emitir(tarea, os.environ.get("CLAUDE_CODE_SESSION_ID", ""), "fallo_local",
+                        motivo=motivo, eval_count=_tokens_hilo(), peldanos=tuple(peldanos))
+    except (ValueError, OSError) as e:
+        log(f"  sin boleta: {type(e).__name__}: {str(e)[:120]}")
+        return None
 
 
 # ---------------------------------------------------------------- comandos
@@ -714,12 +777,67 @@ def cmd_tarea(args):
             "subtareas": [{"id": r["id"], "tarea": r["tarea"],
                            "nivel_que_resolvió": r["nivel_que_resolvió"],
                            "proveedor": r.get("proveedor"),
-                           "ok": r["ok"], "respuesta": r["respuesta"]} for r in resultados],
+                           "ok": r["ok"], "respuesta": r["respuesta"],
+                           "boleta": r.get("boleta")} for r in resultados],
             "tokens_por_modelo": USO_CORRIDA,
         }
         print(json.dumps(informe, ensure_ascii=False, indent=2))
     else:
         print(final)
+
+
+def cmd_boleta(args):
+    """Solo Nemotron, sin planificar ni subir. Si resuelve, no hace falta agente (código 0). Si no,
+    emite una boleta que el hook de agentes exige para lanzar un agente de Claude (código 10)."""
+    E = cargar_escalera()
+    if E is None:
+        print("escalera.py no carga: no se puede emitir boleta", file=sys.stderr)
+        return 1
+    encargo = args.texto
+    if len(E.palabras_significativas(encargo)) < E.MIN_PALABRAS:
+        print(f"Encargo demasiado corto: necesita al menos {E.MIN_PALABRAS} palabras de 5 letras "
+              "o más para que la boleta se pueda verificar.", file=sys.stderr)
+        return 2
+    CFG["max_pasos"] = 6
+    CFG["limite_t"] = time.time() + LIMITE_BOLETA_S
+    sesion = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    _tl.eval = 0
+    respuesta, motivo, ok, causa = "", "", False, None
+    try:
+        esquemas, funciones = herramientas_disponibles()
+        respuesta, evidencia = subagente(encargo, "boleta", funciones, esquemas)
+        ok, motivo = verificar(encargo, respuesta, "boleta", evidencia)
+    except (TimeoutError, socket.timeout):
+        causa = "local_ocupado"
+    except urllib.error.URLError as e:
+        causa = "local_ocupado" if isinstance(e.reason, (TimeoutError, socket.timeout)) else "local_caido"
+    except OSError:
+        causa = "local_caido"
+    finally:
+        CFG.pop("limite_t", None)
+    if causa is None and ok:
+        print(respuesta)
+        print("Resuelto en local: no hace falta agente")
+        return 0
+    causa = causa or "fallo_local"
+    hallazgos = respuesta[:3000] if causa == "fallo_local" else ""
+    try:
+        bid = E.emitir(encargo, sesion, causa, motivo=motivo, hallazgos=hallazgos,
+                       eval_count=_tokens_hilo(), peldanos=("nemotron",))
+    except (ValueError, OSError) as e:
+        print(f"No se emitió boleta: {e}", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps({"boleta": bid, "causa": causa, "motivo": motivo, "hallazgos": hallazgos},
+                         ensure_ascii=False, indent=2))
+    else:
+        print(f"Boleta: {bid} (causa: {causa})")
+        if motivo:
+            print(f"Motivo: {motivo}")
+        if hallazgos:
+            print(f"Hallazgos de Nemotron:\n{hallazgos}")
+        print(f"Pega {bid} y estos hallazgos en el prompt del agente.")
+    return 10
 
 
 def _leer_jsonl(ruta):
@@ -884,6 +1002,12 @@ def construir_parser():
     t.add_argument("texto")
     t.add_argument("--json", action="store_true", help="informe JSON por stdout")
     t.set_defaults(fn=cmd_tarea)
+
+    b = sub.add_parser("boleta", parents=[comun],
+                       help="solo Nemotron; si no resuelve, emite la boleta para un agente de Claude")
+    b.add_argument("texto")
+    b.add_argument("--json", action="store_true", help="resultado JSON por stdout")
+    b.set_defaults(fn=cmd_boleta)
 
     lo = sub.add_parser("lote", parents=[comun], help="procesa un JSONL ítem por ítem")
     lo.add_argument("archivo")
