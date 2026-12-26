@@ -473,9 +473,15 @@ class BoletaComando(unittest.TestCase):
         self.eval_n = 6
         self.error = None
         self.cuerpos = []
+        self.segundo = False  # el segundo modelo local corre y también falla; None: no está instalado
 
         def post(url, cuerpo, timeout):
             self.cuerpos.append(cuerpo)
+            if cuerpo.get("model") in ("qwen3:14b", "gpt-oss:20b"):
+                if self.segundo is None:
+                    raise urllib.error.HTTPError(url, 404, "sin modelo", {}, None)
+                self.verif = self.segundo
+                return {"message": {"content": "respuesta del segundo"}, "prompt_eval_count": 5, "eval_count": 7}
             if self.error is not None:
                 raise self.error
             if cuerpo.get("format") == "json":  # verificador
@@ -518,9 +524,39 @@ class BoletaComando(unittest.TestCase):
         self.assertEqual(codigo, 10)
         (bid, b), = self.boletas().items()
         self.assertEqual((b["causa"], b["sesion"]), ("fallo_local", "sesion-cmd"))
-        self.assertEqual(b["peldanos"], ["nemotron"])
+        self.assertEqual(b["peldanos"], ["nemotron", "gpt-oss"])
         self.assertIn(f"Pega {bid} y estos hallazgos", salida)
-        self.assertIn("respuesta de Nemotron", salida)
+        self.assertIn("respuesta del segundo", salida)
+
+    def modelos(self):
+        return [c["model"] for c in self.cuerpos if "messages" in c]
+
+    def test_gpt_oss_resuelve_lo_que_nemotron_no(self):
+        self.verif, self.segundo = False, True
+        codigo, salida, _ = self.correr()
+        self.assertEqual((codigo, self.boletas()), (0, {}))
+        self.assertIn("respuesta del segundo", salida)
+        self.assertIn("gpt-oss:20b", self.modelos())
+        self.assertEqual(self.cuerpos[-2], {"model": "gpt-oss:20b", "keep_alive": 0})  # libera la memoria
+        with open(agentes.REGISTRO, encoding="utf-8") as fh:
+            self.assertIn("gpt-oss", [json.loads(l)["nivel"] for l in fh])
+
+    def test_las_cuentas_van_a_qwen(self):
+        self.verif, self.ENCARGO = False, "calcular el presupuesto total de concreto sumando columnas, vigas y placas"
+        codigo, _, _ = self.correr()
+        self.assertEqual(codigo, 10)
+        self.assertIn("qwen3:14b", self.modelos())
+        self.assertNotIn("gpt-oss:20b", self.modelos())
+        (_, b), = self.boletas().items()
+        self.assertEqual(b["peldanos"], ["nemotron", "qwen3"])
+
+    def test_sin_segundo_modelo_la_boleta_lo_dice(self):
+        self.verif, self.segundo = False, None
+        codigo, salida, _ = self.correr()
+        self.assertEqual(codigo, 10)
+        self.assertIn("el segundo modelo local no pudo correr", salida)
+        (_, b), = self.boletas().items()
+        self.assertEqual(b["peldanos"], ["nemotron"])
 
     def test_nemotron_caido_emite_local_caido(self):
         self.error = urllib.error.URLError(ConnectionRefusedError("sin Ollama"))

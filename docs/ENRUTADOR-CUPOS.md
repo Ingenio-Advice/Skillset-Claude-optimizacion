@@ -293,6 +293,8 @@ y la [ejecución no interactiva de Codex](https://developers.openai.com/codex/no
 | Los avisos no frenaron | Solo avisaban hasta el 98 % | Tope de 12 M de tokens por tarea y de 20 puntos semanales en 24 h |
 | Se reportó algo que no pasó | La sesión contó la orden dada como hecho | `uso_real.py` lee los registros |
 
+**Los tres modelos locales.** Antes de dar la boleta intentan dos: Nemotron y, si falla, Qwen (cuentas) o GPT-OSS (lo demás). `agentes.py tarea` hace lo mismo antes de subir a Haiku; `lote` no, porque cambiar de modelo por cada ítem costaría minutos. Lo que la conversación principal calcula por su cuenta no pasa por aquí: el control ve herramientas, no razonamiento.
+
 **Modos.** `escalera.py modo observar` (de fábrica) anota lo que habría negado; `modo exigir` bloquea. Lo cambia Juan.
 
 **Permisos.** Solo cuentan si Juan los escribe como mensaje completo: «permiso escalera», «permiso codex», con horas opcionales («permiso codex 6 h»; 12 por defecto, 24 máximo). «quitar permisos» los cierra.

@@ -46,9 +46,9 @@ Si en la sesión existen `mcp__local__local_resumir`, `local_clasificar`, `local
 
 ## La escalera se exige con boletas
 
-Un agente de Claude (Agent o Task) y la herramienta `codex_delegar` solo se abren con una **boleta**: la prueba de que Nemotron intentó ese encargo de verdad y no pudo. Decir el motivo en una línea ya no basta.
+Un agente de Claude (Agent o Task) y la herramienta `codex_delegar` solo se abren con una **boleta**: la prueba de que los modelos locales intentaron ese encargo de verdad y no pudieron. Decir el motivo en una línea ya no basta.
 
-1. `python3 ~/.local/share/kit-cupos/skills/agentes/scripts/agentes.py boleta "<encargo>" --dir <repo>`. Si Nemotron lo resuelve, no hace falta agente. Si no, devuelve `BOL-…` y lo que encontró.
+1. `python3 ~/.local/share/kit-cupos/skills/agentes/scripts/agentes.py boleta "<encargo>" --dir <repo>`. Intenta Nemotron y, si falla, otro modelo local: Qwen si hay cuentas, GPT-OSS en lo demás. Puede tardar hasta 7 minutos: dale 600000 ms de `timeout`. Si alguno lo resuelve, no hace falta agente. Si no, devuelve `BOL-…` y lo que encontró.
 2. Pega la boleta y esos hallazgos en el prompt del agente, con el encargo escrito igual.
 3. La boleta sirve una vez por peldaño, 12 horas, en esta sesión y para ese encargo. Codex terra exige que Haiku ya lo haya intentado; sol exige terra; Sonnet exige Haiku y Codex; astra exige Sonnet. En `codex_delegar` la boleta va al comienzo de `tarea`.
 4. Si Ollama está caído u ocupado, el comando emite la boleta y lo anota.

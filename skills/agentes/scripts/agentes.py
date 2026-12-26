@@ -66,6 +66,13 @@ _lock_uso = threading.Lock()
 USO_CORRIDA = {}
 # Tokens de Nemotron de la tarea en curso, por hilo (cada subtarea corre en su propio hilo).
 _tl = threading.local()
+# Segundo intento local, antes de gastar cupo: Qwen en cuentas, GPT-OSS en lo demás.
+SEGUNDOS = {"qwen3": (os.environ.get("LOCAL_MODELO_CUENTAS", "qwen3:14b"), False),
+            "gpt-oss": (os.environ.get("LOCAL_MODELO_DESEMPATE", "gpt-oss:20b"), "low")}
+CUENTAS = re.compile(r"\b(cuentas?|calcul\w*|sum(?:a|as|ar|e)|total(?:es|iza\w*)?|liquida\w*|presupuest\w*|costos?|precios?"
+                     r"|cantidad(?:es)?|porcentajes?|intereses|iva|aiu|apus?|promedios?|aritm\w*)\b|\$\s?\d|\d\s?%", re.I)
+LIMITE_SEGUNDO_S = 240
+_lock_segundo = threading.Lock()  # estos modelos no caben de a dos en memoria
 LIMITE_BOLETA_S = 150  # tope total del comando `boleta`; pasado, la causa es local_ocupado
 
 
@@ -143,11 +150,12 @@ def _post_json(url, cuerpo, timeout):
 
 
 def chat(mensajes, herramientas=None, json_fmt=False, tarea_id=""):
+    nivel, (modelo, piensa) = getattr(_tl, "segundo", None) or ("nemotron", (MODELO, False))
     cuerpo = {
-        "model": MODELO,
+        "model": modelo,
         "messages": mensajes,
         "stream": False,
-        "think": False,
+        "think": piensa,
         "options": {"temperature": 0, "num_ctx": 8192},
     }
     if herramientas:
@@ -155,17 +163,19 @@ def chat(mensajes, herramientas=None, json_fmt=False, tarea_id=""):
     if json_fmt:
         cuerpo["format"] = "json"
     timeout = 600
-    if CFG.get("limite_t"):  # comando `boleta`: el tiempo total no pasa del límite
-        restante = CFG["limite_t"] - time.time()
+    limite = getattr(_tl, "limite_t", None) or CFG.get("limite_t")
+    if limite:  # comando `boleta` y segundo intento: el tiempo total no pasa del límite
+        restante = limite - time.time()
         if restante <= 0:
             raise TimeoutError("límite de tiempo de la boleta")
         timeout = min(600, restante)
     t0 = time.time()
     with ranura():
         data = _post_json(OLLAMA_URL + "/api/chat", cuerpo, timeout=timeout)
-    registrar(MODELO, "nemotron", data.get("prompt_eval_count"),
+    registrar(modelo, nivel, data.get("prompt_eval_count"),
               data.get("eval_count"), time.time() - t0, tarea_id)
-    _tl.eval = _tokens_hilo() + int(data.get("eval_count") or 0)
+    if nivel == "nemotron":
+        _tl.eval = _tokens_hilo() + int(data.get("eval_count") or 0)
     return data.get("message", {}) or {}
 
 
@@ -416,6 +426,30 @@ def verificar(tarea, respuesta, tarea_id, evidencia=""):
     return ok, str(datos.get("motivo", ""))
 
 
+def segundo_local(tarea, previa, motivo, tarea_id, funciones, esquemas):
+    """Otro modelo local intenta lo que Nemotron no pudo. (nombre, respuesta, ok, motivo), o None
+    si no pudo correr (no está instalado, Ollama caído o se pasó de tiempo)."""
+    nombre = "qwen3" if CUENTAS.search(tarea) else "gpt-oss"
+    encargo = (f"{tarea}\n\nUn intento anterior fue rechazado. Motivo: {motivo[:600]}\n"
+               f"Respuesta rechazada (puede tener errores):\n{previa[:2000]}")
+    with _lock_segundo:
+        _tl.segundo, _tl.limite_t = (nombre, SEGUNDOS[nombre]), time.time() + LIMITE_SEGUNDO_S
+        try:
+            respuesta, evidencia = subagente(encargo, f"{tarea_id}-{nombre}", funciones, esquemas)
+        except (OSError, ValueError) as e:
+            log(f"[{tarea_id}] {nombre} no pudo intentarlo: {type(e).__name__}")
+            return None
+        finally:
+            _tl.segundo = _tl.limite_t = None
+            with contextlib.suppress(Exception):  # libera la memoria para lo que sigue
+                _post_json(OLLAMA_URL + "/api/generate", {"model": SEGUNDOS[nombre][0], "keep_alive": 0}, timeout=10)
+    try:
+        ok, nuevo = verificar(tarea, respuesta, tarea_id, evidencia)
+    except OSError:
+        ok, nuevo = False, "no se pudo verificar"
+    return nombre, respuesta, ok, nuevo
+
+
 def escalar_claude(nivel, tarea, previa, motivo, tarea_id, extra=None):
     """Llama a Claude Code en modo no interactivo. Devuelve el texto o None si falla."""
     modelo = MODELOS_CLAUDE[nivel]
@@ -645,6 +679,15 @@ def resolver(sub_id, tarea, esquemas, funciones):
     anotar_ruta(sub_id, "nemotron", "local", MODELO, "rechazo", motivo)
     previa, saltos = respuesta, []
     intentados = ["nemotron"]  # peldaños que de verdad rechazaron o corrieron (para la boleta)
+    otro = segundo_local(tarea, previa, motivo, sub_id, funciones, esquemas) if CFG.get("segundo_local") else None
+    if otro:
+        nombre, respuesta, ok, motivo_otro = otro
+        anotar_ruta(sub_id, nombre, "local", SEGUNDOS[nombre][0], "resuelto" if ok else "rechazo", motivo_otro)
+        if ok:
+            return {"id": sub_id, "tarea": tarea, "nivel_que_resolvió": nombre,
+                    "proveedor": "local", "ok": True, "respuesta": respuesta}
+        intentados.append(nombre)
+        previa, motivo = respuesta or previa, motivo_otro or motivo
     for peldano, proveedor, modelo in escalera_activa():
         if privado and proveedor == "codex":
             anotar_ruta(sub_id, peldano, proveedor, modelo, "salto", "privado: nunca va a Codex")
@@ -767,6 +810,7 @@ def cmd_tarea(args):
         subs = [{"id": x["id"], "tarea": f"{x['tarea']}\n\n(Contexto, tarea general: {args.texto})"}
                 for x in subs]
     log(f"plan: {len(subs)} subtarea(s)")
+    CFG["segundo_local"] = True  # en `lote` no: cambiar de modelo por cada ítem costaría minutos
     esquemas, funciones = herramientas_disponibles()
     with concurrent.futures.ThreadPoolExecutor(max_workers=CFG["paralelo"]) as ex:
         resultados = list(ex.map(lambda s: resolver(s["id"], s["tarea"], esquemas, funciones), subs))
@@ -787,7 +831,8 @@ def cmd_tarea(args):
 
 
 def cmd_boleta(args):
-    """Solo Nemotron, sin planificar ni subir. Si resuelve, no hace falta agente (código 0). Si no,
+    """Solo modelos locales: Nemotron y, si falla, Qwen (cuentas) o GPT-OSS (lo demás), sin planificar
+    ni subir. Si resuelve alguno, no hace falta agente (código 0). Si no,
     emite una boleta que el hook de agentes exige para lanzar un agente de Claude (código 10)."""
     E = cargar_escalera()
     if E is None:
@@ -815,6 +860,12 @@ def cmd_boleta(args):
         causa = "local_caido"
     finally:
         CFG.pop("limite_t", None)
+    peldanos, segundo = ["nemotron"], None
+    if causa is None and not ok:
+        segundo = segundo_local(encargo, respuesta, motivo, "boleta", funciones, esquemas)
+        if segundo:
+            peldanos.append(segundo[0])
+            respuesta, ok, motivo = segundo[1] or respuesta, segundo[2], segundo[3] or motivo
     if causa is None and ok:
         print(respuesta)
         print("Resuelto en local: no hace falta agente")
@@ -823,19 +874,22 @@ def cmd_boleta(args):
     hallazgos = respuesta[:3000] if causa == "fallo_local" else ""
     try:
         bid = E.emitir(encargo, sesion, causa, motivo=motivo, hallazgos=hallazgos,
-                       eval_count=_tokens_hilo(), peldanos=("nemotron",))
+                       eval_count=_tokens_hilo(), peldanos=tuple(peldanos))
     except (ValueError, OSError) as e:
         print(f"No se emitió boleta: {e}", file=sys.stderr)
         return 1
     if args.json:
-        print(json.dumps({"boleta": bid, "causa": causa, "motivo": motivo, "hallazgos": hallazgos},
+        print(json.dumps({"boleta": bid, "causa": causa, "motivo": motivo, "hallazgos": hallazgos,
+                          "intentaron": peldanos if causa == "fallo_local" else []},
                          ensure_ascii=False, indent=2))
     else:
         print(f"Boleta: {bid} (causa: {causa})")
+        if causa == "fallo_local":
+            print("Intentaron: " + ", ".join(peldanos) + ("" if segundo else " (el segundo modelo local no pudo correr)"))
         if motivo:
             print(f"Motivo: {motivo}")
         if hallazgos:
-            print(f"Hallazgos de Nemotron:\n{hallazgos}")
+            print(f"Hallazgos del intento local:\n{hallazgos}")
         print(f"Pega {bid} y estos hallazgos en el prompt del agente.")
     return 10
 
@@ -1004,7 +1058,7 @@ def construir_parser():
     t.set_defaults(fn=cmd_tarea)
 
     b = sub.add_parser("boleta", parents=[comun],
-                       help="solo Nemotron; si no resuelve, emite la boleta para un agente de Claude")
+                       help="solo modelos locales; si no resuelve, emite la boleta para un agente de Claude")
     b.add_argument("texto")
     b.add_argument("--json", action="store_true", help="resultado JSON por stdout")
     b.set_defaults(fn=cmd_boleta)
