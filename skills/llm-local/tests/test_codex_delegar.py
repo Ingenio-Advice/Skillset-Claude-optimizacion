@@ -257,6 +257,10 @@ class CodexDelegar(Base):
         self.assertIn("DESVÍO:", llamada["stdin"])
         argv = llamada["argv"]
         self.assertIn("agents.enabled=false", argv)  # --disable multi_agent no los apaga
+        for clave in ("features.apps=false", "features.plugins=false",
+                      "model_auto_compact_token_limit=60000"):
+            self.assertIn(clave, argv)
+        self.assertIn("pocos pasos", llamada["stdin"])
         self.assertEqual(argv[-1], "-")
 
     def test_rechazo_de_codex_no_cuenta_como_exito(self):
@@ -516,12 +520,19 @@ class Vigilancia(Base):
         self.assertEqual(r["tokens"]["entrada"], 400)
         self.assertEqual(self._registro_propio()[-1]["subagentes"], 0)
 
-    def test_ritmo_niega_antes_de_lanzar(self):
+    def test_arranque_apaga_los_mcp_personales(self):
+        with open(os.path.join(self.tmp, "config.toml"), "w") as f:
+            f.write("[mcp_servers.local]\nx=1\n[mcp_servers.local.env]\n[mcp_servers.computer-use]\n")
+        with mock.patch.dict(os.environ, {"CODEX_HOME": self.tmp}):
+            con, sin = self.M._arranque_limpio(False), self.M._arranque_limpio(True)
+        self.assertEqual([c for c in con if c.startswith("mcp_")],
+                         ["mcp_servers.local.enabled=false", "mcp_servers.computer-use.enabled=false"])
+        self.assertFalse([c for c in sin if c.startswith("mcp_")])
+
+    def test_pasar_el_ritmo_del_dia_no_frena(self):
         escribir_rollout_limite(os.environ["CUPOS_CODEX_SESSIONS"], 25, int(time.time()) + SEMANA_S - 3600)
         r = self._delegar()
-        self.assertEqual(r["resultado"], "negado")
-        self.assertEqual(r["motivo"], "ritmo")
-        self.assertFalse(os.path.exists(self.log))  # no llegó a lanzar codex
+        self.assertEqual(r["resultado"], "ok", r.get("error"))
 
 
 SEMANA_S = 7 * 86400

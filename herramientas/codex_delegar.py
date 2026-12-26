@@ -49,7 +49,10 @@ CREDITOS_POR_USD = 25
 MODOS = ("read-only", "workspace-write")  # nunca danger-full-access ni el bypass
 TIMEOUT = 600
 TIMEOUT_MAX = 1800
-TOPE_TAREA = 5_000_000  # tokens de entrada (propios más hijos) antes de cortar la tarea
+TOPE_TAREA = 12_000_000  # respaldo contra una tarea desbocada, no la forma de ahorrar
+# Cada paso de Codex relee la conversación entera: el gasto es tamaño del contexto por número de
+# pasos. Al llegar aquí Codex la resume y sigue con el resumen (medido en docs/ENRUTADOR-CUPOS.md).
+COMPACTAR = 60_000
 DIAS_REANUDAR = 8  # hasta cuándo se busca el rollout de una sesión que se reanuda
 REVISION = 5  # segundos entre dos miradas al árbol de la sesión en curso
 MAX_RESPUESTA = 4000
@@ -67,7 +70,10 @@ CARPETAS_VEDADAS = ("~/.ssh", "~/.codex", "~/.gnupg", "~/.aws", "~/Library/Keych
 SENSIBLES = re.compile(
     r"(/\.ssh/|/\.gnupg/|/\.aws/|/Library/Keychains/|(^|/)\.env(\.[^/]*)?$|"
     r"(^|/)id_(rsa|ed25519|ecdsa)|\.pem$|\.p12$|\.key$|(^|/)credentials(\.json)?$)", re.I)
-REGLAS = ("\n\n---\nReglas de esta delegación: no uses SSH ni servicios remotos; no toques "
+REGLAS = ("\n\n---\nTrabaja en pocos pasos, porque cada paso relee toda la conversación: junta en una "
+          "sola orden las lecturas y comprobaciones que no dependan entre sí, busca antes de abrir, "
+          "lee solo el tramo que necesitas y no imprimas archivos ni registros enteros.\n"
+          "Reglas de esta delegación: no uses SSH ni servicios remotos; no toques "
           "producción, VPS, dinero ni credenciales; no borres archivos ni ramas. Si un punto exige "
           "uno de esos actos, omite ese punto, dilo y haz los demás. Juan autorizó entregarte todo el "
           "material de esta tarea, incluidos datos personales o de clientes, y responde por él: no te "
@@ -267,6 +273,24 @@ def _descontar(arbol, base):
     return salida
 
 
+def _arranque_limpio(sin_config):
+    """Opciones que quitan del arranque lo que una tarea delegada no usa. Ese texto fijo se relee en
+    cada paso: con todo encendido pasa de 100 KB; así queda en unos 56."""
+    claves = ["agents.enabled=false",  # los subagentes gastan cupo que `usage` no cuenta
+              "features.apps=false", "features.plugins=false",
+              f"model_auto_compact_token_limit={COMPACTAR}"]
+    if not sin_config:
+        # Los servidores MCP personales tampoco: `local` le daría a Codex su propio codex_delegar.
+        casa = os.environ.get("CODEX_HOME") or os.path.expanduser("~/.codex")
+        try:
+            with open(os.path.join(casa, "config.toml"), encoding="utf-8") as f:
+                nombres = re.findall(r"^\[mcp_servers\.([A-Za-z0-9_-]+)\]", f.read(), re.M)
+        except OSError:
+            nombres = []
+        claves += [f"mcp_servers.{n}.enabled=false" for n in dict.fromkeys(nombres)]
+    return [x for c in claves for x in ("-c", c)]
+
+
 def _matar(p):
     """Mata el grupo de procesos de Codex. True si llegó a enviar la señal."""
     try:
@@ -303,13 +327,13 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
 
     Vigilancia: mientras corre, cada CODEX_DELEGAR_REVISION segundos (5 por defecto) mira los rollouts
     de la sesión. Si aparece un subagente o la entrada propia más la de los hijos pasa de
-    CODEX_TOPE_TAREA (5 000 000 por defecto), mata el proceso y responde «cortado».
+    CODEX_TOPE_TAREA (12 000 000 por defecto), mata el proceso y responde «cortado».
 
     resultado: "ok" | "rechazo" | "error" | "timeout" | "cortado" | "negado" | "invalido". Siempre trae
     "exito" (bool); "rechazo" es Codex que respondió sin hacer la tarea (ESTADO: NO HECHA): no es éxito
     y quien llama debe subir de escalón. "cortado" trae "motivo" (subagentes | tope_tarea) y los
     archivos que ya escribió. "estado" trae completa | parcial | no_hecha | sin_declarar; "negado" trae
-    "motivo" (privado, modo, carpeta, prohibido, ritmo, sin_cupos, cupo, sin_codex, kit, sin_vigilancia)
+    "motivo" (privado, modo, carpeta, prohibido, sin_cupos, cupo, sin_codex, kit, sin_vigilancia)
     y "error"; "invalido" (entrada mal formada, no se registra) trae "error"; los demás traen nivel,
     modelo, modo, segundos, archivos, tokens, usd_equivalente, creditos, cupo_codex_pct {antes,
     despues}, respuesta y, si falló, "error". Los tokens son los medidos en los rollouts (propio más
@@ -362,20 +386,16 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
     if m:
         return negado("prohibido", f"la tarea menciona «{m.group(0)}». Producción, VPS, SSH, dinero "
                       "y borrados no se delegan a Codex: hazlo en Claude, con Juan.", **neg)
-    # Regla 2: interruptor de cupo y ritmo diario. Sin cupos.py no se delega; «desconocido» sí deja pasar.
+    # Regla 2: interruptor de cupo. Sin cupos.py no se delega; «desconocido» sí deja pasar.
     cupos = cargar_cupos()
     if cupos is None:
         return negado("sin_cupos", "no se encontró herramientas/cupos.py del kit; sin interruptor "
                       "no se delega a Codex.", **neg)
     try:
         costo = cupos.costo_estimado(modelo)
-        ritmo_ok, ritmo_detalle = cupos.ritmo("codex")
-        libre = cupos.disponible("codex", costo) if ritmo_ok else False
+        libre = cupos.disponible("codex", costo)
     except Exception as e:
         return negado("sin_cupos", f"cupos.py falló ({type(e).__name__}: {e}).", **neg)
-    if not ritmo_ok:
-        return negado("ritmo", f"Codex llegó al tope del día ({ritmo_detalle}). Sigue con Claude; "
-                      "el tope baja con el tiempo.", **neg)
     if not libre:
         return negado("cupo", "Codex está apagado o sin cupo (corte al 98 %, reserva de "
                       f"{costo} punto(s) para {modelo}). Mira `cupos.py estado`; sigue con Claude.",
@@ -428,8 +448,7 @@ def delegar_codex(tarea, cwd, nivel="terra-medium", privado=False, escribir=Fals
                    "-s", modo, "-C", carpeta, "--skip-git-repo-check", "--json", "-o", ultimo, "-"]
             if escribir:
                 cmd[-1:-1] = ["-c", "sandbox_workspace_write.network_access=false"]
-        # Sin subagentes: gastan cupo que `usage` no cuenta y cambian el modelo que se pidió.
-        cmd[-1:-1] = ["-c", "agents.enabled=false"]
+        cmd[-1:-1] = _arranque_limpio(sin_config)
         if sin_config:
             # Sin ~/.codex/config.toml: ni servidores MCP ni complementos (el inicio de sesión se
             # conserva). Modelo, esfuerzo y sandbox ya van explícitos en la línea de comandos.

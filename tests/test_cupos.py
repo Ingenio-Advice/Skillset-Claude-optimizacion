@@ -319,7 +319,7 @@ class TestRitmo(Base):
         ok, detalle = cupos.ritmo("codex", ahora=T0)
         self.assertFalse(ok)
         self.assertIn("tope", detalle)
-        self.assertFalse(cupos.disponible("codex", ahora=T0))
+        self.assertTrue(cupos.disponible("codex", ahora=T0))  # avisa, no frena
 
     def test_ventana_recien_empezada_19_pasa(self):
         self.rollout(19, T0 + SEMANA - 3600)

@@ -51,7 +51,7 @@ MARGEN_REINICIO = 120  # segundos después de resets_at antes de probar
 PROVEEDORES = ("claude", "codex")
 MESES = "ene feb mar abr may jun jul ago sep oct nov dic".split()
 AVISOS_ENVIADOS = []  # (titulo, texto) de esta corrida; lo usan las pruebas
-TOPE_DIA = {"codex": 20, "claude": 20}  # puntos semanales que se pueden gastar en 24 h (ritmo)
+TOPE_DIA = {"codex": 20, "claude": 20}  # puntos semanales en 24 h: al pasarlos se avisa
 VENTANA_RITMO = 86400  # segundos
 TOLERANCIA_RITMO = 3600  # segundos: resets_at de la misma ventana
 HISTORIA_DIAS = 8
@@ -573,7 +573,7 @@ def _ritmo(proveedor, ahora, lec):
 
 
 def ritmo(proveedor, ahora=None):
-    """(ok, detalle): ¿se puede seguir mandando trabajo según lo gastado en las últimas 24 h?"""
+    """(ok, detalle): ¿va dentro del gasto diario esperado? Solo informa; el corte es el del 98 %."""
     _validar(proveedor)
     ahora = ahora or time.time()
     return _ritmo(proveedor, ahora, leer(proveedor))
@@ -659,8 +659,6 @@ def disponible(proveedor, costo_estimado_pct=0, ahora=None, lectura=None):
     if st.get("forzado"):
         return True
     lec = lectura or leer(proveedor)
-    if proveedor == "codex" and not _ritmo(proveedor, ahora, lec)[0]:
-        return False
     if not lec["conocido"]:
         return True
     return _peor(lec, ahora)[2] + costo_estimado_pct < UMBRAL
@@ -774,8 +772,8 @@ def _vigilar_ritmo(proveedor, lec, avisos, ahora):
         return
     if proveedor not in avisos["ritmo"]:
         avisos["ritmo"][proveedor] = detalle
-        avisar("Cupos: %s en tope del día" % _nombre(proveedor),
-               "Tope de ritmo: %s. No se manda más trabajo a %s hasta que baje." % (detalle, _nombre(proveedor)))
+        avisar("Cupos: %s pasó el tope del día" % _nombre(proveedor),
+               "%s: %s. Sigue trabajando; a este paso la semana no alcanza." % (_nombre(proveedor), detalle))
         _anotar(accion="ritmo", proveedor=proveedor, motivo=detalle)
 
 

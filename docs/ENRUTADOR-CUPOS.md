@@ -290,10 +290,27 @@ y la [ejecución no interactiva de Codex](https://developers.openai.com/codex/no
 | Codex abrió 118 subagentes | El lanzador cargó `codex_delegar.py` del repositorio de trabajo, 21 cambios atrás, sin `agents.enabled=false` | Toda copia delega en la del kit; si aparece un subagente, se corta la tarea |
 | Codex se llamó sin pasar por Nemotron ni Haiku | `codex_delegar` no pedía nada, y dos programas propios de la sesión (`cx.py`, `codex_bg.py`) lo lanzaban por fuera | La misma boleta rige para `codex_delegar` (terra exige Haiku; sol exige terra; astra exige Sonnet) y el guardia niega los programas ajenos al kit que lo llamen |
 | El gasto no se veía | El registro sumaba solo la sesión directa | Se suma el árbol completo desde los registros de Codex |
-| Los avisos no frenaron | Solo avisaban hasta el 98 % | Tope de 5 M de tokens por tarea y de 20 puntos semanales en 24 h |
+| Los avisos no frenaron | Solo avisaban hasta el 98 % | Menos relectura por paso (abajo); de respaldo, 12 M de tokens por tarea y un aviso al gastar 20 puntos semanales en 24 h |
 | Se reportó algo que no pasó | La sesión contó la orden dada como hecho | `uso_real.py` lee los registros |
 
-**En qué se fue Codex.** De 1.111 M de tokens de entrada, 98,4 % fue contexto releído; texto nuevo, 17,8 M; respuestas, 3,2 M. Los subagentes pusieron 81 % del total. La mitad de las tareas directas gastó menos de 0,7 M y tres de cada cuatro menos de 1,9 M: por eso el tope es 5 M (habría cortado 12 de 79; con 12 M, solo 6). Una tarea que pase de ahí se parte.
+**En qué se fue Codex.** De 1.111 M de tokens de entrada, 98,4 % fue contexto releído; texto nuevo, 17,8 M; respuestas, 3,2 M. Los subagentes pusieron 81 % del total. Fueron 11.634 pasos, con unos 276 tokens escritos y 95.000 releídos en cada uno. Lo releído, en tokens:
+
+| Origen | Sesiones directas | Subagentes |
+|---|---|---|
+| Arranque fijo (instrucciones, herramientas, complementos) | 43 % | 37 % |
+| Salidas de comandos que se quedaban en la conversación | 41 % | 44 % |
+| Lo que Codex mismo escribió y razonó | 12 % | 17 % |
+| Imágenes (estimado a 1.500 tokens cada una), encargo y otros | 4 % | 3 % |
+
+**Cómo se optimiza.** El gasto es tamaño del contexto por número de pasos, y `codex_delegar.py` ataca los dos:
+
+- Arranque limpio: sin complementos, apps, servidores MCP personales ni subagentes. Pasa de 102 KB a unos 56.
+- Resumen automático a los 60.000 tokens (`COMPACTAR`), en vez de arrastrar la conversación hasta más de 150.000.
+- El encargo le pide agrupar lecturas y comprobaciones en pocos pasos y no volcar archivos enteros.
+
+Simulación de esa noche con los mismos pasos: de 1.114 M a unos 475 M (−57 %). Con las tarifas de la API como peso (lo releído vale la vigésima parte de lo nuevo), el ahorro estimado es de cerca de un tercio; cómo pesa ChatGPT Pro cada parte no se conoce. Se probó recortar las salidas de comandos a 4.000 y 2.500 tokens y se descartó: no ahorra si hay que volver a pedirlas. La tarea más grande quedaría en 10,8 M; por eso el tope de respaldo es 12 M y no corta trabajo normal.
+
+Prueba con el Codex instalado (0.180.0-alpha.5.1) contra un servidor falso local, 14 pasos iguales: 1,20 M antes y 0,64 M ahora, con dos resúmenes y sin herramientas de subagentes. El servicio real de OpenAI hace el resumen por otra vía; queda por ver su calidad en una tarea larga.
 
 **Los tres modelos locales.** Antes de dar la boleta intentan dos: Nemotron y, si falla, Qwen (cuentas) o GPT-OSS (lo demás). `agentes.py tarea` hace lo mismo antes de subir a Haiku; `lote` no, porque cambiar de modelo por cada ítem costaría minutos. Lo que la conversación principal calcula por su cuenta no pasa por aquí: el control ve herramientas, no razonamiento.
 
@@ -303,7 +320,7 @@ y la [ejecución no interactiva de Codex](https://developers.openai.com/codex/no
 
 **Comprobado.** 39 formas de saltarse el control, negadas; 17 órdenes de trabajo normal, admitidas. Con las 12.529 órdenes reales de tres días, habría negado 71 lanzamientos de `cx.py` y `codex_bg.py`; el resto de las negativas (51) son casi todas del desarrollo de este mismo kit. Con Claude sin cupo, a Codex solo se le pide el intento local.
 
-**Límites conocidos.** Codex real no se ha probado con estos topes (sin cupo hasta el 2 de enero). El guardia de Bash frena atajos, no a quien quiera engañarlo a propósito: un programa compilado o un texto cifrado pasarían. El cupo de Claude no se puede leer en vivo desde la app de escritorio; por eso su freno es la boleta y el tope de 12 agentes Sonnet por sesión en 24 h.
+**Límites conocidos.** El Codex instalado solo se ha probado contra un servidor falso; con el servicio de OpenAI, desde el 2 de enero, cuando vuelva el cupo. El guardia de Bash frena atajos, no a quien quiera engañarlo a propósito: un programa compilado o un texto cifrado pasarían. El cupo de Claude no se puede leer en vivo desde la app de escritorio; por eso su freno es la boleta y el tope de 12 agentes Sonnet por sesión en 24 h.
 
 ## Pruebas, en el mismo commit que cada pieza
 
