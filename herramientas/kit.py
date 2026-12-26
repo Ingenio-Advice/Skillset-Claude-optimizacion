@@ -542,6 +542,7 @@ def doctor(como_json=False):
     for c in man.get("componentes", []):
         _doctor_componente(fila, kit, c)
     _doctor_copias_viejas(fila, kit)
+    _doctor_escalera(fila, kit)
     _doctor_barra_viva(fila)
     inter_ok = _doctor_interruptor(fila)
     _doctor_codex(fila, kit, inter_ok)
@@ -703,6 +704,37 @@ def _doctor_copias_viejas(fila, kit):
     if n:
         fila(MAL, "Hooks duplicados", "%d apuntan a una copia vieja del kit" % n,
              "python3 %s --aplicar" % shlex.quote(os.path.join(kit, "herramientas", "instalar_relevo.py")))
+
+
+def _doctor_escalera(fila, kit):
+    """Modo del control de la escalera y repositorio de trabajo atrasado frente al kit."""
+    try:
+        modo = _leer_json(os.path.join(_cupos_dir(), "escalera.json")).get("modo")
+    except (OSError, ValueError, AttributeError):
+        modo = None
+    exige = "python3 %s modo exigir" % shlex.quote(os.path.join(kit, "herramientas", "escalera.py"))
+    if modo == "exigir":
+        fila(OK, "Escalera obligatoria", "exigir: sin boleta local no se abre un agente de Claude")
+    else:
+        fila(AV, "Escalera obligatoria", "observar: anota los saltos, pero no los bloquea", exige)
+    apagados = [n for n in ("cupos-agente", "escalera-agentes", "escalera-guardia")
+                if os.path.exists(os.path.join(_claude_dir(), "apagar-hooks", n))]
+    if apagados:
+        fila(MAL, "Escalera apagada", "hay archivo de apagado: %s" % ", ".join(apagados),
+             "bórralo de %s" % os.path.join(_claude_dir(), "apagar-hooks"))
+    # El 25-dic-2026 un lanzador usó este repositorio, 21 cambios atrás, y Codex corrió sin topes.
+    repo = _repo()
+    viejos = []
+    for rel in ("herramientas/codex_delegar.py", "herramientas/cupos.py", "skills/agentes/scripts/agentes.py"):
+        try:
+            with open(os.path.join(repo, rel), "rb") as a, open(os.path.join(kit, rel), "rb") as b:
+                if a.read() != b.read():
+                    viejos.append(os.path.basename(rel))
+        except OSError:
+            continue
+    if viejos:
+        fila(AV, "Repositorio distinto del kit", "%s: %s" % (repo, ", ".join(viejos)),
+             "ponlo al día con main; nada debe ejecutarse desde ahí")
 
 
 def _doctor_barra_viva(fila):

@@ -279,6 +279,53 @@ persiste en Codex y puede abrirse con `codex://threads/<thread_id>`.
 Véanse la [referencia de controles de Claude Code](https://code.claude.com/docs/en/hooks)
 y la [ejecución no interactiva de Codex](https://developers.openai.com/codex/noninteractive/).
 
+## Escalera obligatoria (26-dic-2026)
+
+**Qué falló la noche del 25 al 26 de diciembre.** Cero inferencias locales y Codex de 0 a 98 % de la semana en 5 h 17 min.
+
+| Falla | Causa | Mecanismo |
+|---|---|---|
+| Nadie usó Nemotron | El hook solo recordaba. Además daba la escalera por cumplida con cualquier llamada `mcp__local__*` de toda la vida de la sesión, incluida `codex_delegar` | Boleta por encargo, emitida por una inferencia local real (`escalera.py`, `cupos-agente.py`) |
+| Se arrancó en Sonnet con una frase | El skill aceptaba «decirlo en una línea» | Se quitó la excepción; Sonnet exige que Haiku haya intentado |
+| Codex abrió 118 subagentes | El lanzador cargó `codex_delegar.py` del repositorio de trabajo, 21 cambios atrás, sin `agents.enabled=false` | Toda copia delega en la del kit; si aparece un subagente, se corta la tarea |
+| Codex se llamó sin pasar por Nemotron ni Haiku | `codex_delegar` no pedía nada, y dos programas propios de la sesión (`cx.py`, `codex_bg.py`) lo lanzaban por fuera | La misma boleta rige para `codex_delegar` (terra exige Haiku; sol exige terra; astra exige Sonnet) y el guardia niega los programas ajenos al kit que lo llamen |
+| El gasto no se veía | El registro sumaba solo la sesión directa | Se suma el árbol completo desde los registros de Codex |
+| Los avisos no frenaron | Solo avisaban hasta el 98 % | Menos relectura por paso (abajo); de respaldo, 12 M de tokens por tarea y un aviso al gastar 20 puntos semanales en 24 h |
+| Se reportó algo que no pasó | La sesión contó la orden dada como hecho | `uso_real.py` lee los registros |
+
+**En qué se fue Codex.** De 1.111 M de tokens de entrada, 98,4 % fue contexto releído; texto nuevo, 17,8 M; respuestas, 3,2 M. Los subagentes pusieron 81 % del total. Fueron 11.634 pasos, con unos 276 tokens escritos y 95.000 releídos en cada uno. Lo releído, en tokens:
+
+| Origen | Sesiones directas | Subagentes |
+|---|---|---|
+| Arranque fijo (instrucciones, herramientas, complementos) | 43 % | 37 % |
+| Salidas de comandos que se quedaban en la conversación | 41 % | 44 % |
+| Lo que Codex mismo escribió y razonó | 12 % | 17 % |
+| Imágenes (estimado a 1.500 tokens cada una), encargo y otros | 4 % | 3 % |
+
+**Cómo se optimiza.** El gasto es tamaño del contexto por número de pasos, y `codex_delegar.py` ataca los dos:
+
+- Arranque limpio: sin complementos, apps, servidores MCP personales ni subagentes. Pasa de 102 KB a unos 56.
+- Resumen automático a los 60.000 tokens (`COMPACTAR`), en vez de arrastrar la conversación hasta más de 150.000.
+- El encargo le pide agrupar lecturas y comprobaciones en pocos pasos y no volcar archivos enteros.
+
+Simulación de esa noche con los mismos pasos: de 1.114 M a unos 475 M (−57 %). Con las tarifas de la API como peso (lo releído vale la vigésima parte de lo nuevo), el ahorro estimado es de cerca de un tercio; cómo pesa ChatGPT Pro cada parte no se conoce. Se probó recortar las salidas de comandos a 4.000 y 2.500 tokens y se descartó: no ahorra si hay que volver a pedirlas. La tarea más grande quedaría en 10,8 M; por eso el tope de respaldo es 12 M y no corta trabajo normal.
+
+Prueba con el Codex instalado (0.180.0-alpha.5.1) contra un servidor falso local, 14 pasos iguales: 1,20 M antes y 0,64 M ahora, con dos resúmenes y sin herramientas de subagentes. El servicio real de OpenAI hace el resumen por otra vía; queda por ver su calidad en una tarea larga.
+
+**Los tres modelos locales.** Antes de dar la boleta intentan dos: Nemotron y, si falla, Qwen (cuentas) o GPT-OSS (lo demás). `agentes.py tarea` hace lo mismo antes de subir a Haiku; `lote` no, porque cambiar de modelo por cada ítem costaría minutos. Lo que la conversación principal calcula por su cuenta no pasa por aquí: el control ve herramientas, no razonamiento.
+
+**Las cuentas las revisa el código.** En la primera prueba real (26 de diciembre, 8:25) Qwen planteó bien un presupuesto, falló la última multiplicación (29.655.625 en vez de 29.699.513) y el modelo verificador lo aprobó. Ahora los agentes locales tienen `calcular`, una calculadora exacta, y `aritmetica.py` rehace cada operación «a × b = c» de la respuesta: si una no da, se rechaza sin preguntarle a ningún modelo y Qwen recibe el resultado correcto para rehacerla una vez. Eso no basta: en una segunda prueba Nemotron olvidó los 23 días de una nómina con todas las operaciones exactas. Por eso, en `boleta` y `tarea`, una cuenta con cifras la hacen Nemotron y Qwen por separado y solo vale si llegan al mismo valor; si no, sube a Haiku con los dos resultados. El precio es tiempo: entre uno y cuatro minutos por cuenta. `lote` no lo hace: ahí solo se rehacen las operaciones escritas.
+
+**Ollama colgado.** En esa misma prueba Ollama se quedó 10 minutos cargando Nemotron después de soltar GPT-OSS. La verificación se corta a los 60 s y se repite una vez.
+
+**Modos.** `escalera.py modo observar` (de fábrica) anota lo que habría negado; `modo exigir` bloquea. Lo cambia Juan.
+
+**Permisos.** Solo cuentan si Juan los escribe como mensaje completo: «permiso escalera», «permiso codex», con horas opcionales («permiso codex 6 h»; 12 por defecto, 24 máximo). «quitar permisos» los cierra.
+
+**Comprobado.** 39 formas de saltarse el control, negadas; 17 órdenes de trabajo normal, admitidas. Con las 12.529 órdenes reales de tres días, habría negado 71 lanzamientos de `cx.py` y `codex_bg.py`; el resto de las negativas (51) son casi todas del desarrollo de este mismo kit. Con Claude sin cupo, a Codex solo se le pide el intento local.
+
+**Límites conocidos.** El Codex instalado solo se ha probado contra un servidor falso; con el servicio de OpenAI, desde el 2 de enero, cuando vuelva el cupo. El guardia de Bash frena atajos, no a quien quiera engañarlo a propósito: un programa compilado o un texto cifrado pasarían. El cupo de Claude no se puede leer en vivo desde la app de escritorio; por eso su freno es la boleta y el tope de 12 agentes Sonnet por sesión en 24 h.
+
 ## Pruebas, en el mismo commit que cada pieza
 
 Todas usan rollouts y JSON de barra sintéticos; ninguna gasta cupo.

@@ -215,6 +215,20 @@ class TestDoctor(Base):
         for clave in ("KIT_DIR", "CUPOS_DIR", "CLAUDE_CONFIG_DIR", "KIT_LAUNCHAGENTS_DIR", "KIT_CODEX_HOME"):
             self.assertFalse(os.path.exists(self.env[clave]), clave)
 
+    def test_modo_de_la_escalera(self):
+        self.crear_origen()
+        self.kit("actualizar")
+        self.assertIn("⚠ Escalera obligatoria: observar", self.kit("doctor", ok=1).stdout)
+        os.makedirs(self.env["CUPOS_DIR"], exist_ok=True)
+        with open(os.path.join(self.env["CUPOS_DIR"], "escalera.json"), "w") as fh:
+            json.dump({"modo": "exigir"}, fh)
+        apagar = os.path.join(self.env["CLAUDE_CONFIG_DIR"], "apagar-hooks")
+        os.makedirs(apagar)
+        open(os.path.join(apagar, "cupos-agente"), "w").close()
+        sal = self.kit("doctor", ok=1).stdout
+        self.assertIn("✓ Escalera obligatoria: exigir", sal)
+        self.assertIn("✗ Escalera apagada", sal)
+
     def test_todo_instalado(self):
         self.crear_origen()
         self.codex_falso()

@@ -18,6 +18,9 @@
     "hooks/_cupos.py",
     "hooks/cupos-agente.py",
     "hooks/cupos-turno.py",
+    "hooks/escalera-guardia.py",
+    "herramientas/escalera.py",
+    "herramientas/uso_real.py",
     "launchd/co.ingenio.vigilante-cupos.plist",
     "skills/agentes",
     "skills/llm-local"

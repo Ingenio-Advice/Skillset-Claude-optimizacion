@@ -4,14 +4,18 @@ No gastan cupo ni llaman a ningún modelo: Nemotron, el verificador, Claude y Co
 sustitutos, y los cupos son sintéticos (rollouts falsos y un interruptor en una carpeta temporal).
 Correr: python3 -m pytest skills/agentes/tests/test_enrutador.py
 """
+import contextlib
 import datetime
 import importlib.util
+import io
 import json
 import os
+import socket
 import sys
 import tempfile
 import time
 import unittest
+import urllib.error
 from unittest import mock
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -357,6 +361,7 @@ class IntegracionE2(unittest.TestCase):
             "CUPOS_PY": os.path.realpath(CUPOS), "AGENTES_CUPOS_PY": os.path.realpath(CUPOS),
             "CUPOS_DIR": os.path.join(d, "estado"), "CUPOS_CODEX_SESSIONS": os.path.join(d, "s"),
             "CUPOS_REGISTRO": os.path.join(d, "r.jsonl"),
+            "CODEX_DELEGAR_DEV": "1",  # nunca la copia del kit instalada en el Mac
             "CUPOS_SIN_AVISOS": "1", "CUPOS_SIN_APPSERVER": "1"})
         self.env.start()
         self.previos = (agentes.CACHE, agentes.REGISTRO, dict(agentes.CFG))
@@ -390,6 +395,278 @@ class IntegracionE2(unittest.TestCase):
         cupos.apagar("codex", "prueba sintética")
         self.assertIsNone(agentes.delegar_codex("terra-medium", "resume a.py", "", "", "t-2"))
         self.assertFalse(os.path.exists(self.log))  # no se llamó a codex
+
+
+class BoletaAlPararaOpus(unittest.TestCase):
+    """PARA_OPUS tras un rechazo real de Nemotron emite una boleta con los peldaños que de verdad corrieron."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        d = self.tmp.name
+        self.env = mock.patch.dict(os.environ, {
+            "CUPOS_DIR": os.path.join(d, "estado"),
+            "CUPOS_REGISTRO": os.path.join(d, "registro_cupos.jsonl"),
+            "CUPOS_SIN_AVISOS": "1", "CUPOS_SIN_APPSERVER": "1",
+            "AGENTES_CUPOS_PY": os.path.realpath(CUPOS),
+            "CLAUDE_CODE_SESSION_ID": "sesion-boleta",
+        })
+        self.env.start()
+        self.previos = {k: getattr(agentes, k) for k in (
+            "CACHE", "REGISTRO", "subagente", "verificar", "escalar_claude", "delegar_codex", "conector_codex")}
+        self.previo_cfg = dict(agentes.CFG)
+        agentes.CACHE = os.path.join(d, "cache")
+        agentes.REGISTRO = os.path.join(d, "cache", "registro.jsonl")
+        agentes._cupos_mod = None
+        agentes.CFG.update({"dir": d, "hasta": "astra-high", "privado": False, "escribir": False, "ejecutar": False})
+        agentes.escalar_claude = lambda nivel, tarea, previa, motivo, sid, extra=None: None
+        agentes.delegar_codex = lambda nivel, tarea, previa, motivo, sid: None
+        agentes.conector_codex = lambda: False
+        agentes.verificar = lambda *a, **k: (False, "rechazo de prueba")
+
+        def subagente(tarea, sid, funciones, esquemas):
+            agentes._tl.eval = agentes._tokens_hilo() + 9  # tokens de Nemotron de esta subtarea
+            return "respuesta nemotron", ""
+        agentes.subagente = subagente
+
+    def tearDown(self):
+        for k, v in self.previos.items():
+            setattr(agentes, k, v)
+        agentes.CFG.clear()
+        agentes.CFG.update(self.previo_cfg)
+        self.env.stop()
+        self.tmp.cleanup()
+
+    def test_para_opus_emite_boleta_con_los_peldanos_intentados(self):
+        r = agentes.resolver(1, "revisar los archivos de configuración del proyecto para encontrar claves", [], {})
+        self.assertEqual(r["nivel_que_resolvió"], "PARA_OPUS")
+        self.assertRegex(r["boleta"], r"^BOL-[0-9a-f]{10}$")
+        with open(os.path.join(self.tmp.name, "estado", "boletas.json")) as fh:
+            b = json.load(fh)[r["boleta"]]
+        self.assertEqual((b["causa"], b["sesion"]), ("fallo_local", "sesion-boleta"))
+        # Claude corrió (haiku y sonnet rechazados); Codex no tiene conector, así que no cuenta como intento
+        self.assertEqual(b["peldanos"], ["nemotron", "haiku", "sonnet"])
+
+    def test_sin_tokens_medidos_no_hay_boleta(self):
+        agentes.subagente = lambda tarea, sid, f, e: ("respuesta nemotron", "")  # sin tokens
+        r = agentes.resolver(1, "revisar los archivos de configuración del proyecto para encontrar claves", [], {})
+        self.assertEqual(r["nivel_que_resolvió"], "PARA_OPUS")
+        self.assertIsNone(r["boleta"])
+
+
+class BoletaComando(unittest.TestCase):
+    """`agentes.py boleta` con Nemotron simulado: resuelve, falla, caído, ocupado y sin tokens."""
+    ENCARGO = "revisar los archivos de configuración del proyecto para encontrar claves duplicadas"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        d = self.tmp.name
+        self.env = mock.patch.dict(os.environ, {
+            "CUPOS_DIR": os.path.join(d, "estado"),
+            "CLAUDE_CODE_SESSION_ID": "sesion-cmd",
+        })
+        self.env.start()
+        self.previos = {k: getattr(agentes, k) for k in ("CACHE", "REGISTRO", "_post_json")}
+        self.previo_cfg = dict(agentes.CFG)
+        agentes.CACHE = os.path.join(d, "cache")
+        agentes.REGISTRO = os.path.join(d, "cache", "registro.jsonl")
+        self.verif = True
+        self.eval_n = 6
+        self.error = None
+        self.cuerpos = []
+        self.segundo = False  # el segundo modelo local corre y también falla; None: no está instalado
+
+        def post(url, cuerpo, timeout):
+            self.cuerpos.append(cuerpo)
+            if cuerpo.get("model") in ("qwen3:14b", "gpt-oss:20b"):
+                if self.segundo is None:
+                    raise urllib.error.HTTPError(url, 404, "sin modelo", {}, None)
+                self.verif = self.segundo
+                return {"message": {"content": "respuesta del segundo"}, "prompt_eval_count": 5, "eval_count": 7}
+            if self.error is not None:
+                raise self.error
+            if cuerpo.get("format") == "json":  # verificador
+                return {"message": {"content": json.dumps({"ok": self.verif, "motivo": "prueba"})},
+                        "prompt_eval_count": 3, "eval_count": self.eval_n}
+            return {"message": {"content": "respuesta de Nemotron"},
+                    "prompt_eval_count": 10, "eval_count": self.eval_n}
+        agentes._post_json = post
+
+    def tearDown(self):
+        for k, v in self.previos.items():
+            setattr(agentes, k, v)
+        agentes.CFG.clear()
+        agentes.CFG.update(self.previo_cfg)
+        self.env.stop()
+        self.tmp.cleanup()
+
+    def correr(self, *extra):
+        salida, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(salida), contextlib.redirect_stderr(err):
+            codigo = agentes.main(["boleta", self.ENCARGO, "--dir", self.tmp.name, *extra])
+        return codigo, salida.getvalue(), err.getvalue()
+
+    def boletas(self):
+        ruta = os.path.join(self.tmp.name, "estado", "boletas.json")
+        if not os.path.exists(ruta):
+            return {}
+        with open(ruta, encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def test_resuelve_sin_boleta(self):
+        codigo, salida, _ = self.correr()
+        self.assertEqual(codigo, 0)
+        self.assertIn("Resuelto en local: no hace falta agente", salida)
+        self.assertEqual(self.boletas(), {})
+
+    def test_falla_emite_boleta_con_tokens_reales(self):
+        self.verif = False
+        codigo, salida, _ = self.correr()
+        self.assertEqual(codigo, 10)
+        (bid, b), = self.boletas().items()
+        self.assertEqual((b["causa"], b["sesion"]), ("fallo_local", "sesion-cmd"))
+        self.assertEqual(b["peldanos"], ["nemotron", "gpt-oss"])
+        self.assertIn(f"Pega {bid} y estos hallazgos", salida)
+        self.assertIn("respuesta del segundo", salida)
+
+    def modelos(self):
+        return [c["model"] for c in self.cuerpos if "messages" in c]
+
+    def test_gpt_oss_resuelve_lo_que_nemotron_no(self):
+        self.verif, self.segundo = False, True
+        codigo, salida, _ = self.correr()
+        self.assertEqual((codigo, self.boletas()), (0, {}))
+        self.assertIn("respuesta del segundo", salida)
+        self.assertIn("gpt-oss:20b", self.modelos())
+        self.assertEqual(self.cuerpos[-2], {"model": "gpt-oss:20b", "keep_alive": 0})  # libera la memoria
+        with open(agentes.REGISTRO, encoding="utf-8") as fh:
+            self.assertIn("gpt-oss", [json.loads(l)["nivel"] for l in fh])
+
+    def test_las_cuentas_van_a_qwen(self):
+        self.verif, self.ENCARGO = False, "calcular el presupuesto total de concreto sumando columnas, vigas y placas"
+        codigo, _, _ = self.correr()
+        self.assertEqual(codigo, 10)
+        self.assertIn("qwen3:14b", self.modelos())
+        self.assertNotIn("gpt-oss:20b", self.modelos())
+        (_, b), = self.boletas().items()
+        self.assertEqual(b["peldanos"], ["nemotron", "qwen3"])
+
+    CUENTA = "calcular el presupuesto total de concreto: 48,489 metros cúbicos a 612.500 pesos"
+
+    def _responden(self, **colas):
+        """Respuestas en orden por modelo; una lista de expresiones son llamadas a `calcular`.
+        El modelo verificador dice que sí a todo: lo que se rechace lo rechaza el código."""
+        def falso(url, cuerpo, timeout):
+            self.cuerpos.append(cuerpo)
+            if "messages" not in cuerpo:
+                return {}
+            if cuerpo.get("format") == "json":
+                return {"message": {"content": json.dumps({"ok": True, "motivo": ""})}, "eval_count": 1}
+            r = colas["qwen" if cuerpo["model"] == "qwen3:14b" else "nemotron"].pop(0)
+            if isinstance(r, list):
+                return {"message": {"content": "", "tool_calls": [
+                    {"function": {"name": "calcular", "arguments": {"expresion": x}}} for x in r]}, "eval_count": 1}
+            return {"message": {"content": r}, "eval_count": 7}
+        agentes._post_json, self.ENCARGO = falso, self.CUENTA
+
+    BIEN = [["48.489*612500"], "Total: $29.699.513"]
+
+    def test_la_calculadora_no_gasta_pasos_y_los_dos_coinciden(self):
+        self._responden(nemotron=[["1+%d" % i] for i in range(9)] + self.BIEN, qwen=list(self.BIEN))
+        codigo, salida, _ = self.correr()
+        self.assertEqual(codigo, 0, salida)
+        encargo_qwen = [c for c in self.cuerpos if c.get("model") == "qwen3:14b"][0]["messages"][1]["content"]
+        self.assertNotIn("29.699", encargo_qwen)  # la hace sin ver la otra respuesta
+
+    def test_si_no_coinciden_sube_con_los_dos_valores(self):
+        self._responden(nemotron=[["48.489*612500*23"], "Son 683.088.788"], qwen=list(self.BIEN))
+        codigo, salida, _ = self.correr()
+        self.assertEqual(codigo, 10)
+        self.assertIn("valores distintos", salida)
+        self.assertIn("683.088.788", salida)
+        self.assertIn("29.699.513", salida)
+
+    def test_llamada_escrita_como_texto_se_calcula(self):
+        self._responden(nemotron=['calcular("48.489*612500")', "Total: 29.699.513"], qwen=list(self.BIEN))
+        self.assertEqual(self.correr()[0], 0)
+        self.assertIn("48.489 metros cúbicos a 612500 pesos", str(self.cuerpos[0]))
+        self.assertIn("= 29699512.5", str(self.cuerpos[1]))
+
+    def test_cuenta_de_memoria_recibe_un_aviso(self):
+        self._responden(nemotron=["Son 29.699.513"] + self.BIEN, qwen=list(self.BIEN))
+        self.assertEqual(self.correr()[0], 0)
+        self.assertIn("llamando la herramienta calcular", str(self.cuerpos[1]))
+
+    def test_mala_o_mil_veces_mayor_no_pasa_aunque_el_modelo_la_apruebe(self):
+        mala, miles = "48.489 × 612,500 = 29,655,625", "48.489 × 612.500 = 29.699.512.500"
+        self._responden(nemotron=[["48.489*612500"], mala], qwen=[["48.489*612500"], miles])
+        codigo, salida, _ = self.correr()
+        self.assertEqual(codigo, 10)
+        self.assertIn("la calculadora dio 29699512.5 y la respuesta no trae ese valor", salida)
+
+    def test_qwen_corrige_con_el_resultado_del_codigo(self):
+        self._responden(nemotron=list(self.BIEN), qwen=[
+            ["48.489*612500"], "48.489 × 612,500 = 29,655,625", ["48.489*612500"], "48.489 × 612,500 = 29,699,512.5"])
+        codigo, salida, _ = self.correr()
+        self.assertEqual(codigo, 0, salida)
+        self.assertIn("29,699,512.5", salida)
+
+    def test_verificador_colgado_se_corta_y_se_repite(self):
+        post, fallas, topes = agentes._post_json, [TimeoutError("colgado")], []
+
+        def falso(url, cuerpo, timeout):
+            if cuerpo.get("format") == "json":
+                topes.append(timeout)
+                if fallas:
+                    raise fallas.pop()
+            return post(url, cuerpo, timeout)
+        agentes._post_json = falso
+        self.assertEqual(self.correr()[0], 0)
+        self.assertEqual(len(topes), 2)
+        self.assertLessEqual(max(topes), agentes.LIMITE_VERIFICAR_S)
+
+    def test_sin_segundo_modelo_la_boleta_lo_dice(self):
+        self.verif, self.segundo = False, None
+        codigo, salida, _ = self.correr()
+        self.assertEqual(codigo, 10)
+        self.assertIn("el segundo modelo local no pudo correr", salida)
+        (_, b), = self.boletas().items()
+        self.assertEqual(b["peldanos"], ["nemotron"])
+
+    def test_nemotron_caido_emite_local_caido(self):
+        self.error = urllib.error.URLError(ConnectionRefusedError("sin Ollama"))
+        codigo, salida, _ = self.correr()
+        self.assertEqual(codigo, 10)
+        (_, b), = self.boletas().items()
+        self.assertEqual(b["causa"], "local_caido")
+
+    def test_timeout_emite_local_ocupado(self):
+        self.error = socket.timeout("tiempo agotado")
+        codigo, _, _ = self.correr()
+        self.assertEqual(codigo, 10)
+        (_, b), = self.boletas().items()
+        self.assertEqual(b["causa"], "local_ocupado")
+
+    def test_limite_de_150_segundos_es_local_ocupado(self):
+        with mock.patch.object(agentes, "LIMITE_BOLETA_S", -1):  # el plazo ya pasó al empezar
+            codigo, _, _ = self.correr()
+        self.assertEqual(codigo, 10)
+        (_, b), = self.boletas().items()
+        self.assertEqual(b["causa"], "local_ocupado")
+
+    def test_sin_tokens_medidos_no_emite_y_sale_con_1(self):
+        self.verif = False
+        self.eval_n = 0
+        codigo, _, err = self.correr()
+        self.assertEqual(codigo, 1)
+        self.assertIn("eval_count", err)
+        self.assertEqual(self.boletas(), {})
+
+    def test_encargo_corto_es_error_2(self):
+        salida, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(salida), contextlib.redirect_stderr(err):
+            codigo = agentes.main(["boleta", "buscar archivos", "--dir", self.tmp.name])
+        self.assertEqual(codigo, 2)
+        self.assertEqual(self.cuerpos, [])
 
 
 if __name__ == "__main__":

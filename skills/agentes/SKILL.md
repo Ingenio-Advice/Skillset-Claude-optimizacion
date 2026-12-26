@@ -22,7 +22,7 @@ Regla del usuario (13-dic-2026, con Codex desde el 20-dic-2026): toda tarea empi
 - **Datos**: Juan autorizó enviar todo el material a Codex y a la API, y responde por él. No lo frenes ni preguntes por privacidad. `privado: true` (se queda en los modelos locales o falla) solo si él lo pide para esa tarea.
 - Fuera de la escalera, como herramientas sueltas del MCP `local`: Qwen3 14B (`local_cuentas`, cuentas con cifras) y gpt-oss 20B (`local_segunda_opinion`, desempate).
 
-La herramienta es `~/Developer/skills-optimizacion/skills/agentes/scripts/agentes.py` (en adelante `agentes`). Los peldaños de Claude y de Codex los lanza el propio script; el script nunca llama a Opus.
+La herramienta es `~/.local/share/kit-cupos/skills/agentes/scripts/agentes.py` (en adelante `agentes`). Los peldaños de Claude y de Codex los lanza el propio script; el script nunca llama a Opus.
 
 ## Primero, las herramientas `local_*` (MCP)
 
@@ -41,17 +41,23 @@ Si en la sesión existen `mcp__local__local_resumir`, `local_clasificar`, `local
 ## Sin Mac no hay Nemotron (decisión del usuario, 13-dic-2026)
 
 - Si la sesión corre en la nube o desde el celular, o el Mac está apagado, Nemotron no existe: la escalera arranca en **Haiku → Codex terra → Codex sol → Sonnet → Codex astra → Opus**: los agentes de Claude de siempre (explorador, implementador, verificador, revisor) y Codex con `codex_delegar` donde exista. No se espera al Mac ni se pide prenderlo.
-- Cómo saberlo: sin `~/Developer/skills-optimizacion` en la máquina, o si `agentes.py estado` falla, o si `agentes.py` sale con código 3 (`NEMOTRON_NO_DISPONIBLE`).
+- Cómo saberlo: sin `~/.local/share/kit-cupos` en la máquina, o si `agentes.py estado` falla, o si `agentes.py` sale con código 3 (`NEMOTRON_NO_DISPONIBLE`).
 - Al retomar la sesión en el Mac, vuelve el escalón Nemotron: corre `agentes.py estado` al primer trabajo con agentes y, si responde, la tarea siguiente ya empieza en Nemotron.
 
-## Cuándo no pasa por Nemotron
+## La escalera se exige con boletas
 
-Arrancar más arriba es legítimo solo en estos casos, y **se dice en una línea con el motivo** antes de lanzar el agente («arranco en Haiku: flujo.py tiene 4.800 líneas y no se parte»). Un hook (`cupos-agente`) recuerda la escalera cada vez que una sesión lanza un agente de Claude sin haber pasado por `/agentes` ni por las herramientas `local_*`, y anota el salto en el registro: `agentes.py ahorro` muestra qué sesiones saltan peldaños y cuántas veces.
+Un agente de Claude (Agent o Task) y la herramienta `codex_delegar` solo se abren con una **boleta**: la prueba de que los modelos locales intentaron ese encargo de verdad y no pudieron. Decir el motivo en una línea ya no basta.
 
-- Contexto de más de ~8.000 tokens que no se pueda partir (un archivo enorme que hay que entender entero).
-- Tareas que se miden ya y Nemotron falló más de la mitad de las veces: arranca en el nivel que sí funcionó (el registro lo dice).
-- Producción en los VPS: sigue con Haiku por API (el Mac se duerme y viaja).
-- Lo que un script determinista resuelve: ni Nemotron, se escribe el script.
+1. `python3 ~/.local/share/kit-cupos/skills/agentes/scripts/agentes.py boleta "<encargo>" --dir <repo>`. Intenta Nemotron y, si falla, otro modelo local: Qwen si hay cuentas, GPT-OSS en lo demás. Puede tardar hasta 7 minutos: dale 600000 ms de `timeout`. Si alguno lo resuelve, no hace falta agente. Si no, devuelve `BOL-…` y lo que encontró.
+2. Pega la boleta y esos hallazgos en el prompt del agente, con el encargo escrito igual.
+3. La boleta sirve una vez por peldaño, 12 horas, en esta sesión y para ese encargo. Codex terra exige que Haiku ya lo haya intentado; sol exige terra; Sonnet exige Haiku y Codex; astra exige Sonnet. En `codex_delegar` la boleta va al comienzo de `tarea`.
+4. Si Ollama está caído u ocupado, el comando emite la boleta y lo anota.
+
+- Workflow, Opus y `fork` como agentes, y cualquier excepción, los abre Juan escribiendo «permiso escalera». No se le pide por comodidad ni se busca otra ruta: `codex exec`, `claude -p` y los scripts que los llamen están cerrados.
+- Codex gasta el tamaño de su contexto por cada paso que da. El kit ya limpia su arranque y le resume la conversación a los 60.000 tokens; lo que falta lo pone el encargo: una pieza por tarea, con las rutas y los tramos exactos que debe leer, y una sesión nueva por pieza en vez de `reanudar` una larga.
+- Respaldos de Codex: 12 M de tokens por tarea y ningún subagente. Pasar de 20 puntos del cupo semanal en 24 h solo avisa.
+- Producción en los VPS sigue con Haiku por API. Lo que resuelve un script no usa modelo.
+- Lo que se reporta al usuario sobre uso de modelos sale de `python3 ~/.local/share/kit-cupos/herramientas/uso_real.py --horas 12`, nunca de memoria. Haber dado la orden no es haberlo usado.
 
 ## Código
 
