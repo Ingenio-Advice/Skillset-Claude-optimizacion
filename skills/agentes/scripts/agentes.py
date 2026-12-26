@@ -45,6 +45,8 @@ ESCALERA = [
 ]
 PELDANOS = ["nemotron"] + [p for p, _, _ in ESCALERA]
 AQUI = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, AQUI)
+import aritmetica  # noqa: E402  (vive al lado de este archivo)
 MAX_SUBTAREAS = 6
 LIMITE_TEXTO = 12000
 LIMITE_SALIDA_CMD = 8000
@@ -67,11 +69,14 @@ USO_CORRIDA = {}
 # Tokens de Nemotron de la tarea en curso, por hilo (cada subtarea corre en su propio hilo).
 _tl = threading.local()
 # Segundo intento local, antes de gastar cupo: Qwen en cuentas, GPT-OSS en lo demás.
-SEGUNDOS = {"qwen3": (os.environ.get("LOCAL_MODELO_CUENTAS", "qwen3:14b"), False),
+SEGUNDOS = {"qwen3": (os.environ.get("LOCAL_MODELO_CUENTAS", "qwen3:14b"), True),
             "gpt-oss": (os.environ.get("LOCAL_MODELO_DESEMPATE", "gpt-oss:20b"), "low")}
 CUENTAS = re.compile(r"\b(cuentas?|calcul\w*|sum(?:a|as|ar|e)|total(?:es|iza\w*)?|liquida\w*|presupuest\w*|costos?|precios?"
                      r"|cantidad(?:es)?|porcentajes?|intereses|iva|aiu|apus?|promedios?|aritm\w*)\b|\$\s?\d|\d\s?%", re.I)
 LIMITE_SEGUNDO_S = 240
+PIDE_CUENTA = re.compile(r"\b(calcul\w*|liquid(?:a|ar|e|en)|sum(?:a|ar|e|en)|totaliz\w*|promedi(?:a|ar|e)|cu[aá]nto)\b", re.I)
+MAX_CALCULOS = 25  # usos de la calculadora por intento: son instantáneos y no gastan pasos
+LIMITE_VERIFICAR_S = 60  # Ollama se cuelga a veces al cambiar de modelo: se corta y se repite una vez
 _lock_segundo = threading.Lock()  # estos modelos no caben de a dos en memoria
 LIMITE_BOLETA_S = 150  # tope total del comando `boleta`; pasado, la causa es local_ocupado
 
@@ -156,7 +161,7 @@ def chat(mensajes, herramientas=None, json_fmt=False, tarea_id=""):
         "messages": mensajes,
         "stream": False,
         "think": piensa,
-        "options": {"temperature": 0, "num_ctx": 8192},
+        "options": {"temperature": 0, "num_ctx": 16384 if nivel == "qwen3" else 8192},
     }
     if herramientas:
         cuerpo["tools"] = herramientas
@@ -331,6 +336,9 @@ def herramientas_disponibles():
                           "ruta": prop("string", "Carpeta o archivo donde buscar")}, ["patron"]),
         "buscar_web": (t_buscar_web, "Busca en la web; devuelve 5 resultados.",
                        {"consulta": prop("string", "Términos de búsqueda")}, ["consulta"]),
+        "calcular": (aritmetica.calcular, "Calculadora exacta: + - * / y paréntesis.",
+                     {"expresion": prop("string", "Números sin separador de miles y con punto "
+                                        "decimal, p. ej. 48.489*612500")}, ["expresion"]),
         "leer_web": (t_leer_web, "Descarga una página web y devuelve su texto.",
                      {"url": prop("string", "Dirección completa http(s)://")}, ["url"]),
     }
@@ -384,21 +392,45 @@ def sistema_subagente(esquemas):
         "Si la subtarea pide cambiar archivos o correr comandos, HAZLO con escribir_archivo y "
         "ejecutar (lee antes el archivo, escribe el contenido completo, y vuelve a correr la "
         "prueba hasta que pase); no respondas que se requiere hacerlo. No inventes: si no "
-        "encuentras algo, dilo. Cuando termines, contesta con el resultado y la evidencia "
+        "encuentras algo, dilo. Toda operación se hace con calcular, nunca de memoria, y se escribe "
+        "en la respuesta en una línea como «a × b = c». Cuando termines, contesta con el resultado y la evidencia "
         "(salida de comandos, líneas leídas, URL) sin llamar más herramientas."
     )
+
+
+def con_cifras(tarea):
+    """Una cuenta cuyos datos vienen en el encargo: pasa por la calculadora y la hacen dos modelos.
+    En `lote` no aplica (sin segundo modelo): ahí solo se rehacen las operaciones escritas."""
+    return bool(CFG.get("segundo_local") and PIDE_CUENTA.search(tarea)) and len(re.findall(r"\d[\d.,]*", tarea)) >= 2
 
 
 def subagente(tarea, tarea_id, funciones, esquemas):
     mensajes = [{"role": "system", "content": sistema_subagente(esquemas)},
                 {"role": "user", "content": tarea}]
-    evidencia = []
-    for _ in range(CFG["max_pasos"]):
+    evidencia, pasos, calculos, avisado = [], 0, 0, False
+    while pasos < CFG["max_pasos"]:
         msg = chat(mensajes, herramientas=esquemas, tarea_id=tarea_id)
         mensajes.append(msg)
         llamadas = msg.get("tool_calls") or []
+        escritas = aritmetica.llamadas_en_texto(msg.get("content")) if not llamadas and con_cifras(tarea) else []
+        if escritas and calculos < MAX_CALCULOS:  # Nemotron a veces escribe la llamada como texto: se hace igual
+            calculos += len(escritas)
+            hechas = "\n".join(aritmetica.calcular(e) for e in escritas[:MAX_CALCULOS])
+            evidencia.append(f"[calcular]\n{hechas}")
+            mensajes.append({"role": "user", "content": f"Resultados de calcular:\n{hechas}\nSigue con lo que falte "
+                             "de la cuenta; si ya está completa, contesta con el resultado final en una frase."})
+            continue
+        if not llamadas and con_cifras(tarea) and "calcular" in funciones and not calculos and not avisado:
+            avisado = True
+            mensajes.append({"role": "user", "content": "Haz cada operación llamando la herramienta calcular "
+                             "(no la escribas como texto) y contesta después con el resultado final."})
+            pasos += 1
+            continue
         if not llamadas:
             return (msg.get("content") or "").strip(), recortar("\n\n".join(evidencia), 7000)
+        de_calculo = sum(c.get("function", {}).get("name") == "calcular" for c in llamadas)
+        calculos += de_calculo
+        pasos += not (de_calculo == len(llamadas) and calculos <= MAX_CALCULOS)
         for c in llamadas:
             fn = c.get("function", {})
             nombre = fn.get("name", "")
@@ -409,7 +441,16 @@ def subagente(tarea, tarea_id, funciones, esquemas):
 
 
 def verificar(tarea, respuesta, tarea_id, evidencia=""):
-    """Nemotron juzga si la respuesta cumple la subtarea. Devuelve (ok, motivo)."""
+    """La aritmética la revisa el código; lo demás lo juzga Nemotron. Devuelve (ok, motivo)."""
+    if CUENTAS.search(tarea):
+        errores, _ = aritmetica.revisar(respuesta)
+        if errores:
+            return False, "aritmética equivocada: " + "; ".join(errores[:5])
+        calculado = aritmetica.ultimo_calculado(evidencia)
+        if calculado is None and con_cifras(tarea):
+            return False, "hizo la cuenta de memoria, sin la calculadora"
+        if calculado is not None and not aritmetica.aparece(calculado, respuesta):
+            return False, f"la calculadora dio {aritmetica._decimal(calculado)} y la respuesta no trae ese valor"
     mensajes = [
         {"role": "system", "content": (
             f"Hoy es {time.strftime('%Y-%m-%d')}. Eres un verificador estricto. Decides si la RESPUESTA cumple la SUBTAREA "
@@ -419,23 +460,70 @@ def verificar(tarea, respuesta, tarea_id, evidencia=""):
             "están en ella. Responde solo JSON: {\"ok\": true|false, \"motivo\": \"...\"}.")},
         {"role": "user", "content": f"SUBTAREA:\n{tarea}\n\nEVIDENCIA:\n{evidencia or '(ninguna)'}\n\nRESPUESTA:\n{respuesta}"},
     ]
-    datos = chat_json(mensajes, tarea_id=f"verif-{tarea_id}")
+    previo = getattr(_tl, "limite_t", None)
+    tope = previo or CFG.get("limite_t") or float("inf")
+    for intento in (1, 2):
+        _tl.limite_t = min(tope, time.time() + LIMITE_VERIFICAR_S)
+        try:
+            datos = chat_json(mensajes, tarea_id=f"verif-{tarea_id}")
+            break
+        except OSError:  # incluye el tiempo agotado
+            if intento == 2 or time.time() >= tope:
+                raise
+        finally:
+            _tl.limite_t = previo
     if not isinstance(datos, dict):
         return False, "verificador devolvió JSON inválido"
     ok = datos.get("ok") is True or str(datos.get("ok")).lower() == "true"
     return ok, str(datos.get("motivo", ""))
 
 
+def en_local(tarea, tarea_id, funciones, esquemas):
+    """Nemotron y, si hace falta, el segundo modelo local. (respuesta, ok, motivo, segundo|None).
+
+    Una cuenta con cifras siempre la hacen los dos por separado y solo vale si coinciden: la
+    calculadora asegura las operaciones, pero no que el planteamiento esté completo."""
+    if con_cifras(tarea):
+        tarea = aritmetica.sin_miles(tarea) + "\n(Las cifras ya van sin separador de miles y con punto decimal.)"
+    respuesta, evidencia = subagente(tarea, tarea_id, funciones, esquemas)
+    ok, motivo = verificar(tarea, respuesta, tarea_id, evidencia)
+    if not CFG.get("segundo_local") or (ok and not con_cifras(tarea)):
+        return respuesta, ok, motivo, None
+    CFG.pop("limite_t", None)  # el tope de `boleta` es para Nemotron; el segundo trae el suyo
+    cuenta = con_cifras(tarea)
+    otro = segundo_local(tarea, "" if cuenta else respuesta, "" if cuenta else motivo, tarea_id, funciones, esquemas)
+    if not cuenta:
+        return (otro[1] or respuesta, otro[2], otro[3] or motivo, otro) if otro else (respuesta, ok, motivo, None)
+    ambas = f"Nemotron:\n{respuesta}" + (f"\n\nQwen:\n{otro[1]}" if otro else "")
+    if not otro:
+        return ambas, False, "la cuenta la hizo un solo modelo local; falta una segunda que coincida", None
+    valor = aritmetica.ultimo_calculado(evidencia)
+    # Si los dos coinciden y las operaciones dan, el modelo verificador no tiene veto.
+    if valor is not None and aritmetica.aparece(valor, otro[1]) and not aritmetica.revisar(otro[1])[0]:
+        return otro[1], True, "", otro
+    return ambas, False, (otro[3] if not otro[2] else "los dos modelos locales llegaron a valores distintos"), otro
+
+
 def segundo_local(tarea, previa, motivo, tarea_id, funciones, esquemas):
     """Otro modelo local intenta lo que Nemotron no pudo. (nombre, respuesta, ok, motivo), o None
     si no pudo correr (no está instalado, Ollama caído o se pasó de tiempo)."""
     nombre = "qwen3" if CUENTAS.search(tarea) else "gpt-oss"
-    encargo = (f"{tarea}\n\nUn intento anterior fue rechazado. Motivo: {motivo[:600]}\n"
+    encargo = tarea if not previa else (
+        f"{tarea}\n\nUn intento anterior fue rechazado. Motivo: {motivo[:600]}\n"
                f"Respuesta rechazada (puede tener errores):\n{previa[:2000]}")
+    if con_cifras(tarea):
+        encargo += "\n\nAntes de calcular, enumera cada dato del enunciado y di dónde entra en la cuenta."
     with _lock_segundo:
         _tl.segundo, _tl.limite_t = (nombre, SEGUNDOS[nombre]), time.time() + LIMITE_SEGUNDO_S
         try:
             respuesta, evidencia = subagente(encargo, f"{tarea_id}-{nombre}", funciones, esquemas)
+            errores = aritmetica.revisar(respuesta)[0] if nombre == "qwen3" else []
+            if errores:  # el código ya sabe el resultado correcto: se le devuelve una vez
+                with contextlib.suppress(OSError, ValueError):
+                    respuesta, evidencia = subagente(
+                        f"{tarea}\n\nTu respuesta anterior:\n{respuesta[:2000]}\n\nTiene estas operaciones mal: "
+                        f"{'; '.join(errores[:5])}. Corrígelas y rehaz todo lo que dependa de ellas.",
+                        f"{tarea_id}-{nombre}", funciones, esquemas)
         except (OSError, ValueError) as e:
             log(f"[{tarea_id}] {nombre} no pudo intentarlo: {type(e).__name__}")
             return None
@@ -668,26 +756,23 @@ def resolver(sub_id, tarea, esquemas, funciones):
     en el registro (evento «ruta»)."""
     privado = bool(CFG.get("privado"))
     _tl.eval = 0  # tokens de Nemotron de esta subtarea (el hilo puede venir de otra subtarea)
-    respuesta, evidencia = subagente(tarea, sub_id, funciones, esquemas)
-    log(f"[{sub_id}] nemotron respondió; verificando")
-    ok, motivo = verificar(tarea, respuesta, sub_id, evidencia)
-    if ok:
+    respuesta, ok, motivo, otro = en_local(tarea, sub_id, funciones, esquemas)
+    log(f"[{sub_id}] intento local: {'resuelto' if ok else 'rechazado'}")
+    if ok and not otro:
         anotar_ruta(sub_id, "nemotron", "local", MODELO, "resuelto")
         anotar_ruta(sub_id, "nemotron", "local", MODELO, "fin", "resuelta")
         return {"id": sub_id, "tarea": tarea, "nivel_que_resolvió": "nemotron",
                 "proveedor": "local", "ok": True, "respuesta": respuesta}
-    anotar_ruta(sub_id, "nemotron", "local", MODELO, "rechazo", motivo)
+    anotar_ruta(sub_id, "nemotron", "local", MODELO, "resuelto" if ok and con_cifras(tarea) else "rechazo", motivo)
     previa, saltos = respuesta, []
     intentados = ["nemotron"]  # peldaños que de verdad rechazaron o corrieron (para la boleta)
-    otro = segundo_local(tarea, previa, motivo, sub_id, funciones, esquemas) if CFG.get("segundo_local") else None
     if otro:
-        nombre, respuesta, ok, motivo_otro = otro
-        anotar_ruta(sub_id, nombre, "local", SEGUNDOS[nombre][0], "resuelto" if ok else "rechazo", motivo_otro)
+        nombre = otro[0]
+        anotar_ruta(sub_id, nombre, "local", SEGUNDOS[nombre][0], "resuelto" if ok else "rechazo", motivo)
         if ok:
             return {"id": sub_id, "tarea": tarea, "nivel_que_resolvió": nombre,
                     "proveedor": "local", "ok": True, "respuesta": respuesta}
         intentados.append(nombre)
-        previa, motivo = respuesta or previa, motivo_otro or motivo
     for peldano, proveedor, modelo in escalera_activa():
         if privado and proveedor == "codex":
             anotar_ruta(sub_id, peldano, proveedor, modelo, "salto", "privado: nunca va a Codex")
@@ -843,15 +928,14 @@ def cmd_boleta(args):
         print(f"Encargo demasiado corto: necesita al menos {E.MIN_PALABRAS} palabras de 5 letras "
               "o más para que la boleta se pueda verificar.", file=sys.stderr)
         return 2
-    CFG["max_pasos"] = 6
+    CFG["max_pasos"], CFG["segundo_local"] = 6, True
     CFG["limite_t"] = time.time() + LIMITE_BOLETA_S
     sesion = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     _tl.eval = 0
-    respuesta, motivo, ok, causa = "", "", False, None
+    respuesta, motivo, ok, causa, segundo = "", "", False, None, None
     try:
         esquemas, funciones = herramientas_disponibles()
-        respuesta, evidencia = subagente(encargo, "boleta", funciones, esquemas)
-        ok, motivo = verificar(encargo, respuesta, "boleta", evidencia)
+        respuesta, ok, motivo, segundo = en_local(encargo, "boleta", funciones, esquemas)
     except (TimeoutError, socket.timeout):
         causa = "local_ocupado"
     except urllib.error.URLError as e:
@@ -860,12 +944,7 @@ def cmd_boleta(args):
         causa = "local_caido"
     finally:
         CFG.pop("limite_t", None)
-    peldanos, segundo = ["nemotron"], None
-    if causa is None and not ok:
-        segundo = segundo_local(encargo, respuesta, motivo, "boleta", funciones, esquemas)
-        if segundo:
-            peldanos.append(segundo[0])
-            respuesta, ok, motivo = segundo[1] or respuesta, segundo[2], segundo[3] or motivo
+    peldanos = ["nemotron"] + ([segundo[0]] if segundo else [])
     if causa is None and ok:
         print(respuesta)
         print("Resuelto en local: no hace falta agente")

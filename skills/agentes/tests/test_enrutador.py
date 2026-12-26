@@ -550,6 +550,80 @@ class BoletaComando(unittest.TestCase):
         (_, b), = self.boletas().items()
         self.assertEqual(b["peldanos"], ["nemotron", "qwen3"])
 
+    CUENTA = "calcular el presupuesto total de concreto: 48,489 metros cúbicos a 612.500 pesos"
+
+    def _responden(self, **colas):
+        """Respuestas en orden por modelo; una lista de expresiones son llamadas a `calcular`.
+        El modelo verificador dice que sí a todo: lo que se rechace lo rechaza el código."""
+        def falso(url, cuerpo, timeout):
+            self.cuerpos.append(cuerpo)
+            if "messages" not in cuerpo:
+                return {}
+            if cuerpo.get("format") == "json":
+                return {"message": {"content": json.dumps({"ok": True, "motivo": ""})}, "eval_count": 1}
+            r = colas["qwen" if cuerpo["model"] == "qwen3:14b" else "nemotron"].pop(0)
+            if isinstance(r, list):
+                return {"message": {"content": "", "tool_calls": [
+                    {"function": {"name": "calcular", "arguments": {"expresion": x}}} for x in r]}, "eval_count": 1}
+            return {"message": {"content": r}, "eval_count": 7}
+        agentes._post_json, self.ENCARGO = falso, self.CUENTA
+
+    BIEN = [["48.489*612500"], "Total: $29.699.513"]
+
+    def test_la_calculadora_no_gasta_pasos_y_los_dos_coinciden(self):
+        self._responden(nemotron=[["1+%d" % i] for i in range(9)] + self.BIEN, qwen=list(self.BIEN))
+        codigo, salida, _ = self.correr()
+        self.assertEqual(codigo, 0, salida)
+        encargo_qwen = [c for c in self.cuerpos if c.get("model") == "qwen3:14b"][0]["messages"][1]["content"]
+        self.assertNotIn("29.699", encargo_qwen)  # la hace sin ver la otra respuesta
+
+    def test_si_no_coinciden_sube_con_los_dos_valores(self):
+        self._responden(nemotron=[["48.489*612500*23"], "Son 683.088.788"], qwen=list(self.BIEN))
+        codigo, salida, _ = self.correr()
+        self.assertEqual(codigo, 10)
+        self.assertIn("valores distintos", salida)
+        self.assertIn("683.088.788", salida)
+        self.assertIn("29.699.513", salida)
+
+    def test_llamada_escrita_como_texto_se_calcula(self):
+        self._responden(nemotron=['calcular("48.489*612500")', "Total: 29.699.513"], qwen=list(self.BIEN))
+        self.assertEqual(self.correr()[0], 0)
+        self.assertIn("48.489 metros cúbicos a 612500 pesos", str(self.cuerpos[0]))
+        self.assertIn("= 29699512.5", str(self.cuerpos[1]))
+
+    def test_cuenta_de_memoria_recibe_un_aviso(self):
+        self._responden(nemotron=["Son 29.699.513"] + self.BIEN, qwen=list(self.BIEN))
+        self.assertEqual(self.correr()[0], 0)
+        self.assertIn("llamando la herramienta calcular", str(self.cuerpos[1]))
+
+    def test_mala_o_mil_veces_mayor_no_pasa_aunque_el_modelo_la_apruebe(self):
+        mala, miles = "48.489 × 612,500 = 29,655,625", "48.489 × 612.500 = 29.699.512.500"
+        self._responden(nemotron=[["48.489*612500"], mala], qwen=[["48.489*612500"], miles])
+        codigo, salida, _ = self.correr()
+        self.assertEqual(codigo, 10)
+        self.assertIn("la calculadora dio 29699512.5 y la respuesta no trae ese valor", salida)
+
+    def test_qwen_corrige_con_el_resultado_del_codigo(self):
+        self._responden(nemotron=list(self.BIEN), qwen=[
+            ["48.489*612500"], "48.489 × 612,500 = 29,655,625", ["48.489*612500"], "48.489 × 612,500 = 29,699,512.5"])
+        codigo, salida, _ = self.correr()
+        self.assertEqual(codigo, 0, salida)
+        self.assertIn("29,699,512.5", salida)
+
+    def test_verificador_colgado_se_corta_y_se_repite(self):
+        post, fallas, topes = agentes._post_json, [TimeoutError("colgado")], []
+
+        def falso(url, cuerpo, timeout):
+            if cuerpo.get("format") == "json":
+                topes.append(timeout)
+                if fallas:
+                    raise fallas.pop()
+            return post(url, cuerpo, timeout)
+        agentes._post_json = falso
+        self.assertEqual(self.correr()[0], 0)
+        self.assertEqual(len(topes), 2)
+        self.assertLessEqual(max(topes), agentes.LIMITE_VERIFICAR_S)
+
     def test_sin_segundo_modelo_la_boleta_lo_dice(self):
         self.verif, self.segundo = False, None
         codigo, salida, _ = self.correr()

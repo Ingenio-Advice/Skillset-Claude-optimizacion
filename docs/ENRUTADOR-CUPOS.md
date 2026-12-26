@@ -314,6 +314,10 @@ Prueba con el Codex instalado (0.180.0-alpha.5.1) contra un servidor falso local
 
 **Los tres modelos locales.** Antes de dar la boleta intentan dos: Nemotron y, si falla, Qwen (cuentas) o GPT-OSS (lo demás). `agentes.py tarea` hace lo mismo antes de subir a Haiku; `lote` no, porque cambiar de modelo por cada ítem costaría minutos. Lo que la conversación principal calcula por su cuenta no pasa por aquí: el control ve herramientas, no razonamiento.
 
+**Las cuentas las revisa el código.** En la primera prueba real (26 de diciembre, 8:25) Qwen planteó bien un presupuesto, falló la última multiplicación (29.655.625 en vez de 29.699.513) y el modelo verificador lo aprobó. Ahora los agentes locales tienen `calcular`, una calculadora exacta, y `aritmetica.py` rehace cada operación «a × b = c» de la respuesta: si una no da, se rechaza sin preguntarle a ningún modelo y Qwen recibe el resultado correcto para rehacerla una vez. Eso no basta: en una segunda prueba Nemotron olvidó los 23 días de una nómina con todas las operaciones exactas. Por eso, en `boleta` y `tarea`, una cuenta con cifras la hacen Nemotron y Qwen por separado y solo vale si llegan al mismo valor; si no, sube a Haiku con los dos resultados. El precio es tiempo: entre uno y cuatro minutos por cuenta. `lote` no lo hace: ahí solo se rehacen las operaciones escritas.
+
+**Ollama colgado.** En esa misma prueba Ollama se quedó 10 minutos cargando Nemotron después de soltar GPT-OSS. La verificación se corta a los 60 s y se repite una vez.
+
 **Modos.** `escalera.py modo observar` (de fábrica) anota lo que habría negado; `modo exigir` bloquea. Lo cambia Juan.
 
 **Permisos.** Solo cuentan si Juan los escribe como mensaje completo: «permiso escalera», «permiso codex», con horas opcionales («permiso codex 6 h»; 12 por defecto, 24 máximo). «quitar permisos» los cierra.
