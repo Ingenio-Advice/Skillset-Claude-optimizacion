@@ -512,6 +512,38 @@ class BoletaComando(unittest.TestCase):
         with open(ruta, encoding="utf-8") as fh:
             return json.load(fh)
 
+    def test_un_intento_sin_terminar_no_se_da_por_resuelto(self):
+        """Casa Lolo, 26-dic-2026: el verificador aprobó un «NO_TERMINÓ» y salió con código 0."""
+        original = agentes._post_json
+
+        def post(url, cuerpo, timeout):
+            r = original(url, cuerpo, timeout)
+            if cuerpo.get("format") == "json":
+                r["message"]["content"] = json.dumps({"ok": True, "motivo": ""})  # el modelo aprueba todo
+            elif "message" in r:
+                r["message"]["content"] = self.dice
+            return r
+        agentes._post_json = post
+        for self.dice in ("NO_TERMINÓ\nLa subtarea no se completó porque los archivos no existen.",
+                          "**NO_TERMINÓ**: faltó la carpeta", "La tarea no se pudo hacer: no hay carpeta.",
+                          "No fue posible completar la revisión.", ""):
+            codigo, salida, _ = self.correr()
+            self.assertEqual(codigo, 10, self.dice)
+            self.assertRegex(salida, r"BOL-[0-9a-f]{10}")
+            self.assertNotIn("Resuelto en local", salida)
+
+    def test_no_encontrar_algo_si_puede_ser_la_respuesta(self):
+        for r in ("No existe ninguna clave duplicada en config/.", "El archivo b.txt no existe; a.txt sí.",
+                  "La función devuelve «NO_TERMINÓ» cuando agota los pasos (agentes.py:440)."):
+            self.assertFalse(agentes.sin_terminar(r), r)
+
+    def test_carpeta_inexistente_se_avisa_sin_gastar_modelo(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            codigo = agentes.main(["boleta", self.ENCARGO, "--dir", os.path.join(self.tmp.name, "no-esta")])
+        self.assertEqual((codigo, self.cuerpos, self.boletas()), (2, [], {}))
+        self.assertIn("No existe la carpeta", err.getvalue())
+
     def test_resuelve_sin_boleta(self):
         codigo, salida, _ = self.correr()
         self.assertEqual(codigo, 0)
