@@ -75,6 +75,14 @@ CUENTAS = re.compile(r"\b(cuentas?|calcul\w*|sum(?:a|as|ar|e)|total(?:es|iza\w*)
                      r"|cantidad(?:es)?|porcentajes?|intereses|iva|aiu|apus?|promedios?|aritm\w*)\b|\$\s?\d|\d\s?%", re.I)
 LIMITE_SEGUNDO_S = 240
 PIDE_CUENTA = re.compile(r"\b(calcul\w*|liquid(?:a|ar|e|en)|sum(?:a|ar|e|en)|totaliz\w*|promedi(?:a|ar|e)|cu[aá]nto)\b", re.I)
+# Un intento que se declara sin terminar: el marcador al comienzo de una línea o la confesión en
+# la frase inicial. «No existe el archivo X» a secas no cuenta: puede ser la respuesta correcta.
+SIN_TERMINAR = re.compile(
+    r"^[\s*_#>`«\"]*NO[_ ]TERMIN[ÓO]\b", re.M)
+CONFIESA = re.compile(
+    r"\b(?:sub)?tarea\s+no\s+(?:se\s+(?:complet[óo]|termin[óo]|pudo|puede)|fue\s+(?:completada|terminada|posible))"
+    r"|\bno\s+(?:se\s+pudo|se\s+puede|pude|puedo|fue\s+posible|es\s+posible|logr[ée])\s+"
+    r"(?:completar|terminar|realizar|resolver|hacer|ejecutar)\b", re.I)
 MAX_CALCULOS = 25  # usos de la calculadora por intento: son instantáneos y no gastan pasos
 LIMITE_VERIFICAR_S = 60  # Ollama se cuelga a veces al cambiar de modelo: se corta y se repite una vez
 _lock_segundo = threading.Lock()  # estos modelos no caben de a dos en memoria
@@ -392,7 +400,8 @@ def sistema_subagente(esquemas):
         "Si la subtarea pide cambiar archivos o correr comandos, HAZLO con escribir_archivo y "
         "ejecutar (lee antes el archivo, escribe el contenido completo, y vuelve a correr la "
         "prueba hasta que pase); no respondas que se requiere hacerlo. No inventes: si no "
-        "encuentras algo, dilo. Toda operación se hace con calcular, nunca de memoria, y se escribe "
+        "encuentras algo, dilo. Si no puedes completar la subtarea, empieza la respuesta con NO_TERMINÓ "
+        "y di qué faltó. Toda operación se hace con calcular, nunca de memoria, y se escribe "
         "en la respuesta en una línea como «a × b = c». Cuando termines, contesta con el resultado y la evidencia "
         "(salida de comandos, líneas leídas, URL) sin llamar más herramientas."
     )
@@ -440,8 +449,16 @@ def subagente(tarea, tarea_id, funciones, esquemas):
     return "NO_TERMINÓ", recortar("\n\n".join(evidencia), 7000)
 
 
+def sin_terminar(respuesta):
+    """True si la respuesta está vacía o ella misma dice que la subtarea quedó sin hacer."""
+    r = (respuesta or "").strip()
+    return not r or bool(SIN_TERMINAR.search(r) or CONFIESA.search(r[:300]))
+
+
 def verificar(tarea, respuesta, tarea_id, evidencia=""):
     """La aritmética la revisa el código; lo demás lo juzga Nemotron. Devuelve (ok, motivo)."""
+    if sin_terminar(respuesta):  # lo decide el código: el modelo llegó a aprobar un «NO_TERMINÓ»
+        return False, "el intento quedó sin terminar: " + " ".join((respuesta or "respuesta vacía").split())[:300]
     if CUENTAS.search(tarea):
         errores, _ = aritmetica.revisar(respuesta)
         if errores:
@@ -499,7 +516,7 @@ def en_local(tarea, tarea_id, funciones, esquemas):
         return ambas, False, "la cuenta la hizo un solo modelo local; falta una segunda que coincida", None
     valor = aritmetica.ultimo_calculado(evidencia)
     # Si los dos coinciden y las operaciones dan, el modelo verificador no tiene veto.
-    if valor is not None and aritmetica.aparece(valor, otro[1]) and not aritmetica.revisar(otro[1])[0]:
+    if valor is not None and not sin_terminar(otro[1]) and aritmetica.aparece(valor, otro[1]) and not aritmetica.revisar(otro[1])[0]:
         return otro[1], True, "", otro
     return ambas, False, (otro[3] if not otro[2] else "los dos modelos locales llegaron a valores distintos"), otro
 
@@ -1159,8 +1176,12 @@ def construir_parser():
 
 def main(argv=None):
     args = construir_parser().parse_args(argv)
+    carpeta = os.path.abspath(os.path.expanduser(args.dir))
+    if not os.path.isdir(carpeta):  # con la carpeta mal escrita, el modelo solo puede fallar
+        print(f"No existe la carpeta de trabajo: {carpeta}. Corrige --dir.", file=sys.stderr)
+        return 2
     CFG.update({
-        "dir": os.path.abspath(args.dir),
+        "dir": carpeta,
         "paralelo": max(1, args.paralelo),
         "max_pasos": max(1, args.max_pasos),
         "hasta": args.hasta,
