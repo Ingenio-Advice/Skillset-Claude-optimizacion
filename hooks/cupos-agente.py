@@ -5,7 +5,8 @@ Primero la negación por cupo (etapa E6 de docs/ENRUTADOR-CUPOS.md): niega solo 
 `cupos.disponible("claude")` da falso. Con cupo, aplica la compuerta de la escalera
 (Nemotron → Haiku → Codex → Sonnet → Opus): cada agente de Claude exige una boleta emitida por
 un intento local real (`agentes.py boleta`, herramientas/escalera.py), que solo sirve para el
-encargo de esa boleta, en esa sesión, dentro de 12 h y una sola vez por peldaño.
+encargo de esa boleta (escrito en el prompt o en el archivo .md o .txt que el prompt nombra), en esa
+sesión, dentro de 12 h y una sola vez por peldaño.
 
 Modo de la escalera (escalera.json): «observar» no niega nunca por la escalera: anota
 «habria_negado» y da el recordatorio como contexto. «exigir» niega lo que no tenga boleta.
@@ -215,7 +216,8 @@ def _decidir(c, E, modo, entrada, cupos=None, claude_libre=True):
             falla = "Codex va antes que Sonnet y está disponible: manda el encargo con `codex_delegar`"
         else:
             ok, motivo = E.consumir(boleta, texto, sesion, peldano, simular=(modo != "exigir"),
-                                    sin_claude=not claude_libre)
+                                    sin_claude=not claude_libre,
+                                    carpeta=str(entrada.get("cwd") or ""))
             if not ok:
                 falla = f"Boleta rechazada: {motivo}"
     if falla is None:

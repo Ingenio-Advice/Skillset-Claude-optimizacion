@@ -17,6 +17,7 @@ import json
 import os
 import re
 import secrets
+import stat
 import sys
 import tempfile
 import time
@@ -33,6 +34,10 @@ PREVIO = {"codex-terra": "haiku", "codex-sol": "codex-terra", "sonnet": "haiku",
 UMBRAL_PARECIDO = 0.5           # fracción de palabras del encargo que debe traer el prompt
 MIN_PALABRAS = 6                # encargos con menos palabras significativas no dan boleta
 LARGO_MOTIVO = 300
+# El encargo también puede venir en un archivo que el prompt manda leer.
+EXTENSIONES_ENCARGO = (".md", ".txt")
+MAX_ARCHIVO_ENCARGO = 64 * 1024
+MAX_ARCHIVOS_ENCARGO = 4
 
 
 def _dir():
@@ -118,6 +123,53 @@ def parecido(tarea, prompt):
     return len(t & palabras_significativas(prompt)) / len(t)
 
 
+def _archivos_nombrados(prompt, carpeta=""):
+    """Archivos .md o .txt que el prompt nombra y existen. Una ruta relativa se busca en la carpeta
+    de la sesión y en las carpetas absolutas que el mismo prompt nombra."""
+    texto = str(prompt or "")
+    trozos = re.findall(r"`([^`\n]+)`|\"([^\"\n]+)\"|'([^'\n]+)'|([^\s`\"'()<>,;]+)", texto)
+    nombres = [next(x for x in t if x).strip().rstrip(".:") for t in trozos if any(t)]
+    # Lo entrecomillado puede ser una orden con la ruta adentro: también se mira palabra por palabra.
+    nombres += [x.strip("`\"'()<>,;:").rstrip(".") for x in texto.split()]
+    nombres = [os.path.expanduser(n) for n in dict.fromkeys(nombres) if n]
+    bases = [carpeta] if carpeta else []
+    bases += [n for n in nombres if os.path.isabs(n) and os.path.isdir(n)][:MAX_ARCHIVOS_ENCARGO]
+    hallados = []
+    for n in nombres:
+        if not n.lower().endswith(EXTENSIONES_ENCARGO):
+            continue
+        for ruta in ([n] if os.path.isabs(n) else [os.path.join(b, n) for b in bases]):
+            ruta = os.path.realpath(ruta)
+            if ruta not in hallados and os.path.isfile(ruta):
+                hallados.append(ruta)
+        if len(hallados) >= MAX_ARCHIVOS_ENCARGO:
+            break
+    return hallados[:MAX_ARCHIVOS_ENCARGO]
+
+
+def encargo_en_archivo(tarea, prompt, carpeta=""):
+    """Ruta del archivo nombrado en el prompt que contiene el encargo de la boleta, o "".
+
+    Se compara en los dos sentidos: el archivo trae el encargo y el encargo cubre el archivo. Con un
+    solo sentido, cualquier documento largo contiene la mitad de las palabras de un encargo corto."""
+    t = palabras_significativas(tarea)
+    if len(t) < MIN_PALABRAS:
+        return ""
+    for ruta in _archivos_nombrados(prompt, carpeta):
+        try:
+            info = os.stat(ruta)
+            if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_ARCHIVO_ENCARGO:
+                continue
+            with open(ruta, encoding="utf-8", errors="ignore") as fh:
+                a = palabras_significativas(fh.read(MAX_ARCHIVO_ENCARGO))
+        except (OSError, ValueError):
+            continue
+        comunes = len(t & a)
+        if a and comunes / len(t) >= UMBRAL_PARECIDO and comunes / len(a) >= UMBRAL_PARECIDO:
+            return ruta
+    return ""
+
+
 def buscar_id(texto):
     m = re.search(r"BOL-[0-9a-f]{10}", str(texto or ""))
     return m.group(0) if m else None
@@ -149,8 +201,9 @@ def creada(bid):
     return float(b.get("creada", 0)) if isinstance(b, dict) else 0.0
 
 
-def consumir(bid, prompt, sesion, peldano, simular=False, sin_claude=False):
+def consumir(bid, prompt, sesion, peldano, simular=False, sin_claude=False, carpeta=""):
     """(ok, motivo). Con simular=True hace las mismas comprobaciones sin anotar el uso.
+    `carpeta` es la de la sesión: ahí se buscan los archivos de encargo que el prompt nombre.
     sin_claude=True (Claude sin cupo): a Codex no se le exige un intento de Haiku o Sonnet."""
     ahora = time.time()
     with _candado():
@@ -163,8 +216,9 @@ def consumir(bid, prompt, sesion, peldano, simular=False, sin_claude=False):
         if b.get("sesion") and sesion and b["sesion"] != sesion:
             return False, "boleta de otra sesión"
         par = parecido(b.get("tarea", ""), prompt)
-        if par < UMBRAL_PARECIDO:
-            return False, f"el prompt no corresponde al encargo de la boleta (coincidencia {par:.0%})"
+        if par < UMBRAL_PARECIDO and not encargo_en_archivo(b.get("tarea", ""), prompt, carpeta):
+            return False, (f"el prompt no corresponde al encargo de la boleta (coincidencia {par:.0%}) "
+                           "y no nombra un archivo .md o .txt que lo contenga")
         usos = b.get("usos") or []
         usados = {u.get("peldano") for u in usos if isinstance(u, dict)}
         if peldano in usados:

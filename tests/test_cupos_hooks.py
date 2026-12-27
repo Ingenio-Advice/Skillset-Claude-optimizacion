@@ -446,6 +446,15 @@ class Escalera(Base):
         otro = "Escribir una migración para bases de datos relacionales con tablas nuevas"
         self.assertIn("no corresponde", self.negado(self.agente(f"{bid}\n{otro}")))
 
+    def test_encargo_en_archivo_de_la_sesion_pasa(self):
+        self.modo("exigir")
+        bid = self.boleta()
+        os.makedirs(self.cwd, exist_ok=True)
+        with open(os.path.join(self.cwd, "encargo.md"), "w") as fh:
+            fh.write(self.ENCARGO)
+        self.assertEqual(self.agente(f"{bid}\nLee encargo.md y ejecútalo completo."), "")
+        self.assertEqual([u["peldano"] for u in self.boletas()[bid]["usos"]], ["haiku"])
+
     def test_sonnet_sin_haiku_previo_niega(self):
         self.modo("exigir")
         bid = self.boleta()
