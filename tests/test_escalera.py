@@ -162,6 +162,46 @@ class Consumir(Base):
         self.assertFalse(ok)
         self.assertIn("no corresponde", motivo)
 
+    def archivo(self, texto, nombre="encargo.md"):
+        ruta = os.path.join(self.tmp.name, nombre)
+        with open(ruta, "w") as fh:
+            fh.write(texto)
+        return ruta
+
+    def test_encargo_en_el_archivo_que_nombra_el_prompt(self):
+        ruta = self.archivo(f"# Encargo\n{ENCARGO}\n")
+        for p in (f"Lee y ejecuta completo {ruta}.", f"Ejecuta `{ruta}` (sin commit)", f"Corre `cat {ruta}`"):
+            self.assertEqual(self.E.consumir(self.bid, p, "s1", "haiku", simular=True), (True, ""), p)
+        con_espacios = self.archivo(ENCARGO, "mi encargo.md")
+        self.assertTrue(self.E.consumir(self.bid, f"Lee `{con_espacios}`", "s1", "haiku", simular=True)[0])
+
+    def test_archivo_relativo_a_la_sesion_o_a_la_carpeta_del_prompt(self):
+        self.archivo(ENCARGO)
+        p = "Lee encargo.md y ejecútalo."
+        self.assertFalse(self.E.consumir(self.bid, p, "s1", "haiku", simular=True)[0])
+        self.assertTrue(self.E.consumir(self.bid, p, "s1", "haiku", simular=True, carpeta=self.tmp.name)[0])
+        self.assertTrue(self.E.consumir(self.bid, f"{p} Carpeta: {self.tmp.name}", "s1", "haiku", simular=True)[0])
+
+    def test_archivo_que_no_es_el_encargo_no_pasa(self):
+        relleno = " ".join("palabra" + chr(97 + i) + chr(97 + j) for i in range(20) for j in range(20))
+        casos = [self.archivo("Migrar tablas relacionales hacia otro servidor distinto mañana", "otro.md"),
+                 self.archivo(f"{ENCARGO} {relleno}", "documento_largo.md"),
+                 self.archivo(ENCARGO, "encargo.env"),
+                 self.archivo(ENCARGO + " " * self.E.MAX_ARCHIVO_ENCARGO, "enorme.md"),
+                 os.path.join(self.tmp.name, "no_existe.md")]
+        tubo = os.path.join(self.tmp.name, "tubo.md")
+        os.mkfifo(tubo)
+        for ruta in casos + [tubo]:
+            ok, motivo = self.E.consumir(self.bid, f"Lee {ruta}", "s1", "haiku")
+            self.assertFalse(ok, ruta)
+            self.assertIn("no corresponde", motivo)
+
+    def test_el_archivo_no_salta_peldanos_ni_repite(self):
+        p = f"Lee {self.archivo(ENCARGO)}"
+        self.assertIn("sonnet exige", self.E.consumir(self.bid, p, "s1", "sonnet")[1])
+        self.assertTrue(self.E.consumir(self.bid, p, "s1", "haiku")[0])
+        self.assertIn("ya la usó", self.E.consumir(self.bid, p, "s1", "haiku")[1])
+
 
 class Permisos(Base):
     def escribir(self, datos):
