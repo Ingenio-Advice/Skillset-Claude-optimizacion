@@ -57,7 +57,7 @@ class Paquete(ConCarpeta):
     TAREA = "Implementa spec.md: cambia `revisar_limite` y crea motor/nuevo.py"
 
     def armar(self, preguntar, tarea=None):
-        return preparar.paquete(tarea or self.TAREA, self.d, preguntar, lambda p: busqueda.buscar(p, self.d))
+        return preparar.paquete(tarea or self.TAREA, self.d, preguntar)
 
     def test_lineas_del_codigo_y_lo_inventado_se_descarta(self):
         def modelo(m):
@@ -70,7 +70,7 @@ class Paquete(ConCarpeta):
         self.assertNotIn("999", texto)  # cifra que no está en el archivo
         self.assertIn("spec.md (6 líneas): La especificación", texto)
         self.assertIn("revisar_limite: motor/cupos.py:9", texto)
-        self.assertIn("no existen todavía: motor/nuevo.py", texto)
+        self.assertIn("no aparecen en la carpeta de trabajo: motor/nuevo.py", texto)
 
     def test_si_el_modelo_se_cae_queda_lo_del_codigo(self):
         def cae(m):
@@ -78,6 +78,16 @@ class Paquete(ConCarpeta):
         texto, error = self.armar(cae)
         self.assertIsInstance(error, OSError)
         self.assertIn("4-5 def disponible", texto)
+
+    def test_ruta_corta_se_encuentra_dentro_del_arbol(self):
+        """spec_agua.md nombraba instalaciones_casa/hidrosanitario.py; estaba bajo src/ y salía como inexistente."""
+        r = self.archivo("src/paquete/casa/agua.py", "def red():\n    pass\n")
+        self.archivo("node_modules/casa/agua.py", "x\n")
+        for dicho in ("casa/agua.py", "agua.py", "./casa/agua.py"):
+            self.assertEqual(preparar.archivos(f"corrige {dicho}", self.d), ([r], []), dicho)
+        for i in range(4):
+            self.archivo(f"m{i}/comun.py", "")
+        self.assertEqual(preparar.archivos("corrige comun.py", self.d), ([], []))  # cuatro: no dice cuál
 
     def test_sin_nada_que_ubicar_y_sin_secretos(self):
         self.assertEqual(self.armar(lambda m: {}, "Implementa el módulo de saludos"), ("", None))
@@ -98,6 +108,29 @@ class Buscar(ConCarpeta):
         self.assertIn("no aparece tal cual", s)
         self.assertIn("otro.py:1:", s.splitlines()[1])
         self.assertIn("notas.md:1:", busqueda.buscar("limitación diaria", self.d))
+
+    def test_la_definicion_va_antes_que_los_comentarios(self):
+        self.archivo("a/uno.py", "# revisar zapata del punzonamiento\n" + "# zapata\n" * 60 + "def _punzonamiento(b):\n    pass\n")
+        self.archivo("a/dos.py", "# revisar la zapata\n" * 30)
+        filas = busqueda.buscar("función que revisa el punzonamiento de zapatas", self.d).splitlines()[1:]
+        self.assertIn("def _punzonamiento", filas[0])
+        self.assertLessEqual(sum("dos.py" in f for f in filas), busqueda.POR_ARCHIVO)
+
+    def test_muchos_resultados_exactos(self):
+        self.archivo("a/uso.py", "# tope\n" * 45)
+        self.archivo("a/uso2.py", "# tope\n" * 45)
+        self.archivo("z/fin.py", "# nada\ndef calcula_tope():\n    pass\n")
+        filas = busqueda.buscar("tope", self.d).splitlines()
+        self.assertIn("91 líneas en 3 archivos", filas[0])
+        self.assertIn("def calcula_tope", filas[1])
+        self.assertEqual(len(busqueda.buscar("tope", os.path.join(self.d, "a/uso.py")).splitlines()), 45)
+
+    def test_apariciones(self):
+        self.archivo("a.py", "x = medir_cosa(1)\n" + "comun_total = 1\n" * 80)
+        self.archivo("b.py", "\n\ndef medir_cosa(n):\n    return n\n")
+        r = busqueda.apariciones(["medir_cosa", "comun_total", "no_esta"], self.d)
+        self.assertEqual([(os.path.basename(f), n) for f, n, _ in r.pop("medir_cosa")], [("b.py", 3), ("a.py", 1)])
+        self.assertEqual(r, {})
 
     def test_no_recorre_dependencias(self):
         self.archivo(".venv/lib/x.py", "disponible\n")

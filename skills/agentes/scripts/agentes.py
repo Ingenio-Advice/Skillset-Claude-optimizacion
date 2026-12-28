@@ -539,8 +539,7 @@ def preparar_local(tarea, tarea_id):
     """Paquete de lectura para quien programe, o "" si el encargo no nombra nada que exista. Si Ollama
     no alcanzó a contestar ni una vez, lanza el error y deja en _tl.preparado lo que sacó el código."""
     antes = _tokens_hilo()
-    texto, error = preparar.paquete(tarea, CFG["dir"], lambda m: chat_json(m, tarea_id=f"preparar-{tarea_id}"),
-                                    lambda p: t_buscar_texto(p))
+    texto, error = preparar.paquete(tarea, CFG["dir"], lambda m: chat_json(m, tarea_id=f"preparar-{tarea_id}"))
     if error is not None and _tokens_hilo() == antes:
         _tl.preparado = texto
         raise error

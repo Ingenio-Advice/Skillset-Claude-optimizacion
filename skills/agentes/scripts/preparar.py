@@ -9,6 +9,8 @@ import json
 import os
 import re
 
+import busqueda
+
 VERBOS = re.compile(
     r"\b(escrib(?:e|a|ir)|implement(?:a|e|ar)|program(?:ar|e)|corregir|corrige|corrija|modific(?:a|ar)|modifique"
     r"|refactori[cz]\w*|agreg(?:a|ar|ue)|añad(?:e|a|ir)|cre(?:e|ar)|cambi(?:ar|e)|reemplaz(?:a|ar)|constru(?:ye|ya|ir)"
@@ -22,7 +24,7 @@ RUTA = re.compile(r"(?<![\w/])(?:~?/|\.{1,2}/)?[\w.\-]+(?:/[\w.\-]+)*\.(?:py|mjs
 NOMBRE = re.compile(r"`([A-Za-z_]\w{3,})(?:\(\))?`|\b([a-z]+(?:_[a-z0-9]+)+)\b|\b([A-Z][a-z]+(?:[A-Z][a-z0-9]*)+)\b|\b([A-Za-z_]\w{3,})\(")
 SECRETO = re.compile(r"\.env|secret|credential|password|\.pem|\.key|auth\.json|/\.ssh/", re.I)
 JS = re.compile(r"^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function\*?|class|const|let)\s+([\w$]+)")
-MAX_ARCHIVOS, MAX_NOMBRES, MAX_PAQUETE = 6, 8, 6000
+MAX_ARCHIVOS, MAX_NOMBRES, MAX_PAQUETE = 8, 8, 7000
 MAX_BYTES = 1_000_000
 CONTEXTO = "\n\n(Contexto, tarea general:"  # lo que `tarea` le añade a cada subtarea
 
@@ -37,9 +39,28 @@ def _leer(ruta):
         return ""
 
 
+def _arbol(carpeta):
+    """Rutas de los archivos de la carpeta de trabajo, sin dependencias ni cachés (tope 50.000)."""
+    todas = []
+    for base, dirs, nombres_ in os.walk(carpeta):
+        dirs[:] = [d for d in dirs if d not in busqueda.OMITIR]
+        todas += [os.path.join(base, n) for n in nombres_]
+        if len(todas) > 50_000:
+            break
+    return todas
+
+
 def archivos(texto, carpeta):
-    """(existen, faltan): rutas nombradas en el texto y en los .md o .txt que él nombra."""
-    existen, faltan = [], []
+    """(existen, faltan): rutas nombradas en el texto y en los .md o .txt que él nombra. Una ruta corta
+    («instalaciones_casa/gas.py») se busca también dentro del árbol («src/paquete/instalaciones_casa/gas.py»)."""
+    existen, faltan, arbol = [], [], []
+
+    def por_final(dicho):
+        if not arbol:
+            arbol.extend(_arbol(os.path.realpath(carpeta)) or [""])
+        final = "/" + re.sub(r"^(?:\.{1,2}/)+", "", dicho)
+        hallados = [a for a in arbol if a.endswith(final)]
+        return hallados if len(hallados) <= 3 else []  # «__init__.py» a secas no dice cuál
 
     def mirar(t, seguir):
         for m in RUTA.finditer(t):
@@ -52,9 +73,14 @@ def archivos(texto, carpeta):
                 existen.append(r)
                 if seguir and r.endswith((".md", ".txt")):
                     mirar(_leer(r)[:20000], False)
-            elif "/" in dicho and dicho not in faltan:
+                continue
+            cerca = [] if os.path.isabs(os.path.expanduser(dicho)) else por_final(dicho)
+            existen.extend(c for c in cerca if c not in existen and not SECRETO.search(c))
+            if not cerca and "/" in dicho and dicho not in faltan:
                 faltan.append(dicho)
     mirar(texto, True)
+    # Primero la especificación, luego el código y al final las pruebas: solo se describen los primeros.
+    existen.sort(key=lambda r: 3 if re.search(r"(?:^|/)(?:tests?/|test_)", r) else 2 if r.endswith((".json", ".csv")) else 0 if r.endswith((".md", ".txt")) else 1)
     return existen, faltan
 
 
@@ -101,14 +127,14 @@ def esquema(ruta):
     return [(i, (inicios[k + 1][0] - 1 if k + 1 < len(inicios) else total), n) for k, (i, n) in enumerate(inicios)]
 
 
-def nombres(texto, carpeta):
+def nombres(texto):
     """Identificadores de código que menciona el encargo, sin los nombres de archivo."""
     limpio, vistos = RUTA.sub(" ", texto), []
     for grupos in NOMBRE.findall(limpio):
         n = next(g for g in grupos if g)
         if n not in vistos:
             vistos.append(n)
-    return vistos[:MAX_NOMBRES]
+    return vistos
 
 
 def _numeros(t):
@@ -143,9 +169,8 @@ def _preguntar(tarea, dicho, texto, piezas, preguntar):
     return resumen, sorted(escogidas)
 
 
-def paquete(tarea, carpeta, preguntar, buscar):
-    """(texto, error). `preguntar(mensajes)` devuelve un dict o None; `buscar(patron)` devuelve líneas.
-    Si el modelo se cae a mitad, queda lo que sacó el código y se devuelve el error. ("", None) si el
+def paquete(tarea, carpeta, preguntar):
+    """(texto, error). `preguntar(mensajes)` devuelve un dict o None. Si el modelo se cae a mitad, queda lo que sacó el código y se devuelve el error. ("", None) si el
     encargo no nombra nada que exista."""
     tarea = tarea.split(CONTEXTO)[0]
     existen, faltan = archivos(tarea, carpeta)
@@ -166,15 +191,14 @@ def paquete(tarea, carpeta, preguntar, buscar):
                 lineas.append(f"    … y {len(piezas) - 15} piezas más")
         partes.append("\n".join(lineas))
     apariciones = []
-    for n in nombres(tarea, carpeta):
-        # Una definición vale más que un uso; la frontera evita «total» dentro de «subtotal».
-        hallado = [l for l in buscar(rf"\b{n}\b").splitlines() if re.match(r"^[^:]+:\d+:", l) and n in l]
-        hallado.sort(key=lambda l: not re.search(rf"\b(def|class|function|const)\s+{n}\b", l))
-        for l in hallado[:3]:
-            ruta, num, cuerpo = l.split(":", 2)
+    especificacion = "\n".join(_leer(r)[:20000] for r in existen if r.endswith((".md", ".txt")))
+    de_rutas = {t for r in existen for t in re.split(r"[/.]", r)}  # carpetas y módulos ya listados arriba
+    citados = [n for n in nombres(tarea + "\n" + especificacion) if n not in de_rutas][:MAX_NOMBRES]
+    for n, lugares in busqueda.apariciones(citados, carpeta, set(existen)).items():
+        for ruta, num, cuerpo in lugares:
             ruta = os.path.realpath(ruta)
             ruta = os.path.relpath(ruta, base) if ruta.startswith(base + os.sep) else ruta
-            apariciones.append(f"- {n}: {ruta}:{num} {cuerpo.strip()[:110]}")
+            apariciones.append(f"- {n}: {ruta}:{num} {cuerpo[:110]}")
     if not partes and not apariciones:
         return "", None
     texto = "PAQUETE LOCAL (rutas y líneas sacadas por código; las frases son de Nemotron)\n"
@@ -185,13 +209,12 @@ def paquete(tarea, carpeta, preguntar, buscar):
     if apariciones:
         texto += "Dónde aparecen los nombres del encargo:\n" + "\n".join(apariciones) + "\n"
     if faltan:
-        texto += "Nombrados que no existen todavía: " + ", ".join(faltan[:12]) + "\n"
+        texto += "Nombrados que no aparecen en la carpeta de trabajo: " + ", ".join(faltan[:12]) + "\n"
     texto = texto[:MAX_PAQUETE] + "Lee esos tramos, no los archivos enteros, y programa."
     return texto, error
 
 
 if __name__ == "__main__":  # vista previa sin modelo: python3 preparar.py "<encargo>" <carpeta>
     import sys
-    import busqueda
     print(json.dumps({"programar": es_programar(sys.argv[1], sys.argv[2])}))
-    print(paquete(sys.argv[1], sys.argv[2], lambda m: None, lambda p: busqueda.buscar(p, sys.argv[2]))[0])
+    print(paquete(sys.argv[1], sys.argv[2], lambda m: None)[0])
