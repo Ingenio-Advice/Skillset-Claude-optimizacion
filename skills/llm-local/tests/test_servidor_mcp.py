@@ -242,8 +242,18 @@ class ModeloClasificar(unittest.TestCase):
         self.assertEqual(item["etiqueta"], "precio")
 
 
+class Tarjeta(unittest.TestCase):
+    def test_con_la_tarjeta_ocupada_no_carga_nada(self):
+        with mock.patch.object(S.agentes.recursos, "ocupada", return_value="hay un render de Blender en curso"), \
+                mock.patch.object(S, "_http") as http, self.assertRaisesRegex(S.ErrorLocal, "render"):
+            with S.uso_modelo("gpt-oss:20b"):
+                self.fail("no debía cargar")
+        http.assert_not_called()
+
+
 class Registro(unittest.TestCase):
     def test_intento_escribe_fila_completa(self):
+        antes = len(S.leer_intentos("clasificar"))
         with S.intento("clasificar", "nemotron", "nemotron-x", "clasificar-abc", True) as res:
             S._acumular("nemotron-x", {"prompt_eval_count": 40, "eval_count": 7})
             S._acumular("otro", {"prompt_eval_count": 5, "eval_count": 1})
@@ -254,7 +264,7 @@ class Registro(unittest.TestCase):
         self.assertEqual((f["prompt_eval_count"], f["eval_count"], f["nivel"], f["exito"], f["tipo"]),
                          (40, 7, "nemotron", True, "clasificar"))
         self.assertTrue(f["privado"] and "segundos" in f)
-        self.assertEqual(len(S.leer_intentos("clasificar")), 1)
+        self.assertEqual(len(S.leer_intentos("clasificar")), antes + 1)
         self.assertTrue(any(x.get("evento") == "apoyo" for x in filas))
 
     def test_ollama_apagado_no_cuenta_como_fallo_del_modelo(self):

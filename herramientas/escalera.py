@@ -24,7 +24,7 @@ import time
 import unicodedata
 
 MODOS = ("observar", "exigir")
-CAUSAS = ("fallo_local", "local_caido", "local_ocupado")
+CAUSAS = ("fallo_local", "preparado_local", "local_caido", "local_ocupado")
 VIGENCIA_S = 12 * 3600          # una boleta se consume dentro de 12 h
 PURGA_S = 48 * 3600             # y se borra a las 48 h
 ESPERA_HAIKU_S = 120  # un Sonnet lanzado a la vez que Haiku no es escalar
@@ -180,8 +180,8 @@ def emitir(tarea, sesion, causa, motivo="", hallazgos="", eval_count=0, peldanos
     que imprime quien llama; la boleta no lo guarda."""
     if causa not in CAUSAS:
         raise ValueError(f"causa desconocida: {causa!r}")
-    if causa == "fallo_local" and int(eval_count or 0) <= 0:
-        raise ValueError("fallo_local exige tokens medidos (eval_count > 0)")
+    if causa in ("fallo_local", "preparado_local") and int(eval_count or 0) <= 0:
+        raise ValueError(f"{causa} exige tokens medidos (eval_count > 0)")
     ahora = time.time()
     with _candado():
         boletas = _purgar(_leer_boletas(), ahora)

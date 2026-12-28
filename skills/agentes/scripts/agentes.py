@@ -47,6 +47,12 @@ PELDANOS = ["nemotron"] + [p for p, _, _ in ESCALERA]
 AQUI = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, AQUI)
 import aritmetica  # noqa: E402  (vive al lado de este archivo)
+import busqueda  # noqa: E402
+import preparar  # noqa: E402
+import recursos  # noqa: E402
+# Motivo de un encargo de programar que el modelo local dejó listo: no es un fracaso, es su parte.
+PREPARADO = "programar le toca a Claude; el modelo local ubicó los archivos y los tramos"
+MIN_BUSQUEDAS = 3  # patrones distintos antes de aceptar un «NO_TERMINÓ»
 MAX_SUBTAREAS = 6
 LIMITE_TEXTO = 12000
 LIMITE_SALIDA_CMD = 8000
@@ -259,16 +265,7 @@ def t_leer_archivo(ruta, desde=1, lineas=200):
 
 
 def t_buscar_texto(patron, ruta="."):
-    destino = _ruta(ruta)
-    cmd = ["rg", "-n", "--max-count", "50", "--", str(patron), destino]
-    try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
-    except FileNotFoundError:
-        r = subprocess.run(["grep", "-rn", "--", str(patron), destino],
-                           capture_output=True, text=True, timeout=60)
-    if r.returncode == 1:
-        return "(sin coincidencias)"
-    return recortar(r.stdout + r.stderr, LIMITE_TEXTO)
+    return recortar(busqueda.buscar(patron, _ruta(ruta)), LIMITE_TEXTO)
 
 
 def _get_json(url, timeout=30):
@@ -339,7 +336,7 @@ def herramientas_disponibles():
                          {"ruta": prop("string", "Ruta del archivo"),
                           "desde": prop("integer", "Línea inicial (1 = primera)"),
                           "lineas": prop("integer", "Cuántas líneas leer")}, ["ruta"]),
-        "buscar_texto": (t_buscar_texto, "Busca un texto o patrón en archivos (ripgrep).",
+        "buscar_texto": (t_buscar_texto, "Busca un texto o expresión en archivos; si no aparece, prueba raíces y sinónimos.",
                          {"patron": prop("string", "Texto o expresión a buscar"),
                           "ruta": prop("string", "Carpeta o archivo donde buscar")}, ["patron"]),
         "buscar_web": (t_buscar_web, "Busca en la web; devuelve 5 resultados.",
@@ -399,8 +396,9 @@ def sistema_subagente(esquemas):
         f"Herramientas: {nombres}. Úsalas para obtener datos reales de archivos o de la web. "
         "Si la subtarea pide cambiar archivos o correr comandos, HAZLO con escribir_archivo y "
         "ejecutar (lee antes el archivo, escribe el contenido completo, y vuelve a correr la "
-        "prueba hasta que pase); no respondas que se requiere hacerlo. No inventes: si no "
-        "encuentras algo, dilo. Si no puedes completar la subtarea, empieza la respuesta con NO_TERMINÓ "
+        "prueba hasta que pase); no respondas que se requiere hacerlo. No inventes. Si una búsqueda "
+        "no da, prueba otras palabras (sinónimos, la raíz, el término en inglés) o lista la carpeta; si "
+        "aun así no lo encuentras, dilo. Si no puedes completar la subtarea, empieza la respuesta con NO_TERMINÓ "
         "y di qué faltó. Toda operación se hace con calcular, nunca de memoria, y se escribe "
         "en la respuesta en una línea como «a × b = c». Cuando termines, contesta con el resultado y la evidencia "
         "(salida de comandos, líneas leídas, URL) sin llamar más herramientas."
@@ -416,7 +414,7 @@ def con_cifras(tarea):
 def subagente(tarea, tarea_id, funciones, esquemas):
     mensajes = [{"role": "system", "content": sistema_subagente(esquemas)},
                 {"role": "user", "content": tarea}]
-    evidencia, pasos, calculos, avisado = [], 0, 0, False
+    evidencia, pasos, calculos, avisado, patrones, insistio = [], 0, 0, False, set(), False
     while pasos < CFG["max_pasos"]:
         msg = chat(mensajes, herramientas=esquemas, tarea_id=tarea_id)
         mensajes.append(msg)
@@ -435,6 +433,15 @@ def subagente(tarea, tarea_id, funciones, esquemas):
                              "(no la escribas como texto) y contesta después con el resultado final."})
             pasos += 1
             continue
+        if (not llamadas and not insistio and patrones and len(patrones) < MIN_BUSQUEDAS
+                and sin_terminar(msg.get("content"))):
+            insistio = True  # buscó una o dos frases y se rindió: se le pide insistir una vez
+            mensajes.append({"role": "user", "content": (
+                f"Solo buscaste: {', '.join(sorted(patrones))}. Antes de rendirte haz al menos dos búsquedas más con "
+                "otras palabras (sinónimos, la raíz, el término en inglés) o lista la carpeta y lee lo que se "
+                "parezca. Después contesta.")})
+            pasos += 1
+            continue
         if not llamadas:
             return (msg.get("content") or "").strip(), recortar("\n\n".join(evidencia), 7000)
         de_calculo = sum(c.get("function", {}).get("name") == "calcular" for c in llamadas)
@@ -443,6 +450,8 @@ def subagente(tarea, tarea_id, funciones, esquemas):
         for c in llamadas:
             fn = c.get("function", {})
             nombre = fn.get("name", "")
+            if nombre == "buscar_texto" and isinstance(fn.get("arguments"), dict):
+                patrones.add(str(fn["arguments"].get("patron", "")).strip().lower())
             resultado = ejecutar_herramienta(nombre, fn.get("arguments", {}), funciones)
             mensajes.append({"role": "tool", "content": resultado, "tool_name": nombre})
             evidencia.append(f"[{nombre} {json.dumps(fn.get('arguments', {}), ensure_ascii=False)[:200]}]\n{recortar(resultado, 1500)}")
@@ -500,6 +509,11 @@ def en_local(tarea, tarea_id, funciones, esquemas):
 
     Una cuenta con cifras siempre la hacen los dos por separado y solo vale si coinciden: la
     calculadora asegura las operaciones, pero no que el planteamiento esté completo."""
+    if (CFG.get("segundo_local") and preparar.es_programar(tarea, CFG["dir"])
+            and not (CFG["escribir"] and preparar.es_pequena(tarea, CFG["dir"]))):
+        listo = preparar_local(tarea, tarea_id)
+        if listo:
+            return listo, False, PREPARADO, None
     if con_cifras(tarea):
         tarea = aritmetica.sin_miles(tarea) + "\n(Las cifras ya van sin separador de miles y con punto decimal.)"
     respuesta, evidencia = subagente(tarea, tarea_id, funciones, esquemas)
@@ -521,10 +535,26 @@ def en_local(tarea, tarea_id, funciones, esquemas):
     return ambas, False, (otro[3] if not otro[2] else "los dos modelos locales llegaron a valores distintos"), otro
 
 
+def preparar_local(tarea, tarea_id):
+    """Paquete de lectura para quien programe, o "" si el encargo no nombra nada que exista. Si Ollama
+    no alcanzó a contestar ni una vez, lanza el error y deja en _tl.preparado lo que sacó el código."""
+    antes = _tokens_hilo()
+    texto, error = preparar.paquete(tarea, CFG["dir"], lambda m: chat_json(m, tarea_id=f"preparar-{tarea_id}"),
+                                    lambda p: t_buscar_texto(p))
+    if error is not None and _tokens_hilo() == antes:
+        _tl.preparado = texto
+        raise error
+    return texto
+
+
 def segundo_local(tarea, previa, motivo, tarea_id, funciones, esquemas):
     """Otro modelo local intenta lo que Nemotron no pudo. (nombre, respuesta, ok, motivo), o None
     si no pudo correr (no está instalado, Ollama caído o se pasó de tiempo)."""
     nombre = "qwen3" if CUENTAS.search(tarea) else "gpt-oss"
+    _tl.sin_segundo = recursos.ocupada(SEGUNDOS[nombre][0], OLLAMA_URL)
+    if _tl.sin_segundo:  # cargarlo tumbaría el render o el programa que tiene la tarjeta
+        log(f"[{tarea_id}] no se carga {nombre}: {_tl.sin_segundo}")
+        return None
     encargo = tarea if not previa else (
         f"{tarea}\n\nUn intento anterior fue rechazado. Motivo: {motivo[:600]}\n"
                f"Respuesta rechazada (puede tener errores):\n{previa[:2000]}")
@@ -555,14 +585,20 @@ def segundo_local(tarea, previa, motivo, tarea_id, funciones, esquemas):
     return nombre, respuesta, ok, nuevo
 
 
+def _antecedente(previa, motivo):
+    if motivo == PREPARADO:
+        return previa
+    return (f"RESPUESTA ANTERIOR (no aceptada):\n{previa or '(ninguna)'}\n\n"
+            f"MOTIVO DEL RECHAZO:\n{motivo or '(sin motivo)'}")
+
+
 def escalar_claude(nivel, tarea, previa, motivo, tarea_id, extra=None):
     """Llama a Claude Code en modo no interactivo. Devuelve el texto o None si falla."""
     modelo = MODELOS_CLAUDE[nivel]
     prompt = (
         "Resuelve esta subtarea en español. Puedes usar las herramientas disponibles sobre "
         "la carpeta de trabajo. Responde solo con la respuesta final.\n\n"
-        f"SUBTAREA:\n{tarea}\n\nRESPUESTA ANTERIOR (no aceptada):\n{previa or '(ninguna)'}\n\n"
-        f"MOTIVO DEL RECHAZO:\n{motivo or '(sin motivo)'}"
+        f"SUBTAREA:\n{tarea}\n\n{_antecedente(previa, motivo)}"
     )
     # Claude Code liviano: sin MCP, sin skills, sin reglas de usuario y con instrucciones cortas.
     # Baja la entrada de ~157.000 a ~9.000 tokens por llamada (medido el 13-dic-2026).
@@ -686,7 +722,7 @@ def anotar_ruta(tarea_id, peldano, proveedor, modelo, accion, motivo=""):
         "peldano": peldano,
         "proveedor": proveedor,
         "modelo_ruta": modelo,
-        "accion": accion,  # salto | intento | rechazo | resuelto | fin
+        "accion": accion,  # salto | intento | preparado | rechazo | resuelto | fin
         "privado": bool(CFG.get("privado")),
         "sesion": os.environ.get("CLAUDE_CODE_SESSION_ID", ""),
     }
@@ -741,8 +777,7 @@ def delegar_codex(nivel, tarea, previa, motivo, tarea_id):
     prompt = (
         "Resuelve esta subtarea en español sobre la carpeta de trabajo. Responde solo con el "
         "resultado y su evidencia (líneas citadas, salida de comandos o URL).\n\n"
-        f"SUBTAREA:\n{tarea}\n\nRESPUESTA ANTERIOR (no aceptada):\n{previa or '(ninguna)'}\n\n"
-        f"MOTIVO DEL RECHAZO:\n{motivo or '(sin motivo)'}"
+        f"SUBTAREA:\n{tarea}\n\n{_antecedente(previa, motivo)}"
     )
     try:
         r = cd.delegar_codex(prompt, CFG["dir"], nivel=nivel, privado=False,
@@ -780,7 +815,8 @@ def resolver(sub_id, tarea, esquemas, funciones):
         anotar_ruta(sub_id, "nemotron", "local", MODELO, "fin", "resuelta")
         return {"id": sub_id, "tarea": tarea, "nivel_que_resolvió": "nemotron",
                 "proveedor": "local", "ok": True, "respuesta": respuesta}
-    anotar_ruta(sub_id, "nemotron", "local", MODELO, "resuelto" if ok and con_cifras(tarea) else "rechazo", motivo)
+    anotar_ruta(sub_id, "nemotron", "local", MODELO, "resuelto" if ok and con_cifras(tarea)
+                else "preparado" if motivo == PREPARADO else "rechazo", motivo)
     previa, saltos = respuesta, []
     intentados = ["nemotron"]  # peldaños que de verdad rechazaron o corrieron (para la boleta)
     if otro:
@@ -849,7 +885,8 @@ def _boleta_de_fallo(tarea, motivo, peldanos):
         log("  sin boleta: escalera.py no carga")
         return None
     try:
-        return E.emitir(tarea, os.environ.get("CLAUDE_CODE_SESSION_ID", ""), "fallo_local",
+        causa = "preparado_local" if motivo.startswith(PREPARADO) and tuple(peldanos) == ("nemotron",) else "fallo_local"
+        return E.emitir(tarea, os.environ.get("CLAUDE_CODE_SESSION_ID", ""), causa,
                         motivo=motivo, eval_count=_tokens_hilo(), peldanos=tuple(peldanos))
     except (ValueError, OSError) as e:
         log(f"  sin boleta: {type(e).__name__}: {str(e)[:120]}")
@@ -948,7 +985,7 @@ def cmd_boleta(args):
     CFG["max_pasos"], CFG["segundo_local"] = 6, True
     CFG["limite_t"] = time.time() + LIMITE_BOLETA_S
     sesion = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
-    _tl.eval = 0
+    _tl.eval, _tl.preparado, _tl.sin_segundo = 0, "", None
     respuesta, motivo, ok, causa, segundo = "", "", False, None, None
     try:
         esquemas, funciones = herramientas_disponibles()
@@ -966,8 +1003,8 @@ def cmd_boleta(args):
         print(respuesta)
         print("Resuelto en local: no hace falta agente")
         return 0
-    causa = causa or "fallo_local"
-    hallazgos = respuesta[:3000] if causa == "fallo_local" else ""
+    causa = causa or ("preparado_local" if motivo == PREPARADO else "fallo_local")
+    hallazgos = {"fallo_local": respuesta[:3000], "preparado_local": respuesta}.get(causa, _tl.preparado)
     try:
         bid = E.emitir(encargo, sesion, causa, motivo=motivo, hallazgos=hallazgos,
                        eval_count=_tokens_hilo(), peldanos=tuple(peldanos))
@@ -981,13 +1018,38 @@ def cmd_boleta(args):
     else:
         print(f"Boleta: {bid} (causa: {causa})")
         if causa == "fallo_local":
-            print("Intentaron: " + ", ".join(peldanos) + ("" if segundo else " (el segundo modelo local no pudo correr)"))
+            print("Intentaron: " + ", ".join(peldanos) + ("" if segundo else
+                  f" (el segundo modelo local no pudo correr{': ' + _tl.sin_segundo if _tl.sin_segundo else ''})"))
         if motivo:
             print(f"Motivo: {motivo}")
         if hallazgos:
-            print(f"Hallazgos del intento local:\n{hallazgos}")
+            print(hallazgos if hallazgos.startswith("PAQUETE LOCAL") else f"Hallazgos del intento local:\n{hallazgos}")
         print(f"Pega {bid} y estos hallazgos en el prompt del agente.")
     return 10
+
+
+def cmd_leer(args):
+    """Resume archivos o la salida de un comando (`… | agentes.py leer - --pregunta "…"`) con el mismo
+    código de `local_resumir`: Nemotron, verificación de cifras y rutas, y Haiku si falla."""
+    ruta = os.path.realpath(os.path.join(AQUI, "..", "..", "llm-local", "scripts", "servidor_mcp.py"))
+    spec = importlib.util.spec_from_file_location("servidor_mcp_leer", ruta)
+    mcp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mcp)
+    rutas = [_ruta(r) for r in args.rutas if r != "-"]
+    for r in rutas:  # el mapa del archivo sale del código, con líneas exactas y sin gastar modelo
+        piezas = preparar.esquema(r) if os.path.isfile(r) else []
+        if piezas:
+            print(f"{r}\n" + "\n".join(f"  {a}-{b} {n}" for a, b, n in piezas[:40])
+                  + (f"\n  … y {len(piezas) - 40} más" if len(piezas) > 40 else ""))
+    try:
+        r = mcp.h_resumir({"rutas": rutas, "texto": sys.stdin.read() if "-" in args.rutas else None,
+                           "pregunta": args.pregunta, "max_palabras": args.palabras,
+                           "privado": bool(CFG.get("privado"))})
+    except mcp.ErrorLocal as e:
+        print(f"No se pudo resumir: {e}", file=sys.stderr)
+        return 1
+    print(r["texto"])
+    return 1 if r.get("error") else 0
 
 
 def _leer_jsonl(ruta):
@@ -1158,6 +1220,12 @@ def construir_parser():
     b.add_argument("texto")
     b.add_argument("--json", action="store_true", help="resultado JSON por stdout")
     b.set_defaults(fn=cmd_boleta)
+
+    le = sub.add_parser("leer", parents=[comun], help="resume archivos o una salida larga sin traerlos al contexto")
+    le.add_argument("rutas", nargs="+", help="archivos, o - para leer la entrada estándar")
+    le.add_argument("--pregunta", default="Resume lo esencial.")
+    le.add_argument("--palabras", type=int, default=250)
+    le.set_defaults(fn=cmd_leer)
 
     lo = sub.add_parser("lote", parents=[comun], help="procesa un JSONL ítem por ítem")
     lo.add_argument("archivo")

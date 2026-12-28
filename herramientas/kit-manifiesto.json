@@ -16,6 +16,7 @@
     "hooks/barra-cupos.sh",
     "hooks/_comun.py",
     "hooks/_cupos.py",
+    "hooks/_lecturas.py",
     "hooks/cupos-agente.py",
     "hooks/cupos-turno.py",
     "hooks/escalera-guardia.py",
