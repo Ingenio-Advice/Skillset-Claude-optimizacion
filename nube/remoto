@@ -9,7 +9,10 @@
 #   remoto pruebas
 #   remoto --traer "informes/salida.txt" pruebas
 #   remoto --produccion <script> [args...] --motivo "texto"
-#   remoto --ayuda
+#   remoto --ayuda   (también --help y -h)
+#
+# Las opciones van antes del comando. Una opción desconocida se rechaza sin enviar nada; lo
+# que va después del comando (p. ej. pruebas -k muros) pasa tal cual.
 #
 # --produccion: corre un guion del repo (scripts/ o despliegue/) en el VPS de PRODUCCIÓN.
 # Siempre por GitHub, nunca por SSH desde aquí: el run espera la aprobación del usuario en
@@ -19,6 +22,7 @@
 #
 # --traer: rutas relativas al repo que se traen del VPS al terminar (pase o falle).
 # --caso RUTA: va como "caso" en la solicitud (repos con motor por casos, p. ej. ejemplos/...).
+# Si el workflow del repo lo exige y falta, se avisa aquí y no se envía nada.
 # En un Mac con ~/Developer/ingenio-devops/remoto/remoto.sh y ~/.ssh/elector_vps, este
 # comando corre ese remoto.sh directo; --traer llega como REMOTO_TRAER.
 # Variables para pruebas: REMOTO_ESPERA_SEG (30) y REMOTO_ESPERA_MAX_SEG (21600).
@@ -41,7 +45,7 @@ produccion() {
   local script="" motivo="" id="" args=() argumento raiz rama slug resultado intervalo maximo inicio ultimo_punto codigo
   while [ "$#" -gt 0 ]; do
     case "$1" in
-      --ayuda|-h) uso; exit 0 ;;
+      --ayuda|--help|-h) uso; exit 0 ;;
       --motivo) [ "$#" -ge 2 ] || fallar "--motivo necesita un texto"; motivo="$2"; shift 2 ;;
       --id)     [ "$#" -ge 2 ] || fallar "--id necesita un valor"; id="$2"; shift 2 ;;
       --traer|--timeout|--caso) fallar "$1 no aplica a --produccion" ;;
@@ -160,10 +164,17 @@ caso=()
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --ayuda|-h) uso; exit 0 ;;
+    --help)
+      # Tras el comando, --help es del comando (p. ej. pruebas --help).
+      if [ "${#comando[@]}" -eq 0 ]; then uso; exit 0; fi
+      comando+=("$1"); shift ;;
     --traer)   [ "$#" -ge 2 ] || fallar "--traer necesita rutas"; traer="$2"; shift 2 ;;
     --id)      [ "$#" -ge 2 ] || fallar "--id necesita un valor"; id="$2"; shift 2 ;;
     --timeout) [ "$#" -ge 2 ] || fallar "--timeout necesita minutos"; timeout_min="$2"; shift 2 ;;
     --caso)    [ "$#" -ge 2 ] || fallar "--caso necesita una ruta"; caso+=("$2"); shift 2 ;;
+    -*)
+      [ "${#comando[@]}" -gt 0 ] || fallar "opción desconocida: '$1'. No se envió nada; mira remoto --ayuda"
+      comando+=("$1"); shift ;;
     *) comando+=("$1"); shift ;;
   esac
 done
@@ -207,6 +218,16 @@ esac
 git -C "$raiz" remote get-url origin >/dev/null 2>&1 || fallar "el repo no tiene remoto origin"
 [ -f "$raiz/.github/workflows/remoto.yml" ] \
   || fallar "este repo no tiene .github/workflows/remoto.yml; sin él no correrá nada. Engánchalo con remoto/enganchar-repos.sh de ingenio-devops"
+
+# Repos con motor por casos (eya-herramientas): su workflow rechaza la solicitud sin un caso
+# ejemplos/...; se revisa aquí, antes de crear el commit.
+if grep -q 'caso no válido' "$raiz/.github/workflows/remoto.yml"; then
+  re_caso='^ejemplos(/[A-Za-z0-9_.-]+)+$'
+  [ "${#caso[@]}" -gt 0 ] \
+    || fallar "este repo exige --caso ejemplos/<carpeta>: aquí remoto solo corre casos del motor estructural. No se envió nada"
+  [[ "${caso[0]}" =~ $re_caso && "${caso[0]}" != *..* ]] \
+    || fallar "--caso no válido: '${caso[0]}' (debe ser ejemplos/<carpeta>, sin '..'). No se envió nada"
+fi
 
 # La solicitud. Con python3 -I (modo aislado) para no depender de jq.
 mkdir -p "$raiz/.remoto"
