@@ -16,7 +16,17 @@ python3 install.py
 
 El instalador requiere Python 3.11 o superior para validar `config.toml` antes de tocarlo. En Codex Desktop puede usarse el Python incluido en sus dependencias si el `python3` del sistema es anterior.
 
-La instalación global (la hace también `install.sh` del repo) enlaza los skills en `$AGENTS_HOME/skills` (por omisión `~/.agents/skills`) y los perfiles en `$CODEX_HOME/agents` (`~/.codex/agents`) apuntando al repo, así que `git pull` los actualiza. Escribe un bloque marcado en `$CODEX_HOME/AGENTS.md` (con las secciones compartidas tomadas de `config/CLAUDE.md`), fusiona `$CODEX_HOME/hooks.json` (SessionStart, UserPromptSubmit y Stop hacia `hooks/` del repo; respaldo `hooks.json.bak`) y cuatro ajustes en `[agents]` de `config.toml`. Conserva el resto de esos archivos. Los cambios aparecerán en sesiones nuevas; puede requerirse reiniciar Codex. Un skill o perfil previo que no sea enlace se renombra a `*.previo-<fecha>`. El instalador no altera el modelo principal, permisos, herramientas, conexiones, variables de entorno ni otros proyectos.
+La instalación global (la hace también `install.sh` del repo) enlaza los skills en `$AGENTS_HOME/skills` (por omisión `~/.agents/skills`) y los perfiles en `$CODEX_HOME/agents` (`~/.codex/agents`) apuntando al repo, así que `git pull` los actualiza. Escribe un bloque marcado en `$CODEX_HOME/AGENTS.md` (con las secciones compartidas tomadas de `config/CLAUDE.md`) y fusiona `$CODEX_HOME/hooks.json` (SessionStart, UserPromptSubmit y Stop hacia `hooks/` del repo, con respaldo `hooks.json.bak`). Aplica cuatro ajustes en `[agents]` y registra el servidor `[mcp_servers.local]` en `config.toml`. Este último usa `python3` y la ruta absoluta al `servidor_mcp.py` del clon. La tabla `[mcp_servers.local.env]` fija `LOCAL_CLASIFICAR_MODELO = "nemotron-intenciones:int8"`. El umbral de clasificación permanece apagado. Conserva el resto de esos archivos y otros servidores MCP. Los cambios aparecerán en sesiones nuevas y puede requerirse reiniciar Codex. Un skill o perfil previo que no sea enlace se renombra a `*.previo-<fecha>`. El instalador no altera el modelo principal, permisos, otros proyectos ni otras variables de entorno.
+
+Las herramientas locales se eligen según la tarea.
+
+- `local_resumir` condensa archivos o salidas largas.
+- `local_clasificar` etiqueta lotes con categorías definidas.
+- `local_extraer` obtiene JSON según un esquema.
+- `local_cuentas` resuelve porcentajes, cuentas largas y cálculos en general.
+- `local_segunda_opinion` desempata dos respuestas.
+
+Con datos confidenciales usa `privado: true`. Esto impide que el servidor MCP escale la tarea fuera del Mac. No pegues el contenido original en el chat de Codex. Usa rutas locales cuando la herramienta lo permita. Sin `privado`, las tres primeras herramientas pueden escalar a Haiku cuando falla la verificación. Ese escalado ejecuta `claude -p` y gasta cupo de Claude. Las dos últimas herramientas siempre son locales. El modelo `nemotron-intenciones:int8` está afinado para las 21 etiquetas de Nati. Mide su calidad antes de usarlo con otras listas.
 
 `CODEX_HOME` y `AGENTS_HOME` cambian los destinos. El instalador se detiene si encuentra un `AGENTS.override.md` activo que ocultaría las instrucciones nuevas. La vista previa enumera destinos; para inspeccionar el texto, consulta los archivos del paquete y el bloque generado antes de instalar.
 

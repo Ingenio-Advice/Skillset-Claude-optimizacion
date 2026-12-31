@@ -2,6 +2,7 @@
 """Instala el paquete localmente o lo porta a un proyecto sin borrar configuración ajena."""
 
 import argparse
+import copy
 import hashlib
 import json
 import os
@@ -51,6 +52,14 @@ def read_text(path: Path) -> str:
 def policy(project: bool, skills_prefix: str = "~/.agents/skills", shared: str = "") -> str:
     where = "del proyecto" if project else "del perfil local"
     prefix = ".agents/skills" if project else skills_prefix
+    local_guidance = "" if project else (
+        "\nEn el Mac, usa `local_resumir` para archivos o salidas largas, `local_clasificar` para lotes "
+        "con etiquetas definidas, `local_extraer` para obtener JSON conforme a un esquema, "
+        "`local_cuentas` para cálculos y porcentajes y `local_segunda_opinion` para desempatar "
+        "dos respuestas. Con datos confidenciales pasa `privado: true`. Esto impide que el servidor "
+        "escale fuera del Mac. No pegues el original en el chat. Usa rutas locales cuando proceda. "
+        "Sin ese indicador, resumir, clasificar y extraer pueden escalar a Haiku mediante "
+        "`claude -p`, que gasta cupo de Claude.\n")
     return f"""{START}
 # Uso eficiente de agentes Codex
 
@@ -61,7 +70,7 @@ Si el catálogo no muestra los skills, lee directamente `{prefix}/optimizar-desa
 Por defecto usa un único `implementador` (Sol, medio) que explora lo necesario, implementa y verifica; reutilízalo para seguimientos. Luna sirve sólo para un lote mecánico o búsqueda acotada que compense la transferencia. `revisor` (Sol, alto) interviene sólo ante riesgo significativo —seguridad, autenticación, pagos, migraciones, concurrencia o diff amplio— o requisito del usuario o repositorio. Evita supervisión y lecturas repetidas. Un subagente activo por defecto; hasta tres sólo para tareas independientes con beneficio claro, máximo cuatro agentes contando al principal. Un escritor por alcance. Si falta el modelo, comunica y usa sustituto comparable si procede; no cambies silenciosamente al principal o Astra. Un reintento focal y luego escala con evidencia.
 
 La conversación principal evita bloques de código de más de unas diez líneas. Resuelve tareas triviales directamente cuando delegar costaría más. No uses agente `fork` ni Workflow. No vigiles PR ni programes recordatorios sin petición expresa; abre el PR, informa el enlace y termina. Conserva verificaciones pertinentes; mide sólo con datos disponibles, sin sondeos extra ni promesas de ahorro.
-{shared}{END}
+{local_guidance}{shared}{END}
 """
 
 
@@ -98,35 +107,69 @@ def merge_block(existing: str, replacement: str) -> str:
 
 
 def merge_config(existing: str) -> str:
-    if existing.strip():
-        tomllib.loads(existing)
+    """Actualiza solo las claves propias y comprueba la equivalencia semántica del resto."""
+    script = str((PACKAGE.parent / "skills" / "llm-local" / "scripts" / "servidor_mcp.py").resolve())
+    wanted = {
+        "agents": SETTINGS,
+        "mcp_servers.local": {"command": '"python3"', "args": json.dumps([script])},
+        "mcp_servers.local.env": {"LOCAL_CLASIFICAR_MODELO": '"nemotron-intenciones:int8"'},
+    }
+    parsed = tomllib.loads(existing)
+    expected = copy.deepcopy(parsed)
+    for section, settings in wanted.items():
+        node = expected
+        for part in section.split("."):
+            node = node.setdefault(part, {})
+        for key, value in settings.items():
+            node[key] = tomllib.loads(f"v = {value}")["v"]
     lines = existing.splitlines(keepends=True)
     header = re.compile(r"^\s*\[([^\]]+)\]\s*(?:#.*)?$")
-    positions = [(i, match.group(1).strip()) for i, line in enumerate(lines)
-                 if (match := header.match(line.rstrip("\r\n")))]
-    agents = [i for i, name in positions if name == "agents"]
-    if len(agents) > 1:
-        raise ValueError("Secciones [agents] duplicadas")
-    if agents:
-        start = agents[0]
-        end = next((i for i, _ in positions if i > start), len(lines))
-        segment = lines[start + 1:end]
-        for key, value in SETTINGS.items():
-            found = [i for i, line in enumerate(segment)
-                     if re.match(r"^\s*" + re.escape(key) + r"\s*=", line)]
-            if len(found) > 1:
-                raise ValueError(f"Clave [agents] duplicada: {key}")
-            if found:
-                segment[found[0]] = f"{key} = {value}\n"
-            else:
-                segment.append(f"{key} = {value}\n")
-        lines[start + 1:end] = segment
-        result = "".join(lines)
-    else:
-        result = existing.rstrip("\n") + ("\n\n" if existing.strip() else "")
-        result += "[agents]\n" + "".join(f"{k} = {v}\n" for k, v in SETTINGS.items())
-    tomllib.loads(result)
+    for section, settings in wanted.items():
+        positions = [(i, m.group(1).strip()) for i, line in enumerate(lines)
+                     if (m := header.match(line.rstrip("\r\n")))]
+        matches = [i for i, name in positions if name == section]
+        if len(matches) > 1:
+            raise ValueError(f"Secciones [{section}] duplicadas")
+        if matches:
+            start = matches[0]
+            end = next((i for i, _ in positions if i > start), len(lines))
+            segment = lines[start + 1:end]
+            values = parsed
+            for part in section.split("."):
+                values = values.get(part, {})
+            for key, value in settings.items():
+                if values.get(key) == expected_section_value(expected, section, key):
+                    continue
+                found = [i for i, line in enumerate(segment)
+                         if re.match(r"^\s*" + re.escape(key) + r"\s*=", line)]
+                if len(found) > 1:
+                    raise ValueError(f"Clave [{section}] duplicada: {key}")
+                if found:
+                    if key == "args" and not segment[found[0]].rstrip().endswith("]"):
+                        raise ValueError("args multilínea de [mcp_servers.local] requiere revisión manual")
+                    segment[found[0]] = f"{key} = {value}\n"
+                else:
+                    if segment and not segment[-1].endswith("\n"):
+                        segment[-1] += "\n"
+                    if not segment and not lines[start].endswith("\n"):
+                        lines[start] += "\n"
+                    segment.append(f"{key} = {value}\n")
+            lines[start + 1:end] = segment
+        else:
+            if lines and not lines[-1].endswith("\n"):
+                lines[-1] += "\n"
+            lines.extend(["\n", f"[{section}]\n"])
+            lines.extend(f"{key} = {value}\n" for key, value in settings.items())
+    result = "".join(lines)
+    if tomllib.loads(result) != expected:
+        raise ValueError("La fusión de config.toml cambiaría otras claves; revisión manual necesaria")
     return result
+
+
+def expected_section_value(data: dict, section: str, key: str):
+    for part in section.split("."):
+        data = data[part]
+    return data[key]
 
 
 def merge_hooks(existing: str) -> str:
