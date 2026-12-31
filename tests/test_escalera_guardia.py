@@ -158,5 +158,57 @@ r = cd.delegar_codex(open(sys.argv[3]).read(), sys.argv[2], nivel=sys.argv[1], e
             self.assertEqual(json.loads(fh.readlines()[-1])["accion"], "habria_negado")
 
 
+class LecturasLargas(Guardia):
+    """Una lectura larga por Bash se manda al modelo local, salvo con «# exacto»."""
+
+    def setUp(self):
+        super().setUp()
+        self.archivo("largo.txt", "una línea cualquiera\n" * 600)
+        self.archivo("corto.txt", "hola\n")
+        falso = os.path.join(self.d, "bin")  # sin render: `ps` no lista nada
+        os.makedirs(falso)
+        self.ps(falso, "")
+        self.env["PATH"] = falso + os.pathsep + self.env["PATH"]
+
+    def ps(self, carpeta, linea):
+        ruta = os.path.join(carpeta, "ps")
+        with open(ruta, "w") as fh:
+            fh.write("#!/bin/sh\necho '%s'\n" % linea)
+        os.chmod(ruta, 0o755)
+
+    def leer(self, orden, **extra):
+        return self.correr({"hook_event_name": "PreToolUse", "tool_name": "Bash", "session_id": "s1",
+                            "cwd": self.d, "tool_input": {"command": orden}, **extra})
+
+    def acciones(self):
+        if not os.path.exists(self.registro):
+            return []
+        with open(self.registro, encoding="utf-8") as fh:
+            return [json.loads(l)["accion"] for l in fh]
+
+    def test_exigir_niega_lo_largo_y_deja_lo_demas(self):
+        for orden in ("cat largo.txt", "sed -n '1,500p' largo.txt", "cd . && head -n 500 largo.txt",
+                      "F=largo.txt; cat $F 2>/dev/null", "cat corto.txt; tail -500 largo.txt"):
+            r = self.leer(orden)
+            self.assertEqual(r.get("permissionDecision"), "deny", orden)
+            self.assertIn("# exacto", r["permissionDecisionReason"])
+        for orden in ("cat largo.txt # exacto", "cat largo.txt | head -3", "cat largo.txt > copia.txt",
+                      "sed -n '1,20p' largo.txt", "cat corto.txt", "grep una largo.txt", "cat no-esta.txt",
+                      "echo 'cat largo.txt'", "cat \"sin cerrar"):
+            self.assertEqual(self.leer(orden), {}, orden)
+        self.assertEqual(self.leer("cat largo.txt", agent_id="a1"), {})
+
+    def test_observar_solo_avisa_y_no_en_cada_lectura(self):
+        self.modo("observar")
+        avisos = [bool(self.leer("cat largo.txt").get("additionalContext")) for _ in range(6)]
+        self.assertEqual(avisos, [True, False, False, False, False, True])
+        self.assertEqual(self.acciones(), ["lectura_larga"] * 6)
+
+    def test_con_un_render_no_manda_nada_al_modelo(self):
+        self.ps(os.path.join(self.d, "bin"), "/Applications/Blender.app/Contents/MacOS/Blender -b x.blend")
+        self.assertEqual(self.leer("cat largo.txt"), {})
+        self.assertEqual(self.acciones(), ["lectura_larga"])
+
+
 if __name__ == "__main__":
     unittest.main()

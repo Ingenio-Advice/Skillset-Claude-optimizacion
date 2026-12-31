@@ -166,6 +166,9 @@ def uso_modelo(modelo):
 
     cambio.lock serializa los cambios; uso-<modelo>.lock (compartido mientras se usa) hace que el
     cambio espere a que terminen las llamadas en curso del modelo viejo antes de descargarlo."""
+    ocupada = agentes.recursos.ocupada(modelo, OLLAMA)
+    if ocupada:
+        raise ErrorLocal(f"No se carga {modelo}: {ocupada}. Repite cuando termine, o sigue la escalera.")
     cambio = _abrir_candado("cambio.lock")
     fcntl.flock(cambio, fcntl.LOCK_EX)
     uso = None

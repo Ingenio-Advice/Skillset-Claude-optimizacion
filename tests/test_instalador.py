@@ -3,6 +3,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -80,6 +81,7 @@ class Instalador(unittest.TestCase):
         self.assertEqual(json.dumps(a["hooks"], sort_keys=True), json.dumps(b["hooks"], sort_keys=True))
         self.assertEqual(len(b["hooks"]["PreToolUse"]), len(a["hooks"]["PreToolUse"]))
 
+    @unittest.skipUnless(sys.platform == "darwin", "el LaunchAgent solo existe en macOS")
     def test_launchagent(self):
         self.instalar()
         plist = os.path.join(self.la, "co.ingenio.medir-semana.plist")

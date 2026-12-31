@@ -286,6 +286,31 @@ def permisos(c, entrada):
     c.contexto("UserPromptSubmit", "[Escalera] " + aviso)
 
 
+def lectura_larga(c, entrada):
+    """Una lectura larga por Bash va al modelo local, salvo que se marque «# exacto». En «observar» solo avisa."""
+    if entrada.get("agent_id"):  # el contexto caro es el de la conversación principal
+        return
+    import _lecturas
+    orden = expandir(str((entrada.get("tool_input") or {}).get("command") or ""))
+    try:
+        n, archivos = _lecturas.medir(orden, entrada.get("cwd") or os.getcwd())
+    except ValueError:  # comillas que shlex no entiende
+        return
+    if n <= _lecturas.LARGA:
+        return
+    motivo = "lectura larga: %d caracteres" % n
+    if _lecturas.hay_render():
+        return anotar(entrada, "lectura_larga", motivo + " (sin aviso: hay un render)")
+    aviso = _lecturas.AVISO.format(n=n, archivos=", ".join(map(os.path.basename, archivos[:4])))
+    vence = (leer("permisos.json").get(entrada.get("session_id") or "") or {}).get("escalera", 0)
+    if leer("escalera.json").get("modo") == "exigir" and not (isinstance(vence, (int, float)) and vence > time.time()):
+        anotar(entrada, "lectura_negada", motivo)
+        return c.negar("PreToolUse", aviso)
+    anotar(entrada, "lectura_larga", motivo)
+    if _lecturas.toca_avisar(str(entrada.get("session_id") or ""), c.config_dir()):
+        c.contexto("PreToolUse", aviso)
+
+
 def main():
     import _comun as c
     if c.apagado("escalera-guardia"):
@@ -301,7 +326,7 @@ def main():
     else:
         return
     if not motivo:
-        return
+        return lectura_larga(c, entrada) if nombre == "Bash" else None
     vence = (leer("permisos.json").get(entrada.get("session_id") or "") or {}).get("escalera", 0)
     if isinstance(vence, (int, float)) and vence > time.time():
         return anotar(entrada, "con_permiso", motivo)

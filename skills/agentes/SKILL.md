@@ -24,6 +24,14 @@ Regla del usuario (13-dic-2026, con Codex desde el 20-dic-2026): toda tarea empi
 
 La herramienta es `~/.local/share/kit-cupos/skills/agentes/scripts/agentes.py` (en adelante `agentes`). Los peldaños de Claude y de Codex los lanza el propio script; el script nunca llama a Opus.
 
+## Quién hace qué (28-dic-2026)
+
+- **El modelo local ubica, lee y resume; Claude programa.** Fallaron 27 de 28 encargos en local porque casi todos pedían escribir piezas completas. Si el encargo pide programar, `boleta` y `tarea` ya no se lo dan entero a Nemotron: devuelven un **paquete local** con los archivos, los tramos con líneas y dónde aparece cada nombre, y la boleta (causa `preparado_local`). Pega ese paquete en el prompt del implementador.
+- Con `--escribir`, Nemotron sí intenta un cambio pequeño: un encargo corto sobre un solo archivo de hasta 200 líneas.
+- Escribe en el encargo las rutas de los archivos y de la especificación: de ahí sale el paquete. Un encargo que no nombra nada que exista se intenta como antes.
+- **Lecturas largas** (más de 8.000 caracteres): `local_resumir` con `rutas` y `pregunta`, o `<comando> | agentes.py leer - --pregunta "…"` para una salida. Si necesitas el texto exacto, para editar o citar, agrega `# exacto` a la orden de Bash.
+- **Tarjeta ocupada**: con un render en curso o sin memoria no se cargan Qwen ni gpt-oss, y el informe lo dice. Nemotron sigue disponible.
+
 ## Primero, las herramientas `local_*` (MCP)
 
 Si en la sesión existen `mcp__local__local_resumir`, `local_clasificar`, `local_extraer`, `local_cuentas` y `local_segunda_opinion` (servidor `llm-local/scripts/servidor_mcp.py`), úsalas **antes** de este script para resumir, clasificar, extraer campos, calcular cuentas con cifras o desempatar: son llamadas directas, sin agente de por medio (Nemotron ~1 s por paso), con `privado: true` para que nada salga del Mac. Comparten con este script el registro, el verificador y la subida a Haiku, y su despachador salta Nemotron en los tipos donde falla más de la mitad. Este script queda para lo que necesita herramientas (leer y buscar en el repo, web, escribir, ejecutar) y para lotes de tareas heterogéneas. Detalle en el skill `llm-local`.
