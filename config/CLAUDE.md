@@ -32,6 +32,7 @@
 - Delega en agentes solo los trabajos grandes (muchos archivos o más de ~100 líneas). Lo chico se hace directo: lanzar un agente tarda más que hacerlo.
 - No leas archivos enteros si basta un fragmento. No leas `node_modules`, builds ni lockfiles.
 - Pide a los agentes respuestas cortas; nunca que devuelvan código o logs completos.
+- **ElevenLabs por encargo (decisión del usuario, 31-dic-2026).** Está apagado. Si la tarea pide voz, música, imagen o video con ElevenLabs, enciéndelo con `mcp__ccd_connectors__set_session_connector_enabled` (connector «Elevenlabs MCP»; sus herramientas llegan en el turno siguiente) y apágalo al terminar. Si pasa 1 hora sin uso, el hook `conector-encargo.py` pide apagarlo.
 - Respuestas al usuario: conclusión primero, sin relleno, sin repetir lo que ya se estableció.
 
 ## Esperas, pruebas y sesiones (auditoría de tiempos, 7-nov-2026)
@@ -40,6 +41,15 @@
 - Opciones o variantes de diseño (A, B, C) se corren a la vez en el VPS, no una tras otra.
 - Un proyecto se trabaja una etapa por sesión: al cerrar la etapa, `proyecto_flujo cerrar` escribe `TRASPASO.md`. La etapa siguiente arranca en sesión nueva leyendo solo ese archivo. Lo que no quepa en los JSON se anota en `notas_sesion.md` del proyecto.
 - El estado de las auditorías sale de `flujo estado`; no se anuncia nada como lanzado hasta que esté corriendo.
+
+## Cuándo abrir sesión nueva (decisión del usuario, 31-dic-2026)
+- Por qué: cada paso relee toda la conversación. Casa L5 y El Nuevo Embrujo hicieron una casa entera en un solo chat y se llevaron la mayor parte del cupo de esa semana.
+- **Una etapa, una sesión.** En una casa: arquitectura, estructura, redes, láminas, modelo 3D, renders, película y presupuesto son etapas distintas. En software: diseño, implementación, auditoría y despliegue.
+- **Sesión nueva** cuando: 1) la etapa quedó entregada o su PR fusionado; 2) el pedido es de otro tema o de otra disciplina; 3) la sesión ya se compactó dos veces (el hook `consumo.py` lo avisa).
+- **Rama de la conversación (fork)** solo para probar una alternativa que necesita lo ya hablado, y con la conversación corta: hereda todo el contexto y su costo.
+- **Seguir aquí** para correcciones de la etapa en curso y preguntas cortas.
+- Cómo: en un punto seguro, sube los cambios, escribe `TRASPASO.md` (qué se pidió, qué quedó, qué falta en orden, decisiones, rutas; máximo una página) y propón la sesión nueva con el botón de la app. Si Juan está en el celular y no se puede abrir, dale el mensaje listo para pegar. La sesión nueva lee solo ese archivo.
+- Leer lo largo con el modelo local: un registro, una salida o un documento de más de ~300 líneas pasa antes por `local_resumir` o `local_extraer`, y a la conversación entra solo el resumen. Así no se relee en cada paso. Excepción: el texto exacto que se va a editar, citar o verificar. El modelo local no puede releer la conversación por Claude: esa memoria es de cada modelo.
 
 ## Orden: dónde vive cada cosa y dónde corre
 - Código: en GitHub (organización Ingenio-Advice), clonado en `~/Developer/<Tema>/<repo>` del Mac (mapa en `~/Developer/CLAUDE.md`; además `~/EyA-Herramientas`), donde se trabaja con sesiones locales (decisión del usuario, 17-nov-2026). Ahí viven también `~/Developer/ingenio-devops` (`remoto`, vigilante del disco) y `~/Developer/skills-optimizacion` (hooks, agentes y skills). Un proyecto nuevo nace como repo privado en GitHub y se clona ahí; nunca como carpeta suelta en el Escritorio, Documentos o Descargas.
