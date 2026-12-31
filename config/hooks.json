@@ -17,6 +17,15 @@
      "command": "__KIT__/hooks/env-local.sh"
     }
    ]
+  },
+  {
+   "matcher": "compact",
+   "hooks": [
+    {
+     "type": "command",
+     "command": "__KIT__/hooks/consumo.py"
+    }
+   ]
   }
  ],
  "PreToolUse": [
@@ -56,6 +65,15 @@
      "command": "__KIT__/hooks/contar-bash.py"
     }
    ]
+  },
+  {
+   "matcher": "mcp__ccd_session_mgmt__get_usage",
+   "hooks": [
+    {
+     "type": "command",
+     "command": "__KIT__/hooks/consumo.py"
+    }
+   ]
   }
  ],
  "PostToolUseFailure": [
@@ -64,6 +82,16 @@
     {
      "type": "command",
      "command": "__KIT__/hooks/contar-bash.py"
+    }
+   ]
+  }
+ ],
+ "UserPromptSubmit": [
+  {
+   "hooks": [
+    {
+     "type": "command",
+     "command": "__KIT__/hooks/consumo.py"
     }
    ]
   }
