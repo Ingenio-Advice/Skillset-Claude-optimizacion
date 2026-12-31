@@ -74,6 +74,15 @@
      "command": "__KIT__/hooks/consumo.py"
     }
    ]
+  },
+  {
+   "matcher": "mcp__fbeb5476-cfcf-4449-bb09-abdf97681ec0__.*|mcp__ccd_connectors__set_session_connector_enabled",
+   "hooks": [
+    {
+     "type": "command",
+     "command": "__KIT__/hooks/conector-encargo.py"
+    }
+   ]
   }
  ],
  "PostToolUseFailure": [
@@ -92,6 +101,14 @@
     {
      "type": "command",
      "command": "__KIT__/hooks/consumo.py"
+    }
+   ]
+  },
+  {
+   "hooks": [
+    {
+     "type": "command",
+     "command": "__KIT__/hooks/conector-encargo.py"
     }
    ]
   }

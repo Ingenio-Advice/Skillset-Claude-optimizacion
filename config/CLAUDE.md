@@ -32,6 +32,7 @@
 - Delega en agentes solo los trabajos grandes (muchos archivos o más de ~100 líneas). Lo chico se hace directo: lanzar un agente tarda más que hacerlo.
 - No leas archivos enteros si basta un fragmento. No leas `node_modules`, builds ni lockfiles.
 - Pide a los agentes respuestas cortas; nunca que devuelvan código o logs completos.
+- **ElevenLabs por encargo (decisión del usuario, 31-dic-2026).** Está apagado. Si la tarea pide voz, música, imagen o video con ElevenLabs, enciéndelo con `mcp__ccd_connectors__set_session_connector_enabled` (connector «Elevenlabs MCP»; sus herramientas llegan en el turno siguiente) y apágalo al terminar. Si pasa 1 hora sin uso, el hook `conector-encargo.py` pide apagarlo.
 - Respuestas al usuario: conclusión primero, sin relleno, sin repetir lo que ya se estableció.
 
 ## Esperas, pruebas y sesiones (auditoría de tiempos, 7-nov-2026)
