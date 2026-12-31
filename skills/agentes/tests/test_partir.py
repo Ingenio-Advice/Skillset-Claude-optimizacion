@@ -95,6 +95,52 @@ class Paquete(ConCarpeta):
         self.assertEqual(preparar.archivos("cambia credentials.json", self.d), ([], []))
 
 
+    def test_la_pieza_que_usa_un_nombre_del_encargo_entra_aunque_el_modelo_no_la_escoja(self):
+        self.archivo("motor/losa.py", "def otra():\n    pass\n\n\nclass Losa:\n    x = 1\n\n"
+                                      "    def cota(self, op):\n        return op['tope_placa_m']\n")
+        t = self.armar(lambda m: {"resumen": "", "piezas": [{"n": 1, "por_que": "x"}]},
+                       "Corrige `tope_placa_m` en motor/losa.py")[0]
+        self.assertIn("8-9 Losa.cota — usa tope_placa_m", t)
+        self.assertIn("1-2 def otra", t)
+        self.assertNotIn("class Losa", t)
+
+
+class Tramo(ConCarpeta):
+    """Si lee lejos de lo que encontró, se le dice en qué línea está."""
+
+    def setUp(self):
+        super().setUp()
+        self.archivo("largo.py", "# nada\n" * 290 + "def _punzonamiento():\n    pass\n")
+        p = mock.patch.dict(agentes.CFG, {"dir": self.d})
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_aviso(self):
+        salida, h = agentes.t_buscar_texto("punzonamiento"), {}
+        self.assertTrue(salida.startswith("largo.py:291:"), salida)  # ruta corta
+        agentes.anotar_hallazgos(salida, h)
+        self.assertIn("desde=286", agentes.aviso_de_tramo({"ruta": "largo.py", "desde": 1, "lineas": 100}, h))
+        for args in ({"ruta": "largo.py", "desde": 286}, {"ruta": "spec.md"}, {"ruta": "largo.py", "desde": "x"}):
+            self.assertEqual(agentes.aviso_de_tramo(args, h), "", args)
+
+
+class LlamadaEnTexto(unittest.TestCase):
+    F = {"buscar_texto": 1, "leer_archivo": 1, "ejecutar": 1}
+
+    def ver(self, t):
+        return [c["function"] for c in agentes.llamada_en_texto(t, self.F)]
+
+    def test_se_vuelve_llamada(self):
+        self.assertEqual(self.ver('buscar_texto{patron:<|"|>a: b<|"|>,ruta:<|"|>src<|"|>}'),
+                         [{"name": "buscar_texto", "arguments": {"patron": "a: b", "ruta": "src"}}])
+        self.assertEqual(self.ver('leer_archivo{"ruta": "a.py", "desde": 20}'),
+                         [{"name": "leer_archivo", "arguments": {"ruta": "a.py", "desde": 20}}])
+
+    def test_lo_demas_no(self):
+        for t in ("", None, "La función es f{x:1}", 'ejecutar{comando:<|"|>ls<|"|>}', 'otra{x:"1"}', "buscar_texto{}"):
+            self.assertEqual(self.ver(t), [], t)
+
+
 class Buscar(ConCarpeta):
     def test_literal_y_alternativas(self):
         self.assertIn("cupos.py:4:", busqueda.buscar("disponible", self.d))
@@ -161,6 +207,14 @@ class Tarjeta(unittest.TestCase):
         self.assertIn("90 %", self.ver(uso=90))
         self.assertIsNone(self.ver(uso=90, cargados=["nemotron-3.5-bolt:e4b"]))  # la usa Nemotron
         self.assertIn("memoria", self.ver(libre=3))
+
+    def test_un_pico_no_cuenta_como_ocupada(self):
+        with mock.patch.object(recursos.time, "sleep"):
+            for lecturas, esperado in (([94, 5, 0, 4, 5], 5), ([94, 92, 5, 95, 90], 92)):
+                with mock.patch.object(recursos, "uso_tarjeta", side_effect=lecturas):
+                    self.assertEqual(recursos.uso_sostenido(70), esperado)
+            with mock.patch.object(recursos, "uso_tarjeta", side_effect=[8]):  # baja: una sola lectura
+                self.assertEqual(recursos.uso_sostenido(70), 8)
 
     def test_nemotron_y_lo_ya_cargado_pasan(self):
         self.assertIsNone(self.ver("nemotron-3.5-bolt:e4b", [self.BLENDER + " -b x"], 95, 1))

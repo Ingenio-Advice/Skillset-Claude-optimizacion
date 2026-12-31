@@ -7,7 +7,9 @@ Ante un error propio, o fuera de macOS, contesta que está libre: el control no 
 import json
 import re
 import subprocess
+import statistics
 import sys
+import time
 import urllib.request
 
 GRANDE_GB = 8.0     # Nemotron (7,2 GB) convive con lo demás; Qwen (9,3) y gpt-oss (13,8) no
@@ -30,6 +32,19 @@ def uso_tarjeta():
     """% de uso de la tarjeta (el mayor si hay varias), o 0 si no se puede leer."""
     texto = _salida("ioreg", "-r", "-d", "1", "-c", "IOAccelerator")
     return max([int(x) for x in re.findall(r'"Device Utilization %"=(\d+)', texto)] or [0])
+
+
+def uso_sostenido(tope, muestras=5, pausa=0.3):
+    """% de uso, sin tomar un pico por trabajo: una sola lectura en reposo ha dado 94 %. Si la primera
+    pasa del tope se mide varias veces y vale la mediana."""
+    uso = uso_tarjeta()
+    if uso < tope:
+        return uso
+    lecturas = [uso]
+    for _ in range(muestras - 1):
+        time.sleep(pausa)
+        lecturas.append(uso_tarjeta())
+    return int(statistics.median(lecturas))
 
 
 def memoria_libre_gb():
@@ -58,7 +73,7 @@ def ocupada(modelo, url="http://127.0.0.1:11434"):
         motivo = render()
         if motivo:
             return motivo
-        uso = uso_tarjeta()
+        uso = uso_sostenido(USO_AJENO)
         if uso >= USO_AJENO and not cargados:
             return f"otro programa usa la tarjeta al {uso} %"
         libre = memoria_libre_gb() + sum(m.get("size", 0) / 1e9 for m in _ollama(url, "/api/ps"))
@@ -76,7 +91,7 @@ def render():
         if any(EN_FONDO.search(p) for p in lista):
             return "hay un render de Blender en curso"
         if any(DE_RENDER.search(p) for p in lista):
-            uso = uso_tarjeta()
+            uso = uso_sostenido(USO_RENDER)
             if uso >= USO_RENDER:
                 return f"un programa de video o render usa la tarjeta al {uso} %"
     except Exception:

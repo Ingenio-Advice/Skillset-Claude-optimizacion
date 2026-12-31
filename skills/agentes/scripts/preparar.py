@@ -169,12 +169,28 @@ def _preguntar(tarea, dicho, texto, piezas, preguntar):
     return resumen, sorted(escogidas)
 
 
+def _que_usan(texto, piezas, citados):
+    """[(pieza, "usa X")] de las piezas que traen un nombre del encargo: lo decide el código, no el modelo.
+    Si una clase y su método lo traen, queda el método."""
+    renglones, usan = texto.split("\n"), []
+    for a, b, n in piezas:
+        cuerpo = "\n".join(renglones[a - 1:b])
+        traen = [c for c in citados if re.search(rf"\b{re.escape(c)}\b", cuerpo)]
+        if traen:
+            usan.append(((a, b, n), "usa " + ", ".join(traen[:3])))
+    return [(p, q) for p, q in usan
+            if not any(o != p and p[0] <= o[0] and o[1] <= p[1] for o, _ in usan)][:MAX_NOMBRES]
+
+
 def paquete(tarea, carpeta, preguntar):
     """(texto, error). `preguntar(mensajes)` devuelve un dict o None. Si el modelo se cae a mitad, queda lo que sacó el código y se devuelve el error. ("", None) si el
     encargo no nombra nada que exista."""
     tarea = tarea.split(CONTEXTO)[0]
     existen, faltan = archivos(tarea, carpeta)
     base, error, partes = os.path.realpath(carpeta), None, []
+    especificacion = "\n".join(_leer(r)[:20000] for r in existen if r.endswith((".md", ".txt")))
+    de_rutas = {t for r in existen for t in re.split(r"[/.]", r)}  # carpetas y módulos ya listados
+    citados = [n for n in nombres(tarea + "\n" + especificacion) if n not in de_rutas][:MAX_NOMBRES]
     for r in existen[:MAX_ARCHIVOS]:
         dicho = os.path.relpath(r, base) if r.startswith(base + os.sep) else r
         texto, piezas, resumen, escogidas = _leer(r), esquema(r), "", []
@@ -183,17 +199,19 @@ def paquete(tarea, carpeta, preguntar):
                 resumen, escogidas = _preguntar(tarea, dicho, texto, piezas, preguntar)
             except OSError as e:
                 error = e
+        usan = {} if r.endswith((".md", ".txt")) else dict(_que_usan(texto, piezas, citados))
+        if escogidas:
+            ya = {p for p, _ in escogidas}
+            escogidas = sorted(escogidas + [(p, q) for p, q in usan.items() if p not in ya])
         lineas = [f"- {dicho} ({texto.count(chr(10)) + 1} líneas)" + (f": {resumen}" if resumen else "")]
         lineas += [f"    {a}-{b} {n}" + (f" — {q}" if q else "") for (a, b, n), q in escogidas]
         if piezas and not escogidas:
-            lineas += [f"    {a}-{b} {n}" for a, b, n in piezas[:15]]
-            if len(piezas) > 15:
-                lineas.append(f"    … y {len(piezas) - 15} piezas más")
+            van = [p for i, p in enumerate(piezas) if i < 15 or p in usan]
+            lineas += [f"    {p[0]}-{p[1]} {p[2]}" + (f" — {usan[p]}" if p in usan else "") for p in van]
+            if len(piezas) > len(van):
+                lineas.append(f"    … y {len(piezas) - len(van)} piezas más")
         partes.append("\n".join(lineas))
     apariciones = []
-    especificacion = "\n".join(_leer(r)[:20000] for r in existen if r.endswith((".md", ".txt")))
-    de_rutas = {t for r in existen for t in re.split(r"[/.]", r)}  # carpetas y módulos ya listados arriba
-    citados = [n for n in nombres(tarea + "\n" + especificacion) if n not in de_rutas][:MAX_NOMBRES]
     for n, lugares in busqueda.apariciones(citados, carpeta, set(existen)).items():
         for ruta, num, cuerpo in lugares:
             ruta = os.path.realpath(ruta)

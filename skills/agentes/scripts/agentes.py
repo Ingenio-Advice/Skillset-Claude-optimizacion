@@ -265,7 +265,45 @@ def t_leer_archivo(ruta, desde=1, lineas=200):
 
 
 def t_buscar_texto(patron, ruta="."):
-    return recortar(busqueda.buscar(patron, _ruta(ruta)), LIMITE_TEXTO)
+    salida = busqueda.buscar(patron, _ruta(ruta))
+    base = os.path.join(CFG["dir"], "")  # rutas cortas: caben más resultados en el mismo espacio
+    salida = "\n".join(l[len(base):].removeprefix("./") if l.startswith(base) else l for l in salida.splitlines())
+    return recortar(salida, LIMITE_TEXTO)
+
+
+SOLO_LEEN = ("listar", "leer_archivo", "buscar_texto", "buscar_web", "leer_web")
+COMO_TEXTO = re.compile(r"^\W*(?:call:)?(\w+)\{(.*)\}\W*$", re.S)
+ARGUMENTO = re.compile(r"""(\w+)"?\s*:\s*(?:<\|"\|>(.*?)<\|"\|>|"([^"]*)"|(\d+))""", re.S)
+
+
+def llamada_en_texto(contenido, funciones):
+    """Nemotron a veces escribe la llamada (`buscar_texto{patron:<|"|>x<|"|>}`) como respuesta. Si eso es todo
+    lo que dijo y la herramienta solo lee, se devuelve como llamada de verdad; si no, []."""
+    m = COMO_TEXTO.match((contenido or "").strip())
+    if not m or m.group(1) not in SOLO_LEEN or m.group(1) not in funciones:
+        return []
+    args = {k: int(n) if n else a or b for k, a, b, n in ARGUMENTO.findall(m.group(2))}
+    return [{"function": {"name": m.group(1), "arguments": args}}] if args else []
+
+
+def anotar_hallazgos(resultado, hallazgos):
+    """Guarda en `hallazgos` {ruta: [líneas]} lo que devolvió una búsqueda."""
+    for ruta, linea in re.findall(r"^([^:\n]+):(\d+):", resultado, re.M):
+        hallazgos.setdefault(os.path.realpath(_ruta(ruta)), []).append(int(linea))
+
+
+def aviso_de_tramo(args, hallazgos):
+    """Nemotron busca bien y luego lee el archivo desde la línea 1 hasta quedarse sin pasos. Si el tramo
+    leído no trae nada de lo que encontró en ese archivo, se le dice en qué línea está."""
+    try:
+        desde, cuantas = max(1, int(args.get("desde", 1))), int(args.get("lineas", 200))
+    except (TypeError, ValueError):
+        return ""
+    lineas = hallazgos.get(os.path.realpath(_ruta(args.get("ruta", ""))), [])
+    if not lineas or any(desde <= n < desde + cuantas for n in lineas):
+        return ""
+    return (f"\n[Tu búsqueda encontró este archivo en las líneas {', '.join(map(str, lineas[:6]))}, y no están en este "
+            f"tramo: lee con desde={max(1, lineas[0] - 5)}]")
 
 
 def _get_json(url, timeout=30):
@@ -415,8 +453,11 @@ def subagente(tarea, tarea_id, funciones, esquemas):
     mensajes = [{"role": "system", "content": sistema_subagente(esquemas)},
                 {"role": "user", "content": tarea}]
     evidencia, pasos, calculos, avisado, patrones, insistio = [], 0, 0, False, set(), False
+    hallazgos = {}
     while pasos < CFG["max_pasos"]:
         msg = chat(mensajes, herramientas=esquemas, tarea_id=tarea_id)
+        if not msg.get("tool_calls") and (hecha := llamada_en_texto(msg.get("content"), funciones)):
+            msg = {**msg, "content": "", "tool_calls": hecha}
         mensajes.append(msg)
         llamadas = msg.get("tool_calls") or []
         escritas = aritmetica.llamadas_en_texto(msg.get("content")) if not llamadas and con_cifras(tarea) else []
@@ -453,6 +494,10 @@ def subagente(tarea, tarea_id, funciones, esquemas):
             if nombre == "buscar_texto" and isinstance(fn.get("arguments"), dict):
                 patrones.add(str(fn["arguments"].get("patron", "")).strip().lower())
             resultado = ejecutar_herramienta(nombre, fn.get("arguments", {}), funciones)
+            if nombre == "buscar_texto":
+                anotar_hallazgos(resultado, hallazgos)
+            elif nombre == "leer_archivo" and isinstance(fn.get("arguments"), dict):
+                resultado += aviso_de_tramo(fn["arguments"], hallazgos)
             mensajes.append({"role": "tool", "content": resultado, "tool_name": nombre})
             evidencia.append(f"[{nombre} {json.dumps(fn.get('arguments', {}), ensure_ascii=False)[:200]}]\n{recortar(resultado, 1500)}")
     return "NO_TERMINÓ", recortar("\n\n".join(evidencia), 7000)
